@@ -1,34 +1,34 @@
 {
   "symmetric_steady_state": {
     "label": "Symmetric damping on the steady-state basis (phase-in not applied)",
-    "means_tested_share_of_loss": 0.05951670042640615,
-    "aggregate_cost_bn": 14.189303808,
-    "mean_loss_gbp": 481.47344970703125,
-    "mean_loss_pct": 1.0577281919731245,
-    "motor_fuel_share_pct": 43.14156964169499
+    "means_tested_share_of_loss": 0.22046501106612915,
+    "aggregate_cost_bn": 14.46316032,
+    "mean_loss_gbp": 496.2685546875,
+    "mean_loss_pct": 1.146007312346277,
+    "motor_fuel_share_pct": 37.55711128008847
   },
   "symmetric_ons_levels": {
     "label": "Symmetric damping with both imputation levels corrected against ONS",
-    "means_tested_share_of_loss": 0.05510099367083959,
-    "aggregate_cost_bn": 10.529701734132875,
-    "mean_loss_gbp": 357.29531977150083,
-    "mean_loss_pct": 0.7890931734832817,
-    "motor_fuel_share_pct": 46.34686593974384
+    "means_tested_share_of_loss": 0.20186850847843343,
+    "aggregate_cost_bn": 10.213091409596846,
+    "mean_loss_gbp": 350.4376608993662,
+    "mean_loss_pct": 0.8092997241087432,
+    "motor_fuel_share_pct": 46.519665776318554
   },
   "symmetric_mt_fuel_parity": {
     "label": "Symmetric damping with means-tested motor-fuel spend equalised to non-means-tested within decile",
-    "means_tested_share_of_loss": 0.1018384538539523,
-    "aggregate_cost_bn": 10.281549755564312,
-    "mean_loss_gbp": 348.8749919432988,
-    "mean_loss_pct": 0.7657423752997408,
-    "motor_fuel_share_pct": 58.90411240227077
+    "means_tested_share_of_loss": 0.23005302065399721,
+    "aggregate_cost_bn": 10.150766219178639,
+    "mean_loss_gbp": 348.29912193311935,
+    "mean_loss_pct": 0.804395275758045,
+    "motor_fuel_share_pct": 53.46396877333189
   },
   "symmetric_nts_participation": {
     "label": "Symmetric damping with the DfT car-availability gradient imposed on the fuel participation rate",
-    "means_tested_share_of_loss": 0.08303117589773838,
-    "aggregate_cost_bn": 10.34678272,
-    "mean_loss_gbp": 351.0885009765625,
-    "mean_loss_pct": 0.7709783466349911,
-    "motor_fuel_share_pct": 59.163201138527434
+    "means_tested_share_of_loss": 0.21172009899487632,
+    "aggregate_cost_bn": 10.15570944,
+    "mean_loss_gbp": 348.46875,
+    "mean_loss_pct": 0.8047909527126387,
+    "motor_fuel_share_pct": 53.486615071964884
   }
 }

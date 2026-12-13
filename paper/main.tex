@@ -1,4 +1,6 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1.1in]{geometry}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -14,9 +16,9 @@
 \usepackage[hang,flushmargin]{footmisc}
 \usepackage{natbib}
 \bibliographystyle{apalike}
-\input{values_generated} % machine-generated numeric macros from results/
+\input{values_cesifo} % machine-generated numeric macros from results/ (analysis/emit_cesifo_values.py)
 
-\title{\bfseries From Hormuz to the Household\\[0.15cm] Macro-to-Micro Incidence of the 2026 Energy Shock in the UK\thanks{\textbf{Acknowledgements:} I thank Max Ghenis and Seyed Mahdi Hosseini for valuable comments and helpful discussions.}\\[0.7cm]}
+\title{\bfseries From Hormuz to the Household\\[0.15cm] Distributional Incidence of the 2026 Energy Price Shock in the UK\thanks{\textbf{Acknowledgements:} I thank Max Ghenis and Seyed Mahdi Hosseini for valuable comments and helpful discussions.}\\[0.7cm]}
 \author{Vahid Ahmadi\thanks{Research Associate at PolicyEngine. Email: \href{mailto:vahid@policyengine.org}{vahid@policyengine.org}.}}
 \date{\small \ifcase\month\or January\or February\or March\or April\or May\or June\or July\or August\or September\or October\or November\or December\fi\ \the\year}
 
@@ -24,14 +26,14 @@
 \maketitle
 
 \begin{abstract}
-\noindent I trace the 2026 Iran-conflict energy shock from wholesale markets to UK households, joining a macro scenario to microsimulation through the Ofgem cap formula. The pre-war counterfactual cap is solved rather than observed: \pounds \genCapBaselineLevel{}, identified from both published 2026 caps with zero degrees of freedom, and fragile to the assumed gas-peak profile. An observed post-shock cap used as a baseline understates the domestic leg at source. The mean household loses \pounds \genCentralLossMean{} a year, \genCentralLossPctIncome{} per cent of equivalised after-housing-costs income, an aggregate of \pounds \genAggSpendRealisedBn{} billion. Motor fuel carries \genMotorFuelShareOfLoss{} per cent, the largest single channel, so every instrument in the Budget debate acts on a minority of the shock. The burden falls in income at between \genSpecDecileRatioMin{} and \genSpecDecileRatioMax{} to one across specifications. Widening eligibility offsets several times what raising generosity to its feasible maximum does, under every admission rule scored: eligibility, not generosity, is the binding margin.
+\noindent I measure the household incidence of the 2026 energy price shock in the UK, which followed the strikes on Iran of February 2026, and score the policy response. The shock is priced from observed retail prices: every Ofgem price cap from July 2026 to March 2027 against the last cap set before the war, and monthly pump prices, applied to nationally calibrated microdata through a first-order approximation with a two-part tariff. Over March 2026 to February 2027 household spending on energy and motor fuel rose by \pounds \cvCAggBn{} billion, \pounds \cvCMeanGbp{} for the mean household or \cvCMeanPct{} per cent of equivalised income after housing costs. Motor fuel carries \cvCFuelShare{} per cent of the loss, a channel no domestic-bill instrument reaches. As a share of income the burden falls from \cvCDOnePct{} per cent in the bottom decile to \cvCDTenPct{} per cent in the top, while in pounds it rises with income. The enacted package, a \pounds 100 payment by council tax band and VAT relief on electricity, offsets \cvEnactedOffsetPct{} per cent of the loss and leaves \cvEnactedUncompPct{} per cent of losing households worse off. A means-tested social tariff targets better but pays most recipients more than their loss, and offsets the least loss per pound of the six instruments scored. A structural model of the cap formula, used in an earlier version, understated the January 2027 cap by more than a fifth.
 \end{abstract}
 
 \medskip
-\noindent\textbf{Keywords:} energy prices, geopolitical risk, microsimulation, distributional incidence, fuel poverty, social tariff
+\noindent\textbf{Keywords:} energy prices, price cap, microsimulation, distributional incidence, fuel poverty, energy policy
 
 \medskip
-\noindent\textbf{JEL codes:} Q41, Q48, H23, D31, E31
+\noindent\textbf{JEL codes:} Q41, Q48, H23, D31, I32
 
 \newpage
 \input{sections/intro}

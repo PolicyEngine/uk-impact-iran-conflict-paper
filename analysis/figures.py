@@ -57,6 +57,7 @@ POLICY_ORDER = (
     "ippr_rebate",
 )
 POLICY_SHORT = {
+    "enacted_package": "Enacted package\n(HEP + VAT relief)",
     "social_tariff": "Social tariff\n(means-tested)",
     "jrf_block": "JRF discounted\nblock",
     "whd_expansion": "Warm Home\nDiscount £150",
@@ -64,6 +65,7 @@ POLICY_SHORT = {
     "ippr_rebate": "IPPR flat\nrebate £183",
 }
 POLICY_COLORS = {
+    "enacted_package": fs.DARK,
     "social_tariff": fs.BLUE,
     "jrf_block": fs.TEAL,
     "whd_expansion": fs.BLUE_LIGHT,
@@ -319,175 +321,118 @@ def micro(refresh: bool = False) -> dict | None:
 
 
 def fig1_price_path() -> Path:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.4), width_ratios=[1.45, 1])
+    """Observed retail prices: the Ofgem cap path and monthly pump prices.
 
-    quarters = scen.SCENARIOS[CENTRAL].quarter_labels
-    # The pre-war baseline is a SOLVED COUNTERFACTUAL, not an observed cap.
-    #
-    # It used to be the observed 1 Jul - 30 Sep 2026 cap, and this panel drew it
-    # as an extra "2026Q3 (actual)" point to the left of the path and labelled
-    # the reference line "Jul-Sep 2026 cap". Both are now wrong twice over: the
-    # counterfactual is £1,441 rather than £1,663, and 2026Q3 is not outside the
-    # path -- it is inside it, carrying an observed cap the calibration has to
-    # reproduce rather than assume. Drawing the observed cap as the un-shocked
-    # baseline was the picture of the error the whole rebuild is about, so the
-    # panel now draws the counterfactual as a reference line and marks the two
-    # published caps as the targets the path is fitted to.
-    baseline_cap = scen.SCENARIOS[CENTRAL].baseline_cap_gbp
+    Panel A draws the published cap for each quarter, restated at the 5 per
+    cent VAT rate of the pre-war cap and the microdata, against the flat
+    pre-war counterfactual, with the structural specification's implied path
+    for comparison. Panel B draws DESNZ monthly mean pump prices.
+    """
+    from uk_iran_conflict import observed as obs  # noqa: PLC0415
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.4), width_ratios=[1.2, 1])
+
+    rates = obs.OBSERVED_CAP_RATES
+    quarters = sorted(rates)
     x = np.arange(len(quarters))
-    xlabels = [q.replace("Q", "\nQ") for q in quarters]
+    restated = [rates[q].dual_fuel_bill_gbp for q in quarters]
+    published = [rates[q].announced_typical_gbp or np.nan for q in quarters]
+    cf = rates[obs.COUNTERFACTUAL_QUARTER].dual_fuel_bill_gbp
 
-    ax1.axhline(baseline_cap, color=fs.GREY, lw=0.9, ls=(0, (4, 3)), zorder=1)
+    ax1.axhline(cf, color=fs.GREY, lw=1.0, ls=(0, (4, 3)), zorder=1)
     ax1.text(
-        x[0] - 0.35,
-        baseline_cap + 16,
-        f"pre-war counterfactual £{baseline_cap:,.0f} (solved, not observed)",
-        ha="left",
+        x[-1] + 0.45,
+        cf + 14,
+        f"pre-war counterfactual £{cf:,.0f}\n(Apr-Jun 2026 cap, held flat)",
+        ha="right",
         va="bottom",
         fontsize=8,
         color=fs.GREY,
     )
-
-    for key in SCENARIO_ORDER:
-        sc = scen.SCENARIOS[key]
-        caps = [step.cap_gbp for step in sc.cap_path]
-        color = fs.SCENARIO_COLORS[key]
-        ax1.step(
-            x,
-            caps,
-            where="post",
-            color=color,
-            lw=2.4 if key == CENTRAL else 1.8,
-            zorder=3,
-            label=sc.label,
-        )
-        ax1.scatter(x, caps, s=18, color=color, zorder=4)
-        ax1.annotate(
-            f"£{caps[-1]:,.0f}",
-            (x[-1], caps[-1]),
-            xytext=(6, 0),
-            textcoords="offset points",
-            va="center",
-            fontsize=8.5,
-            color=color,
-            fontweight="bold",
-        )
-
-    # The two published caps the calibration is exactly identified on. October
-    # is shown VAT-adjusted: Ofgem's £1,723 includes a £45 electricity VAT
-    # relief, which is a tax change rather than a wholesale one, so it has to be
-    # added back before the two observations are comparable with each other.
-    observed = {
-        "2026Q3": (scen.OFGEM_CAP_JUL_2026_GBP, "Jul 2026\nobserved"),
-        "2026Q4": (
-            scen.OFGEM_CAP_OCT_2026_GBP
-            + scen.OFGEM_OCT_2026_ELECTRICITY_VAT_RELIEF_GBP,
-            "Oct 2026 observed (+VAT relief)",
-        ),
+    ax1.hlines(
+        restated,
+        x - 0.45,
+        x + 0.45,
+        color=fs.BLUE,
+        lw=2.6,
+        zorder=3,
+        label="Published cap, restated at 5% VAT",
+    )
+    ax1.scatter(
+        x,
+        published,
+        s=40,
+        facecolors="none",
+        edgecolors=fs.DARK,
+        lw=1.2,
+        zorder=5,
+        label="Published cap as announced",
+    )
+    structural = {
+        c.quarter: c.cap_gbp
+        for c in scen.SCENARIOS["realised_2026_structural"].cap_path
     }
-    # October's marker is the top of the path, so its label goes BELOW the
-    # point; July's has clear air above it. Offsetting both upward ran the
-    # October label into the panel title.
-    offsets = {"2026Q3": (0, 13, "bottom"), "2026Q4": (0, -15, "top")}
-    for quarter, (value, label) in observed.items():
-        if quarter not in quarters:
-            continue
-        xi = list(quarters).index(quarter)
-        dx, dy, va = offsets.get(quarter, (0, 13, "bottom"))
-        ax1.scatter(
-            [xi],
-            [value],
-            s=120,
-            facecolors="none",
-            edgecolors=fs.DARK,
-            lw=1.6,
-            zorder=6,
-        )
+    sx = np.array([i for i, q in enumerate(quarters) if q in structural])
+    sv = [structural[quarters[i]] for i in sx]
+    ax1.hlines(
+        sv,
+        sx - 0.45,
+        sx + 0.45,
+        color=fs.TEAL,
+        lw=1.8,
+        linestyles="--",
+        zorder=4,
+        label="Structural solve (earlier version)",
+    )
+    for xi, v in zip(x, restated, strict=True):
         ax1.annotate(
-            label,
-            (xi, value),
-            xytext=(dx, dy),
+            f"£{v:,.0f}",
+            (xi, v),
+            xytext=(0, 6),
             textcoords="offset points",
             ha="center",
-            va=va,
-            fontsize=7.5,
-            color=fs.DARK,
+            fontsize=8,
+            color=fs.BLUE,
+            fontweight="bold",
         )
-
     ax1.set_xticks(x)
-    ax1.set_xticklabels(xlabels)
-    ax1.set_xlim(-0.5, len(quarters) - 0.25)
-    ax1.set_ylabel("Ofgem default tariff cap, £/yr (typical dual fuel)")
+    ax1.set_xticklabels([q.replace("Q", "\nQ") for q in quarters])
+    ax1.set_xlim(-0.6, len(quarters) - 0.4)
+    ax1.set_ylim(1300, max(restated) * 1.08)
+    ax1.set_ylabel("Typical dual-fuel bill, £/yr (2026 TDCV)")
     ax1.yaxis.set_major_formatter(fs.GBP_FMT)
-    ax1.set_title(
-        "A implied cap path, fitted to both published caps\n"
-        "(open circles: the observations it reproduces exactly)"
-    )
-    ax1.legend(loc="upper left")
+    ax1.set_title("A Ofgem price cap by quarter")
+    ax1.legend(loc="upper left", fontsize=8)
     fs.only_y_grid(ax1)
 
-    # panel B — the asymmetry
-    from uk_iran_conflict import reforms  # noqa: PLC0415
-
-    keys = list(SCENARIO_ORDER)
-    gas = []
-    elec = []
-    for key in keys:
-        g, e = reforms.retail_factors(scen.SCENARIOS[key])
-        gas.append(100 * (g - 1))
-        elec.append(100 * (e - 1))
-
-    idx = np.arange(len(keys))
-    width = 0.36
-    bg = ax2.bar(idx - width / 2, gas, width, color=fs.BLUE, label="Gas")
-    be = ax2.bar(idx + width / 2, elec, width, color=fs.TEAL, label="Electricity")
-    ax2.set_xticks(idx)
-    ax2.set_xticklabels(
-        [scen.SCENARIOS[k].label.replace(" (", "\n(") for k in keys], fontsize=8.5
+    months = sorted(obs.PUMP_MONTHLY_P_PER_LITRE)
+    petrol = [obs.PUMP_MONTHLY_P_PER_LITRE[m][0] for m in months]
+    diesel = [obs.PUMP_MONTHLY_P_PER_LITRE[m][1] for m in months]
+    mx = np.arange(len(months))
+    ax2.plot(mx, petrol, color=fs.BLUE, lw=2.2, marker="o", ms=3, label="Petrol (ULSP)")
+    ax2.plot(
+        mx, diesel, color=fs.TEAL_DARK, lw=2.2, marker="o", ms=3, label="Diesel (ULSD)"
     )
-    ax2.set_ylabel("Steady-state retail unit-price rise, %")
-    ax2.yaxis.set_major_formatter(fs.PCT_FMT)
-    ax2.set_ylim(0, max(gas) * 1.28)
-    fs.label_bars(ax2, bg, gas, fmt="+{:.1f}%")
-    fs.label_bars(ax2, be, elec, fmt="+{:.1f}%")
-    # The electricity attenuation is a COMPUTED ratio, not the 0.85
-    # marginal-pricing share the title used to quote. The share of hours gas
-    # sets the power price is one input to it; electricity's smaller wholesale
-    # cost share is the other, and the product is what actually reaches a bill.
-    ax2.set_title(
-        "B gas and electricity move asymmetrically\n"
-        f"(electricity passes through "
-        f"{100 * scen.ELECTRICITY_TO_GAS_PASS_THROUGH_RATIO:.0f}% of the gas move)"
-    )
-    ax2.legend(loc="upper left", bbox_to_anchor=(0.0, 0.92))
+    base = months.index(obs.PUMP_BASE_MONTH)
+    ax2.axvline(base + 0.93, color=fs.GREY, lw=0.9, ls=":")
+    ax2.text(base + 1.0, min(petrol) + 2, "28 Feb\n2026", fontsize=7.5, color=fs.GREY)
+    ax2.set_xticks(mx[::2])
+    ax2.set_xticklabels([m[2:].replace("-", "/") for m in months][::2], fontsize=8)
+    ax2.set_ylabel("Pump price, pence per litre (monthly mean)")
+    ax2.set_title("B Road fuel prices")
+    ax2.legend(loc="upper left", fontsize=8)
     fs.only_y_grid(ax2)
 
-    fig.suptitle(
-        "Figure 1. From wholesale to the bill: scenario price paths, "
-        f"{quarters[0]}–{quarters[-1]}",
-        y=1.06,
-    )
-    oct_vat_adjusted = (
-        scen.OFGEM_CAP_OCT_2026_GBP + scen.OFGEM_OCT_2026_ELECTRICITY_VAT_RELIEF_GBP
-    )
+    fig.suptitle("Observed retail energy prices, 2026", y=1.03)
     fs.note(
         fig,
-        "Panel A: the pre-war baseline is a counterfactual solved jointly "
-        "with the sustained fraction from BOTH published caps — "
-        f"£{scen.PREWAR_COUNTERFACTUAL_CAP_GBP:,.0f}, reproducing July's "
-        f"£{scen.OFGEM_CAP_JUL_2026_GBP:,.0f} and October's VAT-adjusted "
-        f"£{oct_vat_adjusted:,.0f} to floating point. The observed July cap is "
-        "not the baseline: it already carries part of the shock, and using it "
-        "as the un-shocked denominator is what the rebuild corrects. The "
-        "phase-in is built from each cap period's real forward-curve "
-        "observation window, so it is non-monotone rather than a linear ramp.\n"
-        f"Panel B: bill-level pass-through {scen.BILL_LEVEL_PASS_THROUGH:.3f}, "
-        "electricity-to-gas ratio "
-        f"{scen.ELECTRICITY_TO_GAS_PASS_THROUGH_RATIO:.3f}; both computed, not "
-        "assumed. Bars are steady-state; the factors actually applied over the "
-        "modelled year are smaller.\nSource: authors' calculations, "
-        "uk_iran_conflict.scenarios; Ofgem caps (Jul and Oct 2026 TDCV basis); "
-        "Cornwall Insight 19 Aug 2026.",
+        "Panel A: published Ofgem default tariff caps for a typical direct-debit "
+        "dual-fuel household on the 2026 typical consumption values; electricity "
+        "restated at 5% VAT from October 2026, when it was zero-rated. The structural "
+        "path is the earlier version's solved cap path. Panel B: DESNZ weekly road "
+        "fuel prices, monthly means; "
+        "December 2026 is one week. Fuel duty 52.95p throughout.\n"
+        "Sources: Ofgem; DESNZ; author's calculations (uk_iran_conflict.observed).",
         y=-0.06,
     )
     return fs.save(fig, "fig1_price_path.png")
@@ -525,7 +470,7 @@ def fig2_decile_dual() -> Path:
     fs.label_bars(axl, bars, gbp, fmt="£{:,.0f}")
     axl.set_ylabel("Mean annual loss, £ per household")
     axl.yaxis.set_major_formatter(fs.GBP_FMT)
-    axl.set_title("A cash: the rich lose more")
+    axl.set_title("A cash loss rises with income")
     fs.only_y_grid(axl)
 
     # B — share of income
@@ -547,7 +492,7 @@ def fig2_decile_dual() -> Path:
     fs.label_bars(axr, bars, pct, fmt="{:.2f}%")
     axr.set_ylabel("Mean annual loss, % of equivalised income")
     axr.yaxis.set_major_formatter(fs.PCT_FMT)
-    axr.set_title("B burden: the poor lose more")
+    axr.set_title("B burden falls with income")
     fs.only_y_grid(axr)
 
     ratio_gbp = gbp[-1] / gbp[0]
@@ -575,8 +520,7 @@ def fig2_decile_dual() -> Path:
         ax.set_xlim(0.4, 10.6)
 
     fig.suptitle(
-        "Figure 2. The same shock, two orderings: £ loss rises with income, "
-        "burden falls",
+        "The same shock, two orderings: £ loss rises with income, burden falls",
         y=1.02,
     )
     fs.note(
@@ -591,8 +535,8 @@ def fig2_decile_dual() -> Path:
         f"({100 * s['coverage']['share_of_households']:.1f}%, "
         f"{100 * s['coverage']['share_of_loss']:.1f}% of the loss) fall outside "
         "deciles 1-10 and are excluded from the decile columns; all of them have "
-        "non-positive equivalised income.\nSource: authors' calculations on "
-        "PolicyEngine UK (enhanced FRS 2023-24, uprated to 2026).",
+        "non-positive equivalised income.\nSource: author's calculations on "
+        "PolicyEngine UK 3.5.0 (Microcosm UK 2024-25).",
         y=-0.03,
     )
     return fs.save(fig, "fig2_decile_dual.png")
@@ -633,7 +577,7 @@ def fig3_within_decile() -> Path:
     axl.set_yticks([0.03, 0.1, 0.3, 1, 3, 10])
     axl.set_yticklabels(["0.03%", "0.1%", "0.3%", "1%", "3%", "10%"])
     axl.set_ylabel("Loss as % of equivalised income (log scale)")
-    axl.set_title("A within-decile spread dwarfs the between-decile gradient")
+    axl.set_title("A spread of the loss within each decile")
     axl.legend(loc="upper right", ncols=3, fontsize=8.5)
     fs.only_y_grid(axl)
 
@@ -654,7 +598,7 @@ def fig3_within_decile() -> Path:
     fs.label_bars(axr, bars, above5, fmt="{:.1f}%")
     axr.set_ylabel("Share of households losing >5% of equivalised income")
     axr.yaxis.set_major_formatter(fs.PCT_FMT)
-    axr.set_title("B heavy losers exist in every decile")
+    axr.set_title("B households losing more than 5% of income")
     fs.only_y_grid(axr)
 
     for ax in (axl, axr):
@@ -663,7 +607,7 @@ def fig3_within_decile() -> Path:
         ax.set_xlim(0.4, 10.6)
 
     fig.suptitle(
-        "Figure 3. Dispersion of the loss within income deciles",
+        "Dispersion of the loss within income deciles",
         y=1.02,
     )
     fs.note(
@@ -675,7 +619,7 @@ def fig3_within_decile() -> Path:
         "but the comparison is carried entirely by decile one: excluding it, "
         "the mean within-decile range falls below the between-decile one. The "
         "case for reporting within-decile outcomes (Cronin, Fullerton & Sexton "
-        "2019) does not rest on that inequality.\nSource: authors' "
+        "2019) does not rest on that inequality.\nSource: author's "
         "calculations on PolicyEngine UK.",
         y=-0.03,
     )
@@ -740,7 +684,7 @@ def fig4_region() -> Path:
     fs.only_x_grid(axr)
 
     fig.suptitle(
-        "Figure 4. Where the shock lands: mean household loss by region",
+        "Where the shock lands: mean household loss by region",
         y=1.03,
     )
     fs.note(
@@ -748,7 +692,7 @@ def fig4_region() -> Path:
         "Realised 2026 scenario, 12 ONS regions/nations. Unlike the decile view the "
         "two orderings largely agree: the North East is worst on both margins, London "
         "least exposed on both. The dataset carries region and country only, so no "
-        "constituency-level cut is possible here.\nSource: authors' calculations on "
+        "constituency-level cut is possible here.\nSource: author's calculations on "
         "PolicyEngine UK.",
         y=-0.03,
     )
@@ -781,17 +725,13 @@ def _spec_fuel_shares() -> list[tuple[str, float, float]]:
     # under two fifths. Showing only the narrower old set would understate
     # exactly the calibration-dependence the panel exists to make.
     order = (
-        ("main", "Main"),
-        ("steady_state", "Steady\nstate"),
-        ("symmetric_damping", "Symmetric\ndamping"),
-        ("peak_fuel", "Peak fuel\n(upper bound)"),
-        ("ons_shape", "ONS\nshape"),
-        ("ons_both_levels", "ONS both\nlevels"),
-        ("unequivalised", "Unequiv-\nalised"),
-        ("mt_fuel_parity", "Means-tested\nfuel parity"),
-        ("nts_participation", "NTS partici-\npation"),
+        ("main", "Central"),
+        ("steady_state", "Jan 2027 cap\nfor 12 months"),
+        ("peak_fuel", "Pump peak\nfor 12 months"),
         ("calendar_2026", "Calendar\n2026"),
-        ("peak_fuel_calendar_2026", "Calendar 2026,\npeak fuel"),
+        ("peak_fuel_calendar_2026", "Calendar 2026,\npump peak"),
+        ("ons_shape", "ONS fuel\nshape"),
+        ("ons_both_levels", "ONS\nlevels"),
     )
     out = []
     for key, label in order:
@@ -960,40 +900,32 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
     axc.set_yticks(y)
     # Eleven two-line labels rather than seven: drop a point of type so the
     # panel stays legible at the figure's fixed width.
-    axc.set_yticklabels(labels, fontsize=6.2)
+    axc.set_yticklabels(labels, fontsize=7.5)
     axc.set_xlim(0, 100)
     axc.xaxis.set_major_formatter(fs.PCT_FMT)
     axc.set_xlabel("Motor fuel, % of the aggregate loss")
-    below = int((motor_shares <= 50).sum())
     axc.set_title(
-        "C the majority is calibration-dependent:\n"
+        "C motor-fuel share by specification:\n"
         f"{motor_shares.min():.0f}–{motor_shares.max():.0f}% across "
-        f"{len(motor_shares)} specifications "
-        f"({below} at or below 50%)"
+        f"{len(motor_shares)} observed-price specifications"
     )
     fs.only_x_grid(axc)
 
     fig.suptitle(
-        "Figure 5. What the loss is made of: gas, electricity and motor fuel, "
-        "and how far that depends on the calibration",
+        "Composition of the loss: gas, electricity and motor fuel",
         y=1.02,
     )
     fs.note(
         fig,
-        f"Panels A and B: realised 2026, main specification (equivalised AHC "
-        f"denominator, Step 1 phase-in). Motor fuel is "
-        f"{100 * s['motor_fuel_share_of_loss']:.0f}% of the aggregate loss here, gas "
+        f"Panels A and B: observed-price central specification. Motor fuel is "
+        f"{100 * s['motor_fuel_share_of_loss']:.0f}% of the aggregate loss, gas "
         f"{100 * s['gas_share_of_loss']:.0f}% and electricity "
-        f"{100 * s['electricity_share_of_loss']:.0f}%, so a domestic-bill instrument "
-        f"can reach at most "
-        f"{100 * (s['gas_share_of_loss'] + s['electricity_share_of_loss']):.0f}% of "
-        f"the shock. Panel C: the same statistic under all "
-        f"{len(specs)} specifications, which now include two calendar-2026 windows and "
-        "two motor-fuel margin corrections. The damping fractions move it most, but "
-        "the annualising window and the motor-fuel calibration move it too, so the "
-        "majority is a calibration result rather than a robust fact.\n"
-        "Source: authors' calculations on PolicyEngine UK (LCFS-imputed "
-        "spend, NEED-calibrated quantities); results/robustness/comparison.csv.",
+        f"{100 * s['electricity_share_of_loss']:.0f}%. Panel C: the same statistic "
+        "when either leg is held at its peak for twelve months, on the calendar-2026 "
+        "window, "
+        "and with spending rescaled to ONS Family Spending.\n"
+        "Source: author's calculations on PolicyEngine UK 3.5.0, Microcosm UK 2024-25; "
+        "results/robustness/comparison.csv.",
         y=-0.03,
     )
     return fs.save(fig, "fig5_fuel_decomposition.png")
@@ -1002,6 +934,8 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
 # ==========================================================================
 # fig6 — uncompensated losers by decile, by policy
 # ==========================================================================
+
+FIG6_ORDER = ("enacted_package", *POLICY_ORDER)
 
 
 def fig6_uncompensated() -> Path:
@@ -1017,7 +951,7 @@ def fig6_uncompensated() -> Path:
     fig, (axl, axr) = plt.subplots(1, 2, figsize=(12.4, 5.0), sharex=True)
     d = np.arange(1, 11)
 
-    for key in POLICY_ORDER:
+    for key in FIG6_ORDER:
         score = load(CENTRAL, key)
         y = np.array([100 * score["uncompensated_by_decile"][str(i)] for i in d])
         axl.plot(
@@ -1053,7 +987,7 @@ def fig6_uncompensated() -> Path:
         zorder=5,
         label="Loss before any policy",
     )
-    for key in POLICY_ORDER:
+    for key in FIG6_ORDER:
         score = load(CENTRAL, key)
         y = np.array([score["mean_residual_loss_by_decile"][str(i)] for i in d])
         axr.plot(
@@ -1082,21 +1016,17 @@ def fig6_uncompensated() -> Path:
         ax.set_xlabel("Equivalised net income decile (1 = poorest)")
 
     fig.suptitle(
-        "Figure 6. Compensation, measured two ways: the knife-edge share and "
-        "the residual loss",
+        "Compensation, measured two ways: the knife-edge share and the residual loss",
         y=1.02,
     )
     fs.note(
         fig,
-        "Realised 2026, main specification, each instrument at its sponsor's own "
-        "stated design. A household counts as uncompensated in panel A if its loss "
-        "exceeds its gain, however narrowly; panel B shows the mean loss remaining "
-        "after the gain. VAT zero-rating leaves every loser formally uncompensated — "
-        "it returns only the 5% VAT on a domestic bill — yet leaves a smaller residual "
-        "loss than the means-tested social tariff, because it reaches everyone. The "
-        "two panels are the same policies in a different order, which is why the "
-        "knife-edge share should not be reported alone.\nSource: authors' "
-        "calculations on PolicyEngine UK.",
+        "Observed-price central specification. The enacted package is the £100 "
+        "Household Energy Payment plus the zero rate of VAT on domestic electricity; "
+        "the five alternatives are at their proposers' stated designs. A household "
+        "counts as uncompensated in panel A if its loss exceeds its gain, however "
+        "narrowly; panel B shows the mean loss remaining after the gain.\n"
+        "Source: author's calculations on PolicyEngine UK 3.5.0, Microcosm UK 2024-25.",
         y=-0.03,
     )
     return fs.save(fig, "fig6_uncompensated.png")
@@ -1149,14 +1079,14 @@ def fig7_policy_deciles(cache: dict) -> Path:
     ax.legend(loc="upper left", ncols=2, fontsize=8.5)
     fs.only_y_grid(ax)
     ax.set_title(
-        "Figure 7. Every option is small against the loss it is meant to offset",
+        "Every option is small against the loss it is meant to offset",
         pad=12,
     )
     fs.note(
         fig,
         "Realised 2026 scenario; bars are the mean gain per household in the decile "
         "(including non-recipients), the line is the mean loss. Costs are simulated, "
-        "not sponsors' stated costings.\nSource: authors' calculations on "
+        "not sponsors' stated costings.\nSource: author's calculations on "
         "PolicyEngine UK.",
         y=-0.02,
     )
@@ -1281,7 +1211,7 @@ def fig8_benefit_status(cache: dict) -> Path:
     fs.only_y_grid(axc)
 
     fig.suptitle(
-        "Figure 8. The reach problem: the hardest-hit households are largely "
+        "The reach problem: the hardest-hit households are largely "
         "outside the means-tested system",
         y=1.05,
     )
@@ -1293,7 +1223,7 @@ def fig8_benefit_status(cache: dict) -> Path:
         "benefit, the counterpart of JRF's anchor statistic that ~40% of households "
         "struggling to heat their home are not on means-tested benefits. Means-tested "
         "receipt is any of UC, Pension Credit, tax credits, Housing Benefit, Income "
-        "Support, income-based JSA/ESA.\nSource: authors' calculations on "
+        "Support, income-based JSA/ESA.\nSource: author's calculations on "
         "PolicyEngine UK.",
         y=-0.04,
     )
@@ -1361,7 +1291,7 @@ def fig9_cash_profiles() -> Path:
     fs.only_y_grid(ax)
 
     fig.suptitle(
-        "Figure 9. The decile-eight cash hump is an artefact of one imputation",
+        "The decile-eight cash hump is an artefact of one imputation",
         y=1.0,
     )
     fs.note(
@@ -1372,7 +1302,7 @@ def fig9_cash_profiles() -> Path:
         "ten. The claim that the hump is common to every specification is "
         "withdrawn. The percentage-of-income gradient, which is what the "
         "paper's distributional argument rests on, is unaffected: it is "
-        "downward-sloping in all three.\nSource: authors' calculations on "
+        "downward-sloping in all three.\nSource: author's calculations on "
         "PolicyEngine UK; results/robustness/cash_profiles.json.",
         y=-0.04,
     )
