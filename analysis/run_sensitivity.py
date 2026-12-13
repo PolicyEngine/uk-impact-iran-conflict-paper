@@ -74,7 +74,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "sensitivity"
 
 DATASET_REPO = "policyengine/populace-uk-private"
-DATASET_FILE = "populace_uk_2023.h5"
+DATASET_FILE = (
+    "releases/microcosm-uk-2024-25-national/"
+    "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5"
+)
 
 #: Exact dataset commit the paper's results are produced from.
 #:
@@ -87,7 +90,7 @@ DATASET_FILE = "populace_uk_2023.h5"
 #: diff anywhere in this repository. Pinned to the commit the published results
 #: were produced from. To move to a newer release, change this line, re-run
 #: every pipeline, and say so.
-DATASET_REVISION = "f0baa351d94f666e3b4b8f4e270ade45f02a89cc"
+DATASET_REVISION = "4357a4e25b0c1f900a64cb83bac9b053fc5a1a8c"
 
 #: Every sweep is run on the paper's realised central case.
 SCENARIO_KEY = "realised_2026"

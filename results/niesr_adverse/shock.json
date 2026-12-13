@@ -1,478 +1,478 @@
 {
   "scenario": "niesr_adverse",
-  "aggregate_cost_bn": 17.737572352,
-  "mean_loss_gbp": 601.873779296875,
-  "mean_loss_pct": 1.3188982928084394,
-  "gas_share_of_loss": 0.11672885595116642,
-  "electricity_share_of_loss": 0.09470147902233064,
-  "motor_fuel_share_of_loss": 0.788569672242823,
+  "aggregate_cost_bn": 19.388819456,
+  "mean_loss_gbp": 665.2807006835938,
+  "mean_loss_pct": 1.5367788299070535,
+  "gas_share_of_loss": 0.12432462850408627,
+  "electricity_share_of_loss": 0.12067126362744961,
+  "motor_fuel_share_of_loss": 0.7550040418510358,
   "decile": [
     {
       "decile": 1,
-      "mean_loss_gbp": 510.8883972167969,
-      "mean_loss_pct": 5.068405303547887,
-      "share_of_total_loss": 0.08127396198022771,
-      "households_m": 2.799045,
-      "mean_income_gbp": 5865.28125,
-      "median_income_gbp": 7589.599609375,
-      "zero_or_negative_income_share": 0.20054621994495392
+      "mean_loss_gbp": 466.98431396484375,
+      "mean_loss_pct": 3.2871657233155793,
+      "share_of_total_loss": 0.08030637262539271,
+      "households_m": 3.334257,
+      "mean_income_gbp": 11950.412109375,
+      "median_income_gbp": 13697.4560546875,
+      "zero_or_negative_income_share": 0.09900108724832535
     },
     {
       "decile": 2,
-      "mean_loss_gbp": 368.5417785644531,
-      "mean_loss_pct": 2.2749270862550564,
-      "share_of_total_loss": 0.06671962338500706,
-      "households_m": 3.1853075,
-      "mean_income_gbp": 15796.0966796875,
-      "median_income_gbp": 16861.001953125,
-      "zero_or_negative_income_share": 0.02625640295445919
+      "mean_loss_gbp": 494.7570495605469,
+      "mean_loss_pct": 2.4043379930673714,
+      "share_of_total_loss": 0.07310864424813385,
+      "households_m": 2.865023,
+      "mean_income_gbp": 20483.76953125,
+      "median_income_gbp": 20955.37890625,
+      "zero_or_negative_income_share": 0.0033831135369837284
     },
     {
       "decile": 3,
-      "mean_loss_gbp": 429.30718994140625,
-      "mean_loss_pct": 1.9176374276367498,
-      "share_of_total_loss": 0.06988249856190289,
-      "households_m": 2.8640775,
-      "mean_income_gbp": 22067.67578125,
-      "median_income_gbp": 22815.76171875,
-      "zero_or_negative_income_share": 0.010484546422958374
+      "mean_loss_gbp": 560.9191284179688,
+      "mean_loss_pct": 2.1950448352934915,
+      "share_of_total_loss": 0.08716110745345217,
+      "households_m": 3.0128245,
+      "mean_income_gbp": 25541.970703125,
+      "median_income_gbp": 25307.351383749145,
+      "zero_or_negative_income_share": 0.000422200741013512
     },
     {
       "decile": 4,
-      "mean_loss_gbp": 529.1544799804688,
-      "mean_loss_pct": 1.946090736981073,
-      "share_of_total_loss": 0.07826657268693342,
-      "households_m": 2.6024255,
-      "mean_income_gbp": 27018.751953125,
-      "median_income_gbp": 27076.939453125,
-      "zero_or_negative_income_share": 0.006083413492888212
+      "mean_loss_gbp": 588.2216186523438,
+      "mean_loss_pct": 1.969087970245222,
+      "share_of_total_loss": 0.08870841733831038,
+      "households_m": 2.9239855,
+      "mean_income_gbp": 29778.16015625,
+      "median_income_gbp": 30074.538552989132,
+      "zero_or_negative_income_share": 0.0016444403445348144
     },
     {
       "decile": 5,
-      "mean_loss_gbp": 595.9395751953125,
-      "mean_loss_pct": 1.8222501797229955,
-      "share_of_total_loss": 0.0997963733646956,
-      "households_m": 2.946436,
-      "mean_income_gbp": 32698.00390625,
-      "median_income_gbp": 33107.1796875,
-      "zero_or_negative_income_share": 0.0009721357491798699
+      "mean_loss_gbp": 628.32958984375,
+      "mean_loss_pct": 1.8817845454643367,
+      "share_of_total_loss": 0.09552629463609978,
+      "households_m": 2.94772375,
+      "mean_income_gbp": 33105.03515625,
+      "median_income_gbp": 33970.57340020732,
+      "zero_or_negative_income_share": 0.0024747068528085947
     },
     {
       "decile": 6,
-      "mean_loss_gbp": 509.1564636230469,
-      "mean_loss_pct": 1.3107406223474216,
-      "share_of_total_loss": 0.08574668550917251,
-      "households_m": 2.963129,
-      "mean_income_gbp": 38832.7109375,
-      "median_income_gbp": 39479.1796875,
-      "zero_or_negative_income_share": 0.0001883028307929635
+      "mean_loss_gbp": 670.2471923828125,
+      "mean_loss_pct": 1.7501452275699017,
+      "share_of_total_loss": 0.09708014024636859,
+      "households_m": 2.808321,
+      "mean_income_gbp": 38269.8515625,
+      "median_income_gbp": 39066.13671875,
+      "zero_or_negative_income_share": 0.00038024780224077404
     },
     {
       "decile": 7,
-      "mean_loss_gbp": 609.2960205078125,
-      "mean_loss_pct": 1.390200446911674,
-      "share_of_total_loss": 0.09771951321431406,
-      "households_m": 2.821873,
-      "mean_income_gbp": 43769.921875,
-      "median_income_gbp": 44428.42578125,
-      "zero_or_negative_income_share": 0.0023574535734951496
+      "mean_loss_gbp": 751.9915161132812,
+      "mean_loss_pct": 1.7177948675499946,
+      "share_of_total_loss": 0.10703772061572185,
+      "households_m": 2.75978525,
+      "mean_income_gbp": 43776.55859375,
+      "median_income_gbp": 44035.6953125,
+      "zero_or_negative_income_share": 0.0
     },
     {
       "decile": 8,
-      "mean_loss_gbp": 983.7213134765625,
-      "mean_loss_pct": 1.8402561372165696,
-      "share_of_total_loss": 0.15325677488652942,
-      "households_m": 2.7411455,
-      "mean_income_gbp": 53455.671875,
-      "median_income_gbp": 53736.234375,
+      "mean_loss_gbp": 803.4560546875,
+      "mean_loss_pct": 1.5680203541947824,
+      "share_of_total_loss": 0.11406730260287179,
+      "households_m": 2.75264625,
+      "mean_income_gbp": 51240.15625,
+      "median_income_gbp": 51521.41015625,
       "zero_or_negative_income_share": 0.0
     },
     {
       "decile": 9,
-      "mean_loss_gbp": 811.80908203125,
-      "mean_loss_pct": 1.1977671869448223,
-      "share_of_total_loss": 0.14194708105280582,
-      "households_m": 3.076501,
-      "mean_income_gbp": 67776.8671875,
-      "median_income_gbp": 66768.4765625,
-      "zero_or_negative_income_share": 0.0
+      "mean_loss_gbp": 850.4005737304688,
+      "mean_loss_pct": 1.3931182316964437,
+      "share_of_total_loss": 0.12187183017317586,
+      "households_m": 2.77863275,
+      "mean_income_gbp": 61027.77734375,
+      "median_income_gbp": 61310.75259860062,
+      "zero_or_negative_income_share": 0.000264921021880582
     },
     {
       "decile": 10,
-      "mean_loss_gbp": 682.8525390625,
-      "mean_loss_pct": 0.5410458973572077,
-      "share_of_total_loss": 0.12539090808353745,
-      "households_m": 3.23090075,
-      "mean_income_gbp": 126209.71875,
-      "median_income_gbp": 105101.5703125,
-      "zero_or_negative_income_share": 0.0
+      "mean_loss_gbp": 884.9679565429688,
+      "mean_loss_pct": 0.7537352459582396,
+      "share_of_total_loss": 0.13513211724653032,
+      "households_m": 2.96061825,
+      "mean_income_gbp": 117154.0078125,
+      "median_income_gbp": 87976.625,
+      "zero_or_negative_income_share": 0.001511113136075437
     }
   ],
   "intra_decile": [
     {
       "decile": 1,
-      "p10_loss_pct": 0.3302498459815979,
-      "p50_loss_pct": 1.0997340679168701,
-      "p90_loss_pct": 23.46689796447754,
-      "share_above_5pct": 0.27051183581352234,
-      "share_above_10pct": 0.17272035777568817
+      "p10_loss_pct": 0.5532631278038025,
+      "p50_loss_pct": 2.439113711388398,
+      "p90_loss_pct": 10.794008255004883,
+      "share_above_5pct": 0.2516466975212097,
+      "share_above_10pct": 0.10466139018535614
     },
     {
       "decile": 2,
-      "p10_loss_pct": 0.17077046632766724,
-      "p50_loss_pct": 0.58138507604599,
-      "p90_loss_pct": 6.577751159667969,
-      "share_above_5pct": 0.14758169651031494,
-      "share_above_10pct": 0.06392276287078857
+      "p10_loss_pct": 0.44456616217511735,
+      "p50_loss_pct": 1.8128745555877686,
+      "p90_loss_pct": 5.850456447924598,
+      "share_above_5pct": 0.1276758462190628,
+      "share_above_10pct": 0.02725767344236374
     },
     {
       "decile": 3,
-      "p10_loss_pct": 0.16353023052215576,
-      "p50_loss_pct": 0.4146631956100464,
-      "p90_loss_pct": 4.727301120758057,
-      "share_above_5pct": 0.09617669880390167,
-      "share_above_10pct": 0.04706180840730667
+      "p10_loss_pct": 0.3674047589302063,
+      "p50_loss_pct": 1.6677947044372559,
+      "p90_loss_pct": 4.9876580238342285,
+      "share_above_5pct": 0.09711507707834244,
+      "share_above_10pct": 0.015204539522528648
     },
     {
       "decile": 4,
-      "p10_loss_pct": 0.10144052654504776,
-      "p50_loss_pct": 0.5828991532325745,
-      "p90_loss_pct": 4.810740947723389,
-      "share_above_5pct": 0.07581540197134018,
-      "share_above_10pct": 0.04075826331973076
+      "p10_loss_pct": 0.3705066442489624,
+      "p50_loss_pct": 1.5449529886245728,
+      "p90_loss_pct": 4.2793677672249375,
+      "share_above_5pct": 0.06592128425836563,
+      "share_above_10pct": 0.005661352537572384
     },
     {
       "decile": 5,
-      "p10_loss_pct": 0.10935571789741516,
-      "p50_loss_pct": 0.3250604569911957,
-      "p90_loss_pct": 5.909692461521048,
-      "share_above_5pct": 0.1090182363986969,
-      "share_above_10pct": 0.04430368170142174
+      "p10_loss_pct": 0.26619552841912414,
+      "p50_loss_pct": 1.3928495427715348,
+      "p90_loss_pct": 4.302600302225072,
+      "share_above_5pct": 0.0773199275135994,
+      "share_above_10pct": 0.012918561697006226
     },
     {
       "decile": 6,
-      "p10_loss_pct": 0.07785072922706604,
-      "p50_loss_pct": 0.29327380657196045,
-      "p90_loss_pct": 3.290592908859253,
-      "share_above_5pct": 0.06193746253848076,
-      "share_above_10pct": 0.023747147992253304
+      "p10_loss_pct": 0.398697564698786,
+      "p50_loss_pct": 1.3397383759928565,
+      "p90_loss_pct": 3.3715221881866455,
+      "share_above_5pct": 0.040211357176303864,
+      "share_above_10pct": 0.006055160891264677
     },
     {
       "decile": 7,
-      "p10_loss_pct": 0.08437152206897736,
-      "p50_loss_pct": 0.26355230808258057,
-      "p90_loss_pct": 3.677605314050766,
-      "share_above_5pct": 0.07498344779014587,
-      "share_above_10pct": 0.038939934223890305
+      "p10_loss_pct": 0.29908145802884656,
+      "p50_loss_pct": 1.25323486328125,
+      "p90_loss_pct": 3.55865478515625,
+      "share_above_5pct": 0.048455819487571716,
+      "share_above_10pct": 0.007679905742406845
     },
     {
       "decile": 8,
-      "p10_loss_pct": 0.06651992350816727,
-      "p50_loss_pct": 0.5425630816331146,
-      "p90_loss_pct": 5.651523590087891,
-      "share_above_5pct": 0.11755726486444473,
-      "share_above_10pct": 0.06595385074615479
+      "p10_loss_pct": 0.3454122543334961,
+      "p50_loss_pct": 1.2217838764190674,
+      "p90_loss_pct": 3.178704946788389,
+      "share_above_5pct": 0.027384772896766663,
+      "share_above_10pct": 0.0004349327355157584
     },
     {
       "decile": 9,
-      "p10_loss_pct": 0.04149847850203514,
-      "p50_loss_pct": 0.22056126594543457,
-      "p90_loss_pct": 3.7883589267730713,
-      "share_above_5pct": 0.08075597882270813,
-      "share_above_10pct": 0.01779145561158657
+      "p10_loss_pct": 0.3027651795018423,
+      "p50_loss_pct": 1.0765150145882805,
+      "p90_loss_pct": 2.7829225063323975,
+      "share_above_5pct": 0.0209170151501894,
+      "share_above_10pct": 0.001653797458857298
     },
     {
       "decile": 10,
-      "p10_loss_pct": 0.029861651360988617,
-      "p50_loss_pct": 0.10969223827123642,
-      "p90_loss_pct": 2.093580484390259,
-      "share_above_5pct": 0.019638454541563988,
-      "share_above_10pct": 0.00018737235222943127
+      "p10_loss_pct": 0.14994125966123253,
+      "p50_loss_pct": 0.7507583498954773,
+      "p90_loss_pct": 1.889877046231378,
+      "share_above_5pct": 0.004931606352329254,
+      "share_above_10pct": 0.0019681393168866634
     }
   ],
   "region": [
     {
       "name": "EAST_MIDLANDS",
-      "mean_loss_gbp": 701.9251098632812,
-      "mean_loss_pct": 1.7138311521708058,
-      "households_m": 2.146576
+      "mean_loss_gbp": 644.5560302734375,
+      "mean_loss_pct": 1.6246516209800197,
+      "households_m": 2.13374325
     },
     {
       "name": "EAST_OF_ENGLAND",
-      "mean_loss_gbp": 565.3836059570312,
-      "mean_loss_pct": 1.3889396874736213,
-      "households_m": 2.879245
+      "mean_loss_gbp": 735.7109985351562,
+      "mean_loss_pct": 1.6067516895604415,
+      "households_m": 2.6944365
     },
     {
       "name": "LONDON",
-      "mean_loss_gbp": 379.0080871582031,
-      "mean_loss_pct": 0.5895355552795702,
-      "households_m": 4.1532195
+      "mean_loss_gbp": 554.0819091796875,
+      "mean_loss_pct": 1.0067161019349284,
+      "households_m": 3.69232775
     },
     {
       "name": "NORTHERN_IRELAND",
-      "mean_loss_gbp": 417.4037170410156,
-      "mean_loss_pct": 1.1478421469646327,
-      "households_m": 0.66100525
+      "mean_loss_gbp": 716.792724609375,
+      "mean_loss_pct": 1.9044798566354766,
+      "households_m": 0.7983396875
     },
     {
       "name": "NORTH_EAST",
-      "mean_loss_gbp": 1111.2254638671875,
-      "mean_loss_pct": 2.6324586890513464,
-      "households_m": 1.18729375
+      "mean_loss_gbp": 643.6302490234375,
+      "mean_loss_pct": 1.6812284588621476,
+      "households_m": 1.189033125
     },
     {
       "name": "NORTH_WEST",
-      "mean_loss_gbp": 622.3462524414062,
-      "mean_loss_pct": 1.4896535539960223,
-      "households_m": 3.58135675
+      "mean_loss_gbp": 619.6138305664062,
+      "mean_loss_pct": 1.5316556686547276,
+      "households_m": 3.26819
     },
     {
       "name": "SCOTLAND",
-      "mean_loss_gbp": 685.2012329101562,
-      "mean_loss_pct": 1.7116322547875165,
-      "households_m": 1.7354785
+      "mean_loss_gbp": 661.7474975585938,
+      "mean_loss_pct": 1.6042442621788218,
+      "households_m": 2.5786995
     },
     {
       "name": "SOUTH_EAST",
-      "mean_loss_gbp": 437.76025390625,
-      "mean_loss_pct": 0.8179033150017633,
-      "households_m": 4.398359
+      "mean_loss_gbp": 734.4186401367188,
+      "mean_loss_pct": 1.5637760265611218,
+      "households_m": 3.945901
     },
     {
       "name": "SOUTH_WEST",
-      "mean_loss_gbp": 531.4971313476562,
-      "mean_loss_pct": 1.2067641402204958,
-      "households_m": 2.67289
+      "mean_loss_gbp": 743.4610595703125,
+      "mean_loss_pct": 1.7799068132799454,
+      "households_m": 2.5675925
     },
     {
       "name": "WALES",
-      "mean_loss_gbp": 1007.4000244140625,
-      "mean_loss_pct": 2.5334972574612276,
-      "households_m": 1.043868625
+      "mean_loss_gbp": 647.0399169921875,
+      "mean_loss_pct": 1.741723345770432,
+      "households_m": 1.391440125
     },
     {
       "name": "WEST_MIDLANDS",
-      "mean_loss_gbp": 724.2633056640625,
-      "mean_loss_pct": 1.8573329385884345,
-      "households_m": 2.5518315
+      "mean_loss_gbp": 644.3433227539062,
+      "mean_loss_pct": 1.6320604243882006,
+      "households_m": 2.522265
     },
     {
       "name": "YORKSHIRE",
-      "mean_loss_gbp": 719.5691528320312,
-      "mean_loss_pct": 1.8073361139899713,
-      "households_m": 2.459459
+      "mean_loss_gbp": 670.6383056640625,
+      "mean_loss_pct": 1.7019697754314518,
+      "households_m": 2.36184925
     }
   ],
-  "gini_baseline": 0.41037046097245244,
-  "gini_after": 0.41411534563488994,
-  "poverty_bhc_baseline": 0.2114015817642212,
-  "poverty_ahc_baseline": 0.24135252833366394,
+  "gini_baseline": 0.3562390894845584,
+  "gini_after": 0.3598436369740041,
+  "poverty_bhc_baseline": 0.15101683139801025,
+  "poverty_ahc_baseline": 0.19174347817897797,
   "income_basis": "equivalised_ahc",
   "domestic_basis": "annual",
   "calibration": "raw",
-  "zero_or_negative_income_share": 0.03191826865077019,
-  "mean_income_gbp": 43928.57421875,
-  "median_income_gbp": 35570.34765625,
-  "mean_loss_pct_equivalised_both": 1.2961893995148734,
+  "zero_or_negative_income_share": 0.01233334094285965,
+  "mean_income_gbp": 42749.96484375,
+  "median_income_gbp": 35483.90892009494,
+  "mean_loss_pct_equivalised_both": 1.4895042461002288,
   "annual_phase_in_gas": 0.529625,
   "annual_phase_in_electricity": 0.516625,
   "coverage": {
-    "households_m": 0.2397425,
-    "share_of_households": 0.008134976218998578,
-    "loss_bn": 0.142766016,
-    "share_of_loss": 0.008048791185559416,
-    "zero_or_negative_income_share": 1.0,
-    "covered_households_m": 29.23084,
-    "covered_loss_bn": 17.594806272
+    "households_m": 0.0,
+    "share_of_households": 0.0,
+    "loss_bn": 0.0,
+    "share_of_loss": 0.0,
+    "zero_or_negative_income_share": NaN,
+    "covered_households_m": 29.143818,
+    "covered_loss_bn": 19.388819456
   },
   "modelled_window": "March 2026 - February 2027 (twelve months from the shock)",
   "gas_sustained_fraction": 1.0,
   "pump_sustained_fraction": 1.0,
   "cap_lag_quarters": 1.5,
   "dispersion": {
-    "mean_within_decile_range_pp": 6.281859578636812,
-    "median_within_decile_range_pp": 4.636535655707121,
-    "mean_within_decile_range_excl_d1_pp": 4.409105296430242,
-    "median_within_decile_range_excl_d1_pp": 4.563770890235901,
-    "between_decile_range_pp": 4.527359406190679,
+    "mean_within_decile_range_pp": 4.149793833110737,
+    "median_within_decile_range_pp": 3.584217225051689,
+    "mean_within_decile_range_excl_d1_pp": 3.4730214671006987,
+    "median_within_decile_range_excl_d1_pp": 3.2595733271274034,
+    "between_decile_range_pp": 2.5334304773573395,
     "within_decile_range_by_decile_pp": [
-      23.13664811849594,
-      6.4069806933403015,
-      4.563770890235901,
-      4.709300421178341,
-      5.800336743623633,
-      3.212742179632187,
-      3.5932337919817887,
-      5.585003666579723,
-      3.746860448271036,
-      2.06371883302927
+      10.24074512720108,
+      5.40589028574948,
+      4.620253264904022,
+      3.908861122975975,
+      4.036404773805947,
+      2.9728246234878597,
+      3.2595733271274034,
+      2.833292692454893,
+      2.4801573268305552,
+      1.7399357865701455
     ],
-    "deciles_below_between_range": 4,
+    "deciles_below_between_range": 2,
     "within_exceeds_between": true,
-    "within_exceeds_between_excl_d1": false,
-    "median_based_within_pp": 2.2818854451179504
+    "within_exceeds_between_excl_d1": true,
+    "median_based_within_pp": 1.6297866635637017
   },
   "decile_concept": {
     "agreement": {
-      "unequivalised_bhc": 0.3000214976602793,
-      "equivalised_ahc": 0.5612009364024404,
-      "equivalised_bhc": 0.9989633138387786
+      "unequivalised_bhc": 0.20902683699550867,
+      "equivalised_ahc": 0.5244635645690202,
+      "equivalised_bhc": 0.9987223998710453
     },
     "best_match": "equivalised_bhc",
     "burden_denominator": "equivalised_ahc",
     "matches_burden_denominator": false,
     "mean_absolute_decile_gap": {
-      "unequivalised_bhc": 1.3293362636191335,
-      "equivalised_ahc": 0.5412256598487973,
-      "equivalised_bhc": 0.0010366861612214583
+      "unequivalised_bhc": 1.8897515498364301,
+      "equivalised_ahc": 0.6139635830249434,
+      "equivalised_bhc": 0.0012776001289546966
     },
     "documented_truth": "equivalised_bhc",
     "best_match_is_documented_truth": true,
     "person_weighted": true,
-    "negative_sentinel_share": 0.008134976029396057,
+    "negative_sentinel_share": 0.0,
     "unavailable": []
   },
   "decile_domestic_only": [
     {
       "decile": 1,
-      "mean_loss_gbp": 102.9630126953125,
-      "mean_loss_pct": 1.08574854804336,
-      "share_of_total_loss": 0.07729949180824722,
-      "households_m": 2.799045,
-      "mean_income_gbp": 5865.28125,
-      "median_income_gbp": 7589.599609375,
-      "zero_or_negative_income_share": 0.20054621994495392
+      "mean_loss_gbp": 136.8046112060547,
+      "mean_loss_pct": 0.9761404828879787,
+      "share_of_total_loss": 0.09602617076994746,
+      "households_m": 3.334257,
+      "mean_income_gbp": 11950.412109375,
+      "median_income_gbp": 13697.4560546875,
+      "zero_or_negative_income_share": 0.09900108724832535
     },
     {
       "decile": 2,
-      "mean_loss_gbp": 100.47666931152344,
-      "mean_loss_pct": 0.6152780751993634,
-      "share_of_total_loss": 0.08584244943316281,
-      "households_m": 3.1853075,
-      "mean_income_gbp": 15796.0966796875,
-      "median_income_gbp": 16861.001953125,
-      "zero_or_negative_income_share": 0.02625640295445919
+      "mean_loss_gbp": 150.53858947753906,
+      "mean_loss_pct": 0.7319653435066866,
+      "share_of_total_loss": 0.09079579869920319,
+      "households_m": 2.865023,
+      "mean_income_gbp": 20483.76953125,
+      "median_income_gbp": 20955.37890625,
+      "zero_or_negative_income_share": 0.0033831135369837284
     },
     {
       "decile": 3,
-      "mean_loss_gbp": 111.47528839111328,
-      "mean_loss_pct": 0.4977860819667633,
-      "share_of_total_loss": 0.08563451941163133,
-      "households_m": 2.8640775,
-      "mean_income_gbp": 22067.67578125,
-      "median_income_gbp": 22815.76171875,
-      "zero_or_negative_income_share": 0.010484546422958374
+      "mean_loss_gbp": 142.86695861816406,
+      "mean_loss_pct": 0.559047258328455,
+      "share_of_total_loss": 0.09061403216616881,
+      "households_m": 3.0128245,
+      "mean_income_gbp": 25541.970703125,
+      "median_income_gbp": 25307.351383749145,
+      "zero_or_negative_income_share": 0.000422200741013512
     },
     {
       "decile": 4,
-      "mean_loss_gbp": 126.0895004272461,
-      "mean_loss_pct": 0.46236827805138314,
-      "share_of_total_loss": 0.08801217079835104,
-      "households_m": 2.6024255,
-      "mean_income_gbp": 27018.751953125,
-      "median_income_gbp": 27076.939453125,
-      "zero_or_negative_income_share": 0.006083413492888212
+      "mean_loss_gbp": 154.3990020751953,
+      "mean_loss_pct": 0.517081188994846,
+      "share_of_total_loss": 0.09504067576892458,
+      "households_m": 2.9239855,
+      "mean_income_gbp": 29778.16015625,
+      "median_income_gbp": 30074.538552989132,
+      "zero_or_negative_income_share": 0.0016444403445348144
     },
     {
       "decile": 5,
-      "mean_loss_gbp": 125.48457336425781,
-      "mean_loss_pct": 0.38370376644010573,
-      "share_of_total_loss": 0.09916829536314507,
-      "households_m": 2.946436,
-      "mean_income_gbp": 32698.00390625,
-      "median_income_gbp": 33107.1796875,
-      "zero_or_negative_income_share": 0.0009721357491798699
+      "mean_loss_gbp": 151.47023010253906,
+      "mean_loss_pct": 0.45406481034028884,
+      "share_of_total_loss": 0.0939948142308577,
+      "households_m": 2.94772375,
+      "mean_income_gbp": 33105.03515625,
+      "median_income_gbp": 33970.57340020732,
+      "zero_or_negative_income_share": 0.0024747068528085947
     },
     {
       "decile": 6,
-      "mean_loss_gbp": 120.6720199584961,
-      "mean_loss_pct": 0.3106664084325267,
-      "share_of_total_loss": 0.09590530633707123,
-      "households_m": 2.963129,
-      "mean_income_gbp": 38832.7109375,
-      "median_income_gbp": 39479.1796875,
-      "zero_or_negative_income_share": 0.0001883028307929635
+      "mean_loss_gbp": 157.0260009765625,
+      "mean_loss_pct": 0.41003667278345696,
+      "share_of_total_loss": 0.09283422865240926,
+      "households_m": 2.808321,
+      "mean_income_gbp": 38269.8515625,
+      "median_income_gbp": 39066.13671875,
+      "zero_or_negative_income_share": 0.00038024780224077404
     },
     {
       "decile": 7,
-      "mean_loss_gbp": 123.3965072631836,
-      "mean_loss_pct": 0.28130992433831803,
-      "share_of_total_loss": 0.09339547785419101,
-      "households_m": 2.821873,
-      "mean_income_gbp": 43769.921875,
-      "median_income_gbp": 44428.42578125,
-      "zero_or_negative_income_share": 0.0023574535734951496
+      "mean_loss_gbp": 168.94239807128906,
+      "mean_loss_pct": 0.3859197667298106,
+      "share_of_total_loss": 0.09815303860936193,
+      "households_m": 2.75978525,
+      "mean_income_gbp": 43776.55859375,
+      "median_income_gbp": 44035.6953125,
+      "zero_or_negative_income_share": 0.0
     },
     {
       "decile": 8,
-      "mean_loss_gbp": 165.49673461914062,
-      "mean_loss_pct": 0.3095961960030494,
-      "share_of_total_loss": 0.12167658715853849,
-      "households_m": 2.7411455,
-      "mean_income_gbp": 53455.671875,
-      "median_income_gbp": 53736.234375,
+      "mean_loss_gbp": 173.279052734375,
+      "mean_loss_pct": 0.338170427460219,
+      "share_of_total_loss": 0.10041215234641179,
+      "households_m": 2.75264625,
+      "mean_income_gbp": 51240.15625,
+      "median_income_gbp": 51521.41015625,
       "zero_or_negative_income_share": 0.0
     },
     {
       "decile": 9,
-      "mean_loss_gbp": 152.1215057373047,
-      "mean_loss_pct": 0.22444457888588804,
-      "share_of_total_loss": 0.12552585026951082,
-      "households_m": 3.076501,
-      "mean_income_gbp": 67776.8671875,
-      "median_income_gbp": 66768.4765625,
-      "zero_or_negative_income_share": 0.0
+      "mean_loss_gbp": 185.76385498046875,
+      "mean_loss_pct": 0.3042721666560086,
+      "share_of_total_loss": 0.10866312149845792,
+      "households_m": 2.77863275,
+      "mean_income_gbp": 61027.77734375,
+      "median_income_gbp": 61310.75259860062,
+      "zero_or_negative_income_share": 0.000264921021880582
     },
     {
       "decile": 10,
-      "mean_loss_gbp": 147.1759796142578,
-      "mean_loss_pct": 0.1166122344954905,
-      "share_of_total_loss": 0.1275398944807926,
-      "households_m": 3.23090075,
-      "mean_income_gbp": 126209.71875,
-      "median_income_gbp": 105101.5703125,
-      "zero_or_negative_income_share": 0.0
+      "mean_loss_gbp": 214.14027404785156,
+      "mean_loss_pct": 0.18235174777495008,
+      "share_of_total_loss": 0.13346597399484225,
+      "households_m": 2.96061825,
+      "mean_income_gbp": 117154.0078125,
+      "median_income_gbp": 87976.625,
+      "zero_or_negative_income_share": 0.001511113136075437
     }
   ],
-  "domestic_only_d1_d10_ratio_pct": 9.310760168010903,
-  "domestic_only_d1_d10_ratio_gbp": 0.6995911490799948,
-  "all_channel_d1_d10_ratio_pct": 9.367791768323196,
-  "d2_d10_ratio_pct": 4.204684107886528,
-  "d2_d10_ratio_gbp": 0.5397091721595273,
+  "domestic_only_d1_d10_ratio_pct": 5.353063487456589,
+  "domestic_only_d1_d10_ratio_gbp": 0.6388551234201021,
+  "all_channel_d1_d10_ratio_pct": 4.361167586287591,
+  "d2_d10_ratio_pct": 3.1898972563113794,
+  "d2_d10_ratio_gbp": 0.5590677559595056,
   "income_treatment": "drop",
-  "decile1_loss_pct_winsorised": 6.363892885956639,
-  "decile2_loss_pct_winsorised": 2.2948047106701375,
-  "decile10_loss_pct_winsorised": 0.5410458973572077,
-  "d1_d10_ratio_pct_winsorised": 11.762205234420415,
-  "d2_d10_ratio_pct_winsorised": 4.241423365151346,
-  "mean_loss_pct_winsorised": 1.3578413626521861,
+  "decile1_loss_pct_winsorised": 3.5678082601916827,
+  "decile2_loss_pct_winsorised": 2.4083545711188665,
+  "decile10_loss_pct_winsorised": 0.7552555937880573,
+  "d1_d10_ratio_pct_winsorised": 4.723974624665798,
+  "d2_d10_ratio_pct_winsorised": 3.188794086303329,
+  "mean_loss_pct_winsorised": 1.550271011929833,
   "motor_fuel_margins": {
-    "means_tested_mean_fuel_gbp": 223.6003875732422,
-    "non_means_tested_mean_fuel_gbp": 1395.1932373046875,
-    "means_tested_fuel_ratio": 6.239672714555024,
-    "means_tested_zero_share": 0.8085233569145203,
-    "non_means_tested_zero_share": 0.5253023505210876,
-    "zero_fuel_share_overall": 0.5696579217910767,
+    "means_tested_mean_fuel_gbp": 889.1272583007812,
+    "non_means_tested_mean_fuel_gbp": 1429.226806640625,
+    "means_tested_fuel_ratio": 1.6074490949383697,
+    "means_tested_zero_share": 0.4125065207481384,
+    "non_means_tested_zero_share": 0.1748236119747162,
+    "zero_fuel_share_overall": 0.23901024460792542,
     "zero_fuel_share_by_decile": [
-      0.6204599738121033,
-      0.6265355944633484,
-      0.62545245885849,
-      0.533866286277771,
-      0.5664995908737183,
-      0.549056351184845,
-      0.5516172051429749,
-      0.45732581615448,
-      0.5267549753189087,
-      0.6203031539916992
+      0.38823091983795166,
+      0.33783721923828125,
+      0.2964821755886078,
+      0.2454560548067093,
+      0.2848646640777588,
+      0.1751134991645813,
+      0.1899365335702896,
+      0.13009938597679138,
+      0.14767944812774658,
+      0.1581469476222992
     ],
-    "zero_share_d1_minus_d10_pp": 0.015681982040405273,
-    "means_tested_share_of_loss": 0.03843506622388096,
-    "d1_means_tested_mean_fuel_gbp": 252.213623046875,
-    "d1_non_means_tested_mean_fuel_gbp": 1463.9530029296875,
-    "d1_means_tested_zero_share": 0.8427165150642395,
-    "d1_non_means_tested_zero_share": 0.5146772861480713
+    "zero_share_d1_minus_d10_pp": 23.008397221565247,
+    "means_tested_share_of_loss": 0.19944764273945076,
+    "d1_means_tested_mean_fuel_gbp": 620.9567260742188,
+    "d1_non_means_tested_mean_fuel_gbp": 1010.4857788085938,
+    "d1_means_tested_zero_share": 0.50008225440979,
+    "d1_non_means_tested_zero_share": 0.29250308871269226
   },
-  "means_tested_share": 0.15661116121505503,
+  "means_tested_share": 0.27005142941581356,
   "sustained_fraction": 1.0
 }

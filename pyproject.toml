@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Macro-to-micro incidence of the 2026 Iran conflict energy shock in the UK: Ofgem cap path -> PolicyEngine UK microsimulation"
 requires-python = ">=3.13"
 dependencies = [
-    "policyengine-uk==2.89.2",
+    "policyengine-uk==3.5.0",
     "huggingface_hub",
     "pandas",
     "numpy",
