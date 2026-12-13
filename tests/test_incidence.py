@@ -79,17 +79,9 @@ def test_shock_cost_uses_the_damped_pump_moves():
     assert inc.wsum(main.electricity, w) == pytest.approx(
         inc.wsum(bound.electricity, w)
     )
-    ratio = inc.wsum(main.motor_fuel, w) / inc.wsum(bound.motor_fuel, w)
-    from uk_iran_conflict.scenarios import REALISED_PUMP_SUSTAINED_FRACTION
-
-    assert ratio == pytest.approx(REALISED_PUMP_SUSTAINED_FRACTION)
-    # Derived over the same twelve months as the cap phase-in, not over
-    # calendar 2026 (round-2 finding 1).
-    assert ratio == pytest.approx(0.65)
-    # And the fuel share of the loss falls as a result.
-    main_share = inc.wsum(main.motor_fuel, w) / inc.wsum(main.total, w)
-    bound_share = inc.wsum(bound.motor_fuel, w) / inc.wsum(bound.total, w)
-    assert main_share < bound_share
+    # The main specification charges the observed window mean, the bound the
+    # observed monthly peak.
+    assert 0 < inc.wsum(main.motor_fuel, w) < inc.wsum(bound.motor_fuel, w)
 
 
 def test_niesr_scenarios_are_unaffected_by_the_new_parameter():
@@ -278,7 +270,7 @@ def test_result_records_the_bases_it_was_run_on():
 
 def test_annual_domestic_basis_is_the_default_and_damps_only_the_domestic_leg():
     base = make_baseline()
-    scenario = get_scenario("realised_2026")
+    scenario = get_scenario("realised_2026_structural")
     assert inc.DEFAULT_DOMESTIC_BASIS == "annual"
     annual = inc.shock_cost(base, scenario)
     steady = inc.shock_cost(base, scenario, "steady_state")
@@ -326,7 +318,7 @@ def test_symmetric_scenario_moves_only_the_domestic_leg():
     to probe was mostly the baseline bug.
     """
     base = make_baseline()
-    main, main_cost = inc.run_scenario(base, get_scenario("realised_2026"))
+    main, main_cost = inc.run_scenario(base, get_scenario("realised_2026_structural"))
     sym, sym_cost = inc.run_scenario(base, get_scenario("realised_2026_symmetric"))
     assert sym.aggregate_cost_bn < main.aggregate_cost_bn
     assert sym.motor_fuel_share_of_loss > main.motor_fuel_share_of_loss
@@ -341,7 +333,7 @@ def test_symmetric_scenario_moves_only_the_domestic_leg():
 def test_fuel_share_depends_only_on_the_ratio_of_the_two_fractions():
     """The referee's finding, asserted: any common fraction gives one share."""
     base = make_baseline()
-    scenario = get_scenario("realised_2026")
+    scenario = get_scenario("realised_2026_structural")
     shares = []
     for fraction in (0.30, 0.45, 0.60, 0.85):
         variant = dataclasses.replace(
@@ -706,7 +698,9 @@ def test_every_result_records_the_window_and_both_damping_fractions():
     """Table 1 is not like-for-like without them, so the prose cannot omit them."""
     from uk_iran_conflict import scenarios as scen
 
-    realised, _ = inc.run_scenario(make_baseline(), get_scenario("realised_2026"))
+    realised, _ = inc.run_scenario(
+        make_baseline(), get_scenario("realised_2026_structural")
+    )
     niesr, _ = inc.run_scenario(make_baseline(), get_scenario("niesr_baseline"))
 
     assert realised.modelled_window == scen.MODELLED_WINDOW_LABEL

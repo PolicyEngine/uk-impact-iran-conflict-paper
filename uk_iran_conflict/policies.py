@@ -837,11 +837,13 @@ def _shock_rate(base: Baseline, cost: ShockCost) -> np.ndarray:
 def _whd_expansion(
     base: Baseline, cost: ShockCost, mt: np.ndarray, amount: float = 150.0
 ) -> np.ndarray:
-    """Warm Home Discount at £150, automatic for the means-tested population.
+    """A further £150 Warm Home Discount payment to the means-tested population.
 
-    Qualifying date 23 Aug 2026; property-cost test scrapped, +2.7m households.
-    **Not in PolicyEngine UK** — no parameter, no variable — so it is applied
-    here as a flat payment to the means-tested population.
+    PolicyEngine UK 3.x already pays the existing £150 Warm Home Discount
+    (England and Wales, with take-up) inside HBAI net income, so it sits in the
+    baseline. This instrument is a *top-up*: a second £150 to every household
+    in the modelled means-tested population, the shape of the expansion
+    debated before the Autumn Budget 2026, which did not adopt it.
     """
     return np.where(mt, amount, 0.0)
 
@@ -1065,8 +1067,8 @@ POLICIES: dict[str, Policy] = {
     "social_tariff": Policy(
         "social_tariff",
         "Means-tested social tariff (35% bill discount)",
-        "HM Treasury signal, 2026; modelled here, as no such "
-        "instrument exists in PolicyEngine UK",
+        "Pre-Budget proposal; not adopted at the Autumn Budget 2026; "
+        "modelled here, as no such instrument exists in PolicyEngine UK",
         stated_cost_bn=float("nan"),
         gain=_social_tariff,
         parameter="bill discount",
@@ -1111,8 +1113,8 @@ POLICIES: dict[str, Policy] = {
     ),
     "whd_expansion": Policy(
         "whd_expansion",
-        "Warm Home Discount expansion (£150)",
-        "DESNZ, qualifying date 23 Aug 2026",
+        "Warm Home Discount top-up (further £150, means-tested)",
+        "Pre-Budget proposal; not adopted at the Autumn Budget 2026",
         stated_cost_bn=float("nan"),
         gain=_whd_expansion,
         parameter="payment",
@@ -2352,3 +2354,72 @@ def write_policy_diagnostics(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2))
     return path
+
+
+# ---------------------------------------------------------------------------
+# The enacted package (Autumn Budget 2026), scored ex post
+# ---------------------------------------------------------------------------
+
+
+def enacted_electricity_vat_relief(base: Baseline, cost: ShockCost) -> np.ndarray:
+    """Zero-rated electricity VAT from 1 October 2026, inside the window.
+
+    The VAT component (5/105) of each household's shocked electricity spend in
+    the window's October-February months, the months zero-rated in Great
+    Britain. Electricity spend is apportioned to those months with the
+    seasonal consumption weights. Northern Ireland, zero-rated only from April
+    2027, receives nothing inside the window.
+    """
+    from uk_iran_conflict import scenarios as scen  # noqa: PLC0415
+
+    months = scen.MODELLED_WINDOW_MONTHS
+    weights = dict(zip(months, _monthly_weights(months, "electricity"), strict=True))
+    zero_rated = sum(w for m, w in weights.items() if m >= "2026-10" and m <= "2027-06")
+    shocked = base.electricity + cost.electricity
+    relief = (
+        shocked * zero_rated * (DOMESTIC_FUEL_VAT_RATE / (1 + DOMESTIC_FUEL_VAT_RATE))
+    )
+    if base.country is not None:
+        relief = np.where(
+            np.asarray(base.country).astype(str) == "NORTHERN_IRELAND", 0.0, relief
+        )
+    return relief
+
+
+def _monthly_weights(months: tuple[str, ...], fuel: str) -> list[float]:
+    from uk_iran_conflict import scenarios as scen  # noqa: PLC0415
+
+    table = (
+        scen.MONTHLY_CONSUMPTION_WEIGHTS_ELECTRICITY
+        if fuel == "electricity"
+        else scen.MONTHLY_CONSUMPTION_WEIGHTS_GAS
+    )
+    raw = [float(table[int(m[5:]) - 1]) for m in months]
+    total = sum(raw)
+    return [r / total for r in raw]
+
+
+def _enacted_package(base: Baseline, cost: ShockCost, mt: np.ndarray) -> np.ndarray:
+    hep = (
+        np.zeros_like(base.energy, dtype=float)
+        if base.energy_payment is None
+        else np.asarray(base.energy_payment, dtype=float)
+    )
+    return hep + enacted_electricity_vat_relief(base, cost)
+
+
+ENACTED_PACKAGE = Policy(
+    "enacted_package",
+    "Enacted Budget 2026 package (£100 Household Energy Payment "
+    "+ electricity VAT relief)",
+    "Autumn Budget 2026 (28 October 2026), paragraphs 6.24 and 6.210; "
+    "Household Energy Payment as modelled in PolicyEngine UK 3.5.0",
+    stated_cost_bn=float("nan"),
+    gain=_enacted_package,
+    parameter="package",
+    parameter_units="as enacted",
+    stated_parameter=1.0,
+    feasible_max=1.0,
+    feasible_max_rule="the enacted parameters; no scaling is scored",
+    generic_template="enacted package scaled by {p:.2f}",
+)

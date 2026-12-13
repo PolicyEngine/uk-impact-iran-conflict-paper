@@ -130,6 +130,11 @@ def main() -> None:
     print(f"dataset: {path}")
 
     base = load_baseline(path, args.period)
+    from uk_iran_conflict.incidence import LAST_PREWAR_DEFLATORS  # noqa: PLC0415
+
+    (RESULTS / "prewar_deflators.json").write_text(
+        json.dumps(dict(LAST_PREWAR_DEFLATORS), indent=2) + "\n"
+    )
     print(f"baseline: {base.n:,} households, {base.weight.sum() / 1e6:.1f}m weighted")
     mt = pol.means_tested_flag(path, args.period)
     # Attach the means-tested flag so the fuel-margin diagnostics and the
@@ -199,6 +204,29 @@ def main() -> None:
                 f"{100 * score.share_to_bottom_three:4.1f}% to D1-3 | "
                 f"{100 * score.uncompensated_share_overall:4.1f}% uncompensated"
             )
+
+        # The enacted Autumn Budget 2026 package, scored ex post alongside the
+        # five pre-Budget designs (not part of the five-row scorecard).
+        enacted, enacted_gain = pol.score_policy(base, cost, mt, pol.ENACTED_PACKAGE)
+        enacted_payload = _asdict(enacted)
+        hep = base.energy_payment
+        enacted_payload["household_energy_payment_bn"] = (
+            float(wsum(hep, base.weight) / 1e9) if hep is not None else float("nan")
+        )
+        enacted_payload["household_energy_payment_recipients_m"] = (
+            float(base.weight[hep > 0].sum() / 1e6) if hep is not None else float("nan")
+        )
+        vat = pol.enacted_electricity_vat_relief(base, cost)
+        enacted_payload["electricity_vat_relief_bn"] = float(
+            wsum(vat, base.weight) / 1e9
+        )
+        (out / "enacted_package.json").write_text(json.dumps(enacted_payload, indent=2))
+        print(
+            f"   enacted pkg     £{enacted.cost_bn:5.1f}bn | "
+            f"{100 * enacted.share_to_bottom_three:4.1f}% to D1-3 | "
+            f"{100 * enacted.uncompensated_share_overall:4.1f}% uncompensated | "
+            f"{100 * enacted.share_of_aggregate_loss_offset:4.1f}% of loss offset"
+        )
 
         # aggregate spend, for the scenario table
         rows_extra = {

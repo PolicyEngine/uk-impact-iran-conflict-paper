@@ -104,7 +104,7 @@ def test_retail_factors_are_the_steady_state_not_the_annualised_one():
 
 
 def test_pump_price_factors_are_the_quoted_peaks_not_the_damped_moves():
-    scenario = get_scenario("realised_2026")
+    scenario = get_scenario("realised_2026_structural")
     petrol, diesel = reforms.pump_price_factors(scenario)
     assert petrol == pytest.approx(1.20)
     assert diesel == pytest.approx(1.36)

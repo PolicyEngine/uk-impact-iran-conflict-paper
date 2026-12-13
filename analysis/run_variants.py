@@ -123,7 +123,7 @@ def _relinear_ramp() -> scen.Scenario:
     **not identified** if the ramp is used unmodified. That refusal is the
     finding, not a failure of the run.
     """
-    central = scen.get_scenario("realised_2026")
+    central = scen.get_scenario("realised_2026_structural")
     profile = scen.LINEAR_RAMP_PHASE_IN_PROFILE
     calibration = scen.solve_cap_calibration(
         central.gas.pct_change,
@@ -489,7 +489,7 @@ def domestic_leg_sweep(base: Baseline) -> list[dict]:
     ``WHOLESALE_SHARE_GAS_BILL`` and ``WHOLESALE_SHARE_ELECTRICITY_BILL``
         Wholesale cost shares of each bill; the retail shock is linear in them.
     """
-    central = scen.get_scenario("realised_2026")
+    central = scen.get_scenario("realised_2026_structural")
     rows: list[dict] = []
 
     def record(parameter: str, value: object, scenario: scen.Scenario) -> None:
@@ -946,7 +946,7 @@ def main() -> None:
     means_tested_share = float(wmean(mt.astype(float), base.weight))
     print(f"means-tested: {100 * means_tested_share:.1f}% of households")
 
-    round3 = round3_findings(base, scen.get_scenario("realised_2026"))
+    round3 = round3_findings(base, scen.get_scenario("realised_2026_structural"))
     (RESULTS / "round3_findings.json").write_text(json.dumps(round3, indent=2))
     print(
         "cap calibration: pre-war counterfactual "

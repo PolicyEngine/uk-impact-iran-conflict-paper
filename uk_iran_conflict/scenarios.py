@@ -1643,6 +1643,12 @@ class Scenario:
     pass_through: PassThroughAssumptions = field(default_factory=PassThroughAssumptions)
     baseline_cap_gbp: float = BASELINE_CAP_GBP
     quarter_labels: tuple[str, ...] = CAP_QUARTER_LABELS
+    #: When True the domestic leg is read from the observed Ofgem cap path
+    #: (:mod:`uk_iran_conflict.observed`) instead of the structural
+    #: wholesale-to-cap mapping, and the pump leg from observed DESNZ prices.
+    observed_prices: bool = False
+    #: Months the household year is measured over; set by :func:`on_window`.
+    window_months: tuple[str, ...] = MODELLED_WINDOW_MONTHS
 
     def __post_init__(self) -> None:
         if not self.source.strip():
@@ -1656,9 +1662,49 @@ class Scenario:
 
     # -- derived ---------------------------------------------------------
 
+    def _observed_factors(self) -> tuple[dict[str, float], dict[str, float]]:
+        from uk_iran_conflict import observed  # noqa: PLC0415
+
+        return observed.cap_factor_by_quarter()
+
+    def _observed_annual(self) -> RetailEnergyShock:
+        gas, elec = self._observed_factors()
+        missing = [q for q in self.quarter_labels if q not in gas]
+        if missing:
+            raise KeyError(
+                f"scenario {self.key!r}: no observed cap for quarter(s) {missing}"
+            )
+
+        def avg(factors: dict[str, float], weights: tuple[float, ...]) -> float:
+            total = float(sum(weights))
+            return (
+                sum(
+                    w * factors[q]
+                    for w, q in zip(weights, self.quarter_labels, strict=True)
+                )
+                / total
+            )
+
+        return RetailEnergyShock(
+            gas_pct_change=avg(gas, self.pass_through.consumption_weights_gas),
+            electricity_pct_change=avg(
+                elec, self.pass_through.consumption_weights_electricity
+            ),
+        )
+
     @property
     def retail_shock(self) -> RetailEnergyShock:
-        """Steady-state (full-pass-through) retail gas and electricity shocks."""
+        """Steady-state (full-pass-through) retail gas and electricity shocks.
+
+        On observed prices, the steady state is the latest observed quarter:
+        the level the cap had reached by the end of the window.
+        """
+        if self.observed_prices:
+            gas, elec = self._observed_factors()
+            latest = max(q for q in self.quarter_labels if q in gas)
+            return RetailEnergyShock(
+                gas_pct_change=gas[latest], electricity_pct_change=elec[latest]
+            )
         return RetailEnergyShock(
             gas_pct_change=self.pass_through.steady_state_gas_shock(self.gas),
             electricity_pct_change=(
@@ -1682,6 +1728,8 @@ class Scenario:
         leg carries its own annual damping
         (:attr:`PassThroughAssumptions.pump_sustained_fraction`) instead.
         """
+        if self.observed_prices:
+            return self._observed_annual()
         return RetailEnergyShock(
             gas_pct_change=self.pass_through.annual_gas_shock(self.gas),
             electricity_pct_change=(
@@ -1696,6 +1744,10 @@ class Scenario:
         This — not the raw :attr:`pump` peaks — is what the incidence
         calculation charges households for a full year.
         """
+        if self.observed_prices and self.pass_through.pump_sustained_fraction < 1.0:
+            from uk_iran_conflict import observed  # noqa: PLC0415
+
+            return observed.pump_window_mean(self.window_months)
         return self.pass_through.sustained_pump_changes(self.pump)
 
     @property
@@ -1709,6 +1761,31 @@ class Scenario:
         brief's Step 1 in full: lagged, quantised into quarterly steps, and
         asymmetric between the two fuels.
         """
+        if self.observed_prices:
+            from uk_iran_conflict import observed  # noqa: PLC0415
+
+            gas, elec = self._observed_factors()
+            base = observed.OBSERVED_CAP_RATES[observed.COUNTERFACTUAL_QUARTER]
+            latest = max(q for q in self.quarter_labels if q in gas)
+            obs_steps: list[CapStep] = []
+            for quarter in self.quarter_labels:
+                g, e = gas[quarter], elec[quarter]
+                # Reported as the share of the end-of-window gas move reached
+                # in this quarter: the observed analogue of the structural
+                # phase-in weight.
+                share = g / gas[latest] if gas[latest] else 0.0
+                cap = base.gas_bill_gbp * (1 + g) + base.electricity_bill_gbp * (1 + e)
+                obs_steps.append(
+                    CapStep(
+                        quarter=quarter,
+                        phase_in=share,
+                        gas_pct_change=g,
+                        electricity_pct_change=e,
+                        cap_gbp=cap,
+                        baseline_cap_gbp=base.dual_fuel_bill_gbp,
+                    )
+                )
+            return tuple(obs_steps)
         steady = self.retail_shock
         gas_weight = self.pass_through.gas_share_of_dual_fuel_bill
         steps: list[CapStep] = []
@@ -1779,6 +1856,29 @@ _REALISED_SOURCE = (
 )
 
 
+from uk_iran_conflict import observed as _observed  # noqa: E402
+
+_OBSERVED_SOURCE = (
+    "Ofgem, energy price cap levels and unit rates for April 2026 to March "
+    "2027, restated at the typical consumption values in force from 1 July "
+    "2026; DESNZ, Weekly road fuel prices (ULSP and ULSD), monthly means; "
+    "HM Revenue and Customs, hydrocarbon oil duty rates. Values and URLs in "
+    "uk_iran_conflict/observed.py."
+)
+_OBSERVED_PUMP_PEAK: tuple[float, float] = _observed.pump_peak(MODELLED_WINDOW_MONTHS)
+_OBSERVED_PUMP_MEAN: tuple[float, float] = _observed.pump_window_mean(
+    MODELLED_WINDOW_MONTHS
+)
+_OBSERVED_PUMP_DISPLAY_FRACTION: float = min(
+    0.999,
+    (_OBSERVED_PUMP_MEAN[0] + _OBSERVED_PUMP_MEAN[1])
+    / (_OBSERVED_PUMP_PEAK[0] + _OBSERVED_PUMP_PEAK[1]),
+)
+_OBSERVED_COUNTERFACTUAL_CAP_GBP: float = _observed.OBSERVED_CAP_RATES[
+    _observed.COUNTERFACTUAL_QUARTER
+].dual_fuel_bill_gbp
+
+
 SCENARIOS: Mapping[str, Scenario] = {
     "niesr_baseline": Scenario(
         key="niesr_baseline",
@@ -1839,6 +1939,45 @@ SCENARIOS: Mapping[str, Scenario] = {
         key="realised_2026",
         label="Realised 2026 shock",
         description=(
+            "The shock as it was observed at retail. The domestic leg is the "
+            "observed Ofgem cap path for every quarter of the modelled window "
+            "(July-September 2026, October-December 2026, January-March 2027), "
+            "electricity restated at 5% VAT, against the last pre-war cap "
+            "(April-June 2026, announced 25 February 2026) held flat as the "
+            "no-war counterfactual. The pump leg is the DESNZ weekly pump price, "
+            "averaged by month over the same window, as a change on the "
+            "February 2026 mean and net of fuel-duty changes. The structural "
+            "wholesale-to-cap specification is kept as realised_2026_structural."
+        ),
+        oil=OilPath(level_usd_per_bbl=PREWAR_BRENT_USD_PER_BBL + 42.0),
+        gas=GasPath(change_pence_per_therm=78.0),
+        pump=PumpPricePath(
+            petrol_pct_change=_OBSERVED_PUMP_PEAK[0],
+            diesel_pct_change=_OBSERVED_PUMP_PEAK[1],
+        ),
+        pass_through=PassThroughAssumptions(
+            sustained_fraction=REALISED_SUSTAINED_FRACTION,
+            pump_sustained_fraction=_OBSERVED_PUMP_DISPLAY_FRACTION,
+        ),
+        observed_prices=True,
+        baseline_cap_gbp=_OBSERVED_COUNTERFACTUAL_CAP_GBP,
+        source=_OBSERVED_SOURCE,
+        notes=(
+            "Nothing in the domestic or pump leg of this scenario is calibrated: "
+            "both are read from published retail prices. The two judgements are "
+            "the counterfactual (the pre-war cap held flat, which attributes all "
+            "later movement in network, policy and operating allowances to the "
+            "war) and the treatment of the 1 October 2026 electricity VAT "
+            "zero-rating as a policy offset rather than part of the shock. "
+            "pump_sustained_fraction here is informational only (the "
+            "window-mean-to-peak ratio); the charged pump moves are the observed "
+            "window means."
+        ),
+    ),
+    "realised_2026_structural": Scenario(
+        key="realised_2026_structural",
+        label="Realised 2026 shock, structural cap solve",
+        description=(
             "The shock as it actually happened between late February and "
             "August 2026: Brent peaking +$42/bbl (+57%), UK wholesale gas "
             "peaking +78p/therm, petrol +20% and diesel +36% at the pump. "
@@ -1895,7 +2034,7 @@ SCENARIOS: Mapping[str, Scenario] = {
         label="Realised 2026 shock, undamped pump peak (upper bound)",
         description=(
             "Identical to realised_2026 in every respect except that the "
-            "observed peak pump moves (petrol +20%, diesel +36%) are applied "
+            "highest observed monthly pump moves are applied "
             "undamped across the whole modelled year (March 2026 - February "
             "2027, MODELLED_WINDOW_LABEL - not a calendar year). This is not a "
             "central "
@@ -1907,11 +2046,16 @@ SCENARIOS: Mapping[str, Scenario] = {
         ),
         oil=OilPath(level_usd_per_bbl=PREWAR_BRENT_USD_PER_BBL + 42.0),
         gas=GasPath(change_pence_per_therm=78.0),
-        pump=PumpPricePath(petrol_pct_change=0.20, diesel_pct_change=0.36),
+        pump=PumpPricePath(
+            petrol_pct_change=_OBSERVED_PUMP_PEAK[0],
+            diesel_pct_change=_OBSERVED_PUMP_PEAK[1],
+        ),
         pass_through=PassThroughAssumptions(
             sustained_fraction=REALISED_SUSTAINED_FRACTION,
             pump_sustained_fraction=1.0,
         ),
+        observed_prices=True,
+        baseline_cap_gbp=_OBSERVED_COUNTERFACTUAL_CAP_GBP,
         source=_REALISED_SOURCE,
         notes=(
             "Charging households the peak pump price for twelve months while "
@@ -1925,7 +2069,7 @@ SCENARIOS: Mapping[str, Scenario] = {
     ),
     "realised_2026_symmetric": Scenario(
         key="realised_2026_symmetric",
-        label="Realised 2026 shock, symmetric peak damping",
+        label="Realised 2026 shock, structural cap solve, symmetric damping",
         description=(
             "Identical to realised_2026 except that a single common "
             "peak-to-annual-average damping fraction "
@@ -2004,6 +2148,7 @@ def on_window(scenario: Scenario, months: tuple[str, ...]) -> Scenario:
         scenario,
         key=f"{scenario.key}_{months[0][:4]}",
         quarter_labels=quarters,
+        window_months=months,
         pass_through=dataclasses.replace(
             scenario.pass_through,
             phase_in_profile=cap_phase_in_profile(

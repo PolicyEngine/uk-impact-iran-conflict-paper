@@ -98,7 +98,7 @@ def test_damping_moves_the_realised_point_to_the_correct_side_of_the_frontier():
     *above* the pump fraction — so damping now *lowers* the ratio. The
     asymmetry that produced the motor-fuel majority was mostly the baseline bug.
     """
-    row = run_grid.named_points().set_index("scenario").loc["realised_2026"]
+    row = run_grid.named_points().set_index("scenario").loc["realised_2026_structural"]
     headline_ratio = row["oil_pct"] / row["gas_pct"]
     damped_ratio = row["oil_pct_damped"] / row["gas_pct_damped"]
     assert damped_ratio != pytest.approx(headline_ratio)
@@ -148,7 +148,9 @@ def test_the_uncertainty_ranking_inverts(base, scenario):
     frame = rs.sweep_elasticity(base, scenario).set_index("spec")
     row = frame.loc["flat_-0.8"]
     assert row["cv_lower_bn"] > 4 * row["aggregate_spend_change_bn"]
-    assert row["welfare_share_shaved"] < 0.15
+    # Observed prices are larger than the structural ones, so the most elastic
+    # point shaves a little more; still well under a fifth of the welfare loss.
+    assert row["welfare_share_shaved"] < 0.20
     assert row["share_of_upper_bound_shaved"] > 0.75
     assert row["cv_lower_bn"] <= row["cv_upper_bn"]
 
@@ -188,7 +190,8 @@ def test_cap_lag_sweep_reconciles_with_the_headline(base, scenario):
 def test_cap_lag_sweep_holds_the_cap_anchor_when_anchored(base, scenario):
     from uk_iran_conflict import scenarios as scen
 
-    frame = rs.sweep_cap_lag(base, scenario)
+    # The lag is a parameter of the structural mapping only.
+    frame = rs.sweep_cap_lag(base, scen.get_scenario("realised_2026_structural"))
     anchored = frame[(frame["anchor"] == "anchored") & frame["identified"]]
     # Round-3: at some lags the two observation windows cannot separate the two
     # published caps, so the calibration is not identified and the row says so

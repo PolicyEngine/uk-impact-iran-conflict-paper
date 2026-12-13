@@ -147,6 +147,9 @@ class Baseline:
     #: ``dataclasses.replace`` rather than :func:`load_baseline` loading it.
     #: Required by the ``"mt_fuel_parity"`` calibration, which raises without it.
     means_tested: np.ndarray | None = None
+    #: Budget 2026 Household Energy Payment (£100, bands A-D in England and
+    #: Wales), as PolicyEngine UK computes it. Already inside HBAI net income.
+    energy_payment: np.ndarray | None = None
 
     @property
     def equivalisation(self) -> np.ndarray:
@@ -170,6 +173,84 @@ class Baseline:
         return self.petrol + self.diesel
 
 
+#: The deflators applied by the most recent :func:`load_baseline`, recorded so
+#: the run can write them into ``results/``.
+LAST_PREWAR_DEFLATORS: dict[str, float] = {}
+
+#: The pre-war price reference for each fuel: the April-June 2026 quarter for
+#: domestic energy (the last cap set before the war) and February 2026 for
+#: pump prices.
+PREWAR_ENERGY_QUARTER: str = "2026-04-01"
+
+
+def prewar_price_deflators(parameters: Any, period: int = 2026) -> dict[str, float]:
+    """Factors that restate model-year energy spending at pre-war prices.
+
+    PolicyEngine UK uprates household gas and electricity spending with a
+    fiscal-year energy price index (model year 2026 is fiscal year 2026-27)
+    built from ONS CPI outturns and the OBR's utilities forecast, and petrol
+    and diesel spending with a litre-preserving proxy priced at the DESNZ
+    calendar-year pump price. For 2026 both already contain part of the war's
+    price rise. The observed shock factors in
+    :mod:`uk_iran_conflict.observed` are measured against pre-war prices, so
+    applying them to model-year spending as it stands would count the rise
+    twice. Each fuel's spending is therefore divided back to the pre-war price
+    level, holding the model's quantities fixed:
+
+    * gas and electricity: the April-June 2026 quarterly index (VAT at the 5
+      per cent input basis) over the fiscal-year index for ``period``;
+    * petrol and diesel: the February 2026 DESNZ monthly mean over the model's
+      calendar-year pump price for ``period``.
+    """
+    from uk_iran_conflict import observed  # noqa: PLC0415
+
+    ep = parameters.gov.economic_assumptions.energy_prices
+    date = f"{period}-01-01"
+    out: dict[str, float] = {}
+    for fuel in ("gas", "electricity"):
+        annual = float(getattr(ep.fiscal_year, fuel)(date))
+        prewar = float(getattr(ep.quarterly, fuel)(PREWAR_ENERGY_QUARTER))
+        out[fuel] = prewar / annual
+    prices = parameters.household.consumption.fuel.prices
+    base_petrol, base_diesel, _ = observed.PUMP_MONTHLY_P_PER_LITRE[
+        observed.PUMP_BASE_MONTH
+    ]
+    out["petrol"] = (base_petrol / 100.0) / float(prices.petrol(date))
+    out["diesel"] = (base_diesel / 100.0) / float(prices.diesel(date))
+    return out
+
+
+#: Which income concept the deciles rank on. ``"ahc"`` ranks households on
+#: equivalised household net income after housing costs, person-weighted,
+#: the same concept every burden is divided by; ``"model"`` keeps PolicyEngine
+#: UK's ``household_income_decile`` (equivalised *before* housing costs).
+#: Households with non-positive AHC income are given the model's ``-1``
+#: sentinel and fall outside the decile tables under either ranking.
+DECILE_RANKING: str = "ahc"
+
+#: The model's own BHC decile from the most recent load, kept for the audit.
+LAST_MODEL_DECILE: list[np.ndarray] = []
+
+
+def ahc_deciles(
+    equiv_ahc: np.ndarray, household_weight: np.ndarray, people: np.ndarray
+) -> np.ndarray:
+    """Person-weighted deciles of equivalised AHC income; ``-1`` if not positive."""
+    income = np.asarray(equiv_ahc, dtype=float)
+    w = np.asarray(household_weight, dtype=float) * np.clip(
+        np.asarray(people, dtype=float), 1, None
+    )
+    out = np.full(income.shape, -1, dtype=int)
+    pos = income > 0
+    order = np.argsort(income[pos], kind="stable")
+    cum = np.cumsum(w[pos][order])
+    share = cum / cum[-1]
+    ranks = np.minimum((share * 10 - 1e-12).astype(int) + 1, 10)
+    idx = np.flatnonzero(pos)[order]
+    out[idx] = ranks
+    return out
+
+
 def load_baseline(dataset: str, period: int = 2026) -> Baseline:
     """Load the baseline arrays from a PolicyEngine UK microsimulation.
 
@@ -182,7 +263,30 @@ def load_baseline(dataset: str, period: int = 2026) -> Baseline:
     got: dict[str, np.ndarray] = {}
     for name in BASELINE_VARIABLES:
         got[name] = np.asarray(sim.calculate(name, period))
+    deflators = prewar_price_deflators(sim.tax_benefit_system.parameters, period)
+    LAST_PREWAR_DEFLATORS.clear()
+    LAST_PREWAR_DEFLATORS.update(deflators)
+    for name, key in (
+        ("gas_consumption", "gas"),
+        ("electricity_consumption", "electricity"),
+        ("petrol_spending", "petrol"),
+        ("diesel_spending", "diesel"),
+    ):
+        got[name] = got[name] * deflators[key]
+    model_decile = got["household_income_decile"]
+    if DECILE_RANKING == "ahc":
+        got["household_income_decile"] = ahc_deciles(
+            got["equiv_hbai_household_net_income_ahc"],
+            got["household_weight"],
+            got["household_count_people"],
+        )
+    LAST_MODEL_DECILE.clear()
+    LAST_MODEL_DECILE.append(model_decile)
+    energy_payment = None
+    if "household_energy_payment" in sim.tax_benefit_system.variables:
+        energy_payment = np.asarray(sim.calculate("household_energy_payment", period))
     return Baseline(
+        energy_payment=energy_payment,
         net_income=got["household_net_income"],
         weight=got["household_weight"],
         people=got["household_count_people"],
@@ -830,6 +934,38 @@ def sustained_pump_factors(scenario: Any) -> tuple[float, float]:
     )
 
 
+#: Price the observed domestic shock as a two-part tariff (unit rate on the
+#: household's implied kWh, standing charge per connection) rather than as a
+#: proportional uplift on the whole bill. Proportional scaling charges the
+#: standing charge the unit-rate increase, which overstates the loss of low
+#: users. Set False to recover the proportional robustness line.
+TWO_PART_TARIFF: bool = True
+
+
+def _two_part_domestic(
+    base: Baseline, scenario: Any, domestic_basis: str
+) -> tuple[np.ndarray, np.ndarray]:
+    from uk_iran_conflict import observed  # noqa: PLC0415
+
+    quarters = tuple(scenario.quarter_labels)
+    pt = scenario.pass_through
+    months = tuple(scenario.window_months)
+    out = []
+    for fuel, spend, weights in (
+        ("gas", base.gas, pt.consumption_weights_gas),
+        ("electricity", base.electricity, pt.consumption_weights_electricity),
+    ):
+        if domestic_basis == "annual":
+            shock = observed.two_part_shock(fuel, quarters, tuple(weights), months)
+        else:  # steady state: the latest observed quarter for the whole year
+            gas_f, _ = observed.cap_factor_by_quarter()
+            latest = max(q for q in quarters if q in gas_f)
+            latest_months = tuple(m for m in months if observed._quarter(m) == latest)
+            shock = observed.two_part_shock(fuel, (latest,), (1.0,), latest_months)
+        out.append(observed.two_part_cost(spend, shock))
+    return out[0], out[1]
+
+
 def shock_cost(
     base: Baseline, scenario: Any, domestic_basis: str = DEFAULT_DOMESTIC_BASIS
 ) -> ShockCost:
@@ -848,9 +984,13 @@ def shock_cost(
     """
     gas_factor, elec_factor = domestic_retail_factors(scenario, domestic_basis)
     petrol_factor, diesel_factor = sustained_pump_factors(scenario)
+    gas_cost = base.gas * (gas_factor - 1.0)
+    elec_cost = base.electricity * (elec_factor - 1.0)
+    if TWO_PART_TARIFF and getattr(scenario, "observed_prices", False):
+        gas_cost, elec_cost = _two_part_domestic(base, scenario, domestic_basis)
     return ShockCost(
-        gas=base.gas * (gas_factor - 1.0),
-        electricity=base.electricity * (elec_factor - 1.0),
+        gas=gas_cost,
+        electricity=elec_cost,
         motor_fuel=(
             base.petrol * (petrol_factor - 1.0) + base.diesel * (diesel_factor - 1.0)
         ),

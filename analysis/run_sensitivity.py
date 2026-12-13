@@ -902,6 +902,7 @@ def main() -> None:
     print(f"baseline: {base.n:,} households, {base.weight.sum() / 1e6:.1f}m weighted")
 
     scenario = scen.SCENARIOS[args.scenario]
+    structural = scen.SCENARIOS["realised_2026_structural"]
     steady_gas, steady_elec = reforms.retail_factors(scenario)
     applied = _price_ratios(scenario)
     print(
@@ -927,8 +928,11 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, frame in (
         ("elasticity", sweep_elasticity(base, scenario)),
-        ("cap_lag", sweep_cap_lag(base, scenario)),
-        ("asymmetry", sweep_asymmetry(base, scenario)),
+        # The lag and the marginal-pricing share are parameters of the
+        # structural wholesale-to-cap mapping; on observed caps they do not
+        # enter, so both sweeps run on the structural specification.
+        ("cap_lag", sweep_cap_lag(base, structural)),
+        ("asymmetry", sweep_asymmetry(base, structural)),
         (
             "policy_envelope",
             sweep_policy_envelope(base, scenario, mt, args.envelope_bn),

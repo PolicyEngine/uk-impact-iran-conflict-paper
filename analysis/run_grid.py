@@ -290,14 +290,19 @@ def _sub_channel_costs(base, scenario) -> dict[str, np.ndarray]:
     """Per-household cost of each of the four sub-channels, £/yr."""
     from uk_iran_conflict.incidence import (  # noqa: PLC0415
         domestic_retail_factors,
+        shock_cost,  # noqa: PLC0415
         sustained_pump_factors,
     )
 
     gas_factor, elec_factor = domestic_retail_factors(scenario)
     petrol_factor, diesel_factor = sustained_pump_factors(scenario)
+    # Domestic sub-channels come from shock_cost itself, so they follow the
+    # two-part tariff on observed scenarios exactly as the headline does.
+    cost = shock_cost(base, scenario)
+    del gas_factor, elec_factor
     return {
-        "gas": base.gas * (gas_factor - 1.0),
-        "electricity": base.electricity * (elec_factor - 1.0),
+        "gas": cost.gas,
+        "electricity": cost.electricity,
         "petrol": base.petrol * (petrol_factor - 1.0),
         "diesel": base.diesel * (diesel_factor - 1.0),
     }

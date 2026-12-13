@@ -94,7 +94,7 @@ def test_diesel_rises_at_least_as_much_as_petrol(key, scenario):
 
 def test_realised_scenario_reproduces_the_published_pump_moves():
     """The brief's realised 2026 peak: petrol +20%, diesel +36%."""
-    realised = get_scenario("realised_2026")
+    realised = get_scenario("realised_2026_structural")
     assert realised.pump.petrol_pct_change == pytest.approx(0.20)
     assert realised.pump.diesel_pct_change == pytest.approx(0.36)
 
@@ -128,7 +128,7 @@ def test_gas_is_shocked_harder_than_electricity(key, scenario):
 
 def test_full_marginal_pricing_recovers_symmetry():
     """marginal_pricing_share = 1.0 is documented as the naive symmetric case."""
-    scenario = get_scenario("realised_2026")
+    scenario = get_scenario("realised_2026_structural")
     naive = dataclasses.replace(
         scenario,
         pass_through=dataclasses.replace(
@@ -234,9 +234,12 @@ def test_a_bigger_gas_shock_gives_a_bigger_steady_state_retail_shock():
     comparison has to hold the damping constant.
     """
     common = dataclasses.replace(
-        get_scenario("realised_2026").pass_through, sustained_fraction=1.0
+        get_scenario("realised_2026_structural").pass_through, sustained_fraction=1.0
     )
-    ordered = sorted(SCENARIOS.values(), key=lambda s: s.gas.change_pence_per_therm)
+    ordered = sorted(
+        (s for s in SCENARIOS.values() if not s.observed_prices),
+        key=lambda s: s.gas.change_pence_per_therm,
+    )
     shocks = [
         dataclasses.replace(s, pass_through=common).retail_shock.gas_pct_change
         for s in ordered
@@ -328,14 +331,16 @@ def test_pump_damping_does_not_touch_the_cap_path():
 
 
 def test_realised_main_damps_the_pump_peak_and_the_bound_does_not():
-    main = get_scenario("realised_2026")
+    main = get_scenario("realised_2026_structural")
     bound = get_scenario("realised_2026_peak_fuel")
     assert main.pass_through.pump_sustained_fraction == pytest.approx(
         REALISED_PUMP_SUSTAINED_FRACTION
     )
     assert bound.pass_through.pump_sustained_fraction == 1.0
-    # The bound applies the published peaks verbatim...
-    assert bound.sustained_pump_changes == pytest.approx((0.20, 0.36))
+    # The bound applies the observed monthly peaks verbatim...
+    assert bound.sustained_pump_changes == pytest.approx(
+        (bound.pump.petrol_pct_change, bound.pump.diesel_pct_change)
+    )
     # ...and the main specification strictly less.
     assert main.sustained_pump_changes[0] < bound.sustained_pump_changes[0]
     assert main.sustained_pump_changes[1] < bound.sustained_pump_changes[1]
@@ -366,9 +371,11 @@ def test_incidence_applies_the_pump_damping():
     """The damping must actually reach the cost calculation, not just the dataclass."""
     from uk_iran_conflict.incidence import sustained_pump_factors
 
-    main = get_scenario("realised_2026")
+    main = get_scenario("realised_2026_structural")
     bound = get_scenario("realised_2026_peak_fuel")
-    assert sustained_pump_factors(bound) == pytest.approx((1.20, 1.36))
+    assert sustained_pump_factors(bound) == pytest.approx(
+        (1 + bound.pump.petrol_pct_change, 1 + bound.pump.diesel_pct_change)
+    )
     petrol, diesel = sustained_pump_factors(main)
     assert petrol == pytest.approx(1.0 + REALISED_PUMP_SUSTAINED_FRACTION * 0.20)
     assert diesel == pytest.approx(1.0 + REALISED_PUMP_SUSTAINED_FRACTION * 0.36)
@@ -437,6 +444,8 @@ def test_consumption_weights_are_validated():
 
 @pytest.mark.parametrize("key,scenario", ALL)
 def test_annual_retail_shock_is_the_damped_steady_state(key, scenario):
+    if scenario.observed_prices:
+        pytest.skip("observed caps: no structural phase-in")
     annual, steady = scenario.annual_retail_shock, scenario.retail_shock
     pt = scenario.pass_through
     assert annual.gas_pct_change == pytest.approx(
@@ -455,7 +464,7 @@ def test_annual_retail_shock_is_the_damped_steady_state(key, scenario):
 
 def test_symmetric_scenario_damps_both_legs_by_one_fraction():
     sym = get_scenario("realised_2026_symmetric")
-    asym = get_scenario("realised_2026")
+    asym = get_scenario("realised_2026_structural")
     assert sym.pass_through.sustained_fraction == SYMMETRIC_SUSTAINED_FRACTION
     assert sym.pass_through.pump_sustained_fraction == SYMMETRIC_SUSTAINED_FRACTION
     # Identical underlying paths — only the damping differs.
@@ -474,7 +483,7 @@ def test_symmetric_scenario_damps_both_legs_by_one_fraction():
 
 def test_symmetric_scenario_breaks_the_cap_anchor_as_documented():
     """It buys symmetry at the price of the external anchor. Both are reported."""
-    asym = get_scenario("realised_2026").cap_step(scen.CAP_ANCHOR_QUARTER)
+    asym = get_scenario("realised_2026_structural").cap_step(scen.CAP_ANCHOR_QUARTER)
     sym = get_scenario("realised_2026_symmetric").cap_step(scen.CAP_ANCHOR_QUARTER)
     assert asym.cap_pct_change == pytest.approx(scen.CAP_ANCHOR_PCT)
     assert sym.cap_pct_change != pytest.approx(scen.CAP_ANCHOR_PCT)
@@ -687,7 +696,7 @@ def test_the_calibration_reproduces_both_published_caps_exactly():
     assert v["modelled_oct_2026_gbp"] == pytest.approx(
         v["observed_oct_2026_vat_adjusted_gbp"]
     )
-    scenario = get_scenario("realised_2026")
+    scenario = get_scenario("realised_2026_structural")
     assert scenario.cap_step("2026Q3").cap_gbp == pytest.approx(1663.0)
     assert scenario.cap_step("2026Q4").cap_gbp == pytest.approx(1768.0)
     assert 0.0 < scen.REALISED_SUSTAINED_FRACTION <= 1.0
@@ -724,7 +733,7 @@ def test_the_implemented_pass_through_coefficients_are_named():
     # The stated reduced form phi_elec = psi . phi_gas would give 0.85.
     assert scen.ELECTRICITY_TO_GAS_PASS_THROUGH_RATIO != scen.MARGINAL_PRICING_SHARE
     # And they are what the scenario actually applies.
-    scenario = get_scenario("realised_2026")
+    scenario = get_scenario("realised_2026_structural")
     shock = scenario.retail_shock
     assert shock.electricity_pct_change / shock.gas_pct_change == pytest.approx(
         scen.ELECTRICITY_TO_GAS_PASS_THROUGH_RATIO
@@ -757,7 +766,7 @@ def test_the_gas_profile_sweep_moves_the_counterfactual_and_stays_honest():
 
 
 def test_the_realised_scenario_reproduces_the_cap_anchor_exactly():
-    step = get_scenario("realised_2026").cap_step(scen.CAP_ANCHOR_QUARTER)
+    step = get_scenario("realised_2026_structural").cap_step(scen.CAP_ANCHOR_QUARTER)
     assert step.cap_pct_change == pytest.approx(scen.CAP_ANCHOR_PCT)
     assert step.cap_gbp == pytest.approx(
         scen.OFGEM_CAP_OCT_2026_GBP + scen.OFGEM_OCT_2026_ELECTRICITY_VAT_RELIEF_GBP
@@ -782,9 +791,9 @@ def test_the_anchor_holds_at_every_lag_when_the_fraction_is_re_solved(lag):
         scen.REALISED_GAS_PCT_CHANGE, profile[index]
     )
     scenario = dataclasses.replace(
-        get_scenario("realised_2026"),
+        get_scenario("realised_2026_structural"),
         pass_through=dataclasses.replace(
-            get_scenario("realised_2026").pass_through,
+            get_scenario("realised_2026_structural").pass_through,
             lag_quarters=lag,
             phase_in_profile=profile,
             sustained_fraction=min(1.0, fraction),
@@ -819,7 +828,7 @@ def test_quarterly_consumption_weights_renormalise_a_partial_window():
 
 
 def test_on_window_rebuilds_everything_the_window_determines():
-    main = get_scenario("realised_2026")
+    main = get_scenario("realised_2026_structural")
     rf = scen.on_window(main, scen.CALENDAR_2026_MONTHS)
     assert rf.quarter_labels == ("2026Q1", "2026Q2", "2026Q3", "2026Q4")
     assert len(rf.pass_through.phase_in_profile) == 4
@@ -844,7 +853,9 @@ def test_the_peak_fuel_bound_can_be_stated_on_the_rf_window_like_for_like():
     # The bound is still undamped on the fuel leg, on this window too.
     assert bound.pass_through.pump_sustained_fraction == 1.0
     assert main.pass_through.pump_sustained_fraction < 1.0
-    assert bound.sustained_pump_changes == pytest.approx((0.20, 0.36))
+    assert bound.sustained_pump_changes == pytest.approx(
+        (bound.pump.petrol_pct_change, bound.pump.diesel_pct_change)
+    )
     # And both are now annualised over the SAME window as each other.
     assert bound.quarter_labels == main.quarter_labels
     assert (
@@ -866,3 +877,36 @@ def test_the_peak_fuel_notes_no_longer_quote_a_stale_fraction_or_window():
     assert "0.36 is internally inconsistent" not in notes
     assert "full calendar year" not in description
     assert "MODELLED_WINDOW_LABEL" in description
+
+
+# --- observed retail prices -------------------------------------------------
+
+
+def test_observed_caps_reproduce_ofgem_published_typical_bills():
+    from uk_iran_conflict import observed
+
+    for quarter, rates in observed.OBSERVED_CAP_RATES.items():
+        if rates.announced_typical_gbp is None:
+            continue
+        assert rates.published_basis_bill_gbp == pytest.approx(
+            rates.announced_typical_gbp, abs=1.5
+        ), quarter
+
+
+def test_observed_central_is_zero_before_the_war_and_rises_after():
+    from uk_iran_conflict import observed
+
+    gas, elec = observed.cap_factor_by_quarter()
+    assert gas["2026Q1"] == gas["2026Q2"] == 0.0
+    assert 0 < gas["2026Q3"] < gas["2026Q4"] < gas["2027Q1"]
+    assert 0 < elec["2026Q3"] < elec["2026Q4"] < elec["2027Q1"]
+    main = get_scenario("realised_2026")
+    assert main.cap_step("2027Q1").cap_gbp == pytest.approx(2_217, abs=2)
+
+
+def test_observed_pump_window_mean_is_below_peak():
+    main = get_scenario("realised_2026")
+    bound = get_scenario("realised_2026_peak_fuel")
+    p, d = main.sustained_pump_changes
+    assert 0 < p < bound.pump.petrol_pct_change
+    assert 0 < d < bound.pump.diesel_pct_change
