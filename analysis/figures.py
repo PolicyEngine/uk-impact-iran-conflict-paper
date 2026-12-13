@@ -61,7 +61,7 @@ POLICY_SHORT = {
     "social_tariff": "Social tariff\n(means-tested)",
     "jrf_block": "JRF discounted\nblock",
     "whd_expansion": "Warm Home\nDiscount £150",
-    "vat_zero": "VAT zero-rate\non fuel",
+    "vat_zero": "VAT zero-rate,\ndomestic energy",
     "ippr_rebate": "IPPR flat\nrebate £183",
 }
 POLICY_COLORS = {
@@ -333,7 +333,9 @@ def fig1_price_path() -> Path:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.4), width_ratios=[1.2, 1])
 
     rates = obs.OBSERVED_CAP_RATES
-    quarters = sorted(rates)
+    # The window opens in March 2026, charged at the pre-war level, so the
+    # panel starts at the counterfactual quarter.
+    quarters = [q for q in sorted(rates) if q >= obs.COUNTERFACTUAL_QUARTER]
     x = np.arange(len(quarters))
     restated = [rates[q].dual_fuel_bill_gbp for q in quarters]
     published = [rates[q].announced_typical_gbp or np.nan for q in quarters]
@@ -429,7 +431,8 @@ def fig1_price_path() -> Path:
         "Panel A: published Ofgem default tariff caps for a typical direct-debit "
         "dual-fuel household on the 2026 typical consumption values; electricity "
         "restated at 5% VAT from October 2026, when it was zero-rated. The structural "
-        "path is the earlier version's solved cap path. Panel B: DESNZ weekly road "
+        "path is the earlier version's solved cap path. March 2026 is charged at the "
+        "pre-war level. Panel B: DESNZ weekly road "
         "fuel prices, monthly means; "
         "December 2026 is one week. Fuel duty 52.95p throughout.\n"
         "Sources: Ofgem; DESNZ; author's calculations (uk_iran_conflict.observed).",
@@ -525,7 +528,7 @@ def fig2_decile_dual() -> Path:
     )
     fs.note(
         fig,
-        f"Realised 2026, main specification; £{s['aggregate_cost_bn']:.2f}bn total, "
+        f"Observed-price central specification; £{s['aggregate_cost_bn']:.2f}bn total, "
         f"mean £{s['mean_loss_gbp']:,.0f} per household "
         f"({s['mean_loss_pct']:.2f}% of income). First-order (Deaton) incidence: "
         "quantities fixed, so an upper bound. Income is equivalised AHC net income "
@@ -584,8 +587,7 @@ def fig3_within_decile() -> Path:
     span_within = p90 / np.maximum(p10, 1e-9)
     axl.annotate(
         f"p90/p10 within a decile: {span_within.min():.0f}×–{span_within.max():.0f}×\n"
-        f"median across deciles varies only "
-        f"{p50.max() / p50.min():.1f}×",
+        f"median across deciles: {p50.max() / p50.min():.1f}×",
         xy=(0.02, 0.05),
         xycoords="axes fraction",
         fontsize=8.5,
@@ -612,7 +614,7 @@ def fig3_within_decile() -> Path:
     )
     fs.note(
         fig,
-        "Realised 2026, main specification. Bands span the weighted 10th–90th "
+        "Observed-price central specification. Bands span the weighted 10th–90th "
         "percentile of the household loss as a share of equivalised AHC net income; "
         "households with non-positive equivalised income are excluded from the "
         "ratio. The mean within-decile range exceeds the between-decile range, "
@@ -729,7 +731,7 @@ def _spec_fuel_shares() -> list[tuple[str, float, float]]:
         ("steady_state", "Jan 2027 cap\nfor 12 months"),
         ("peak_fuel", "Pump peak\nfor 12 months"),
         ("calendar_2026", "Calendar\n2026"),
-        ("peak_fuel_calendar_2026", "Calendar 2026,\npump peak"),
+        ("peak_fuel_calendar_2026", "Cal. 2026,\npump peak"),
         ("ons_shape", "ONS fuel\nshape"),
         ("ons_both_levels", "ONS\nlevels"),
     )
@@ -866,7 +868,7 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
     axr.set_ylim(0, 100)
     axr.yaxis.set_major_formatter(fs.PCT_FMT)
     axr.set_ylabel("Share of the household's loss, %")
-    axr.set_title("B the composition is flat across deciles\n(main specification)")
+    axr.set_title("B composition by decile\n(central specification)")
     fs.only_y_grid(axr)
 
     for ax in (axl, axr):
@@ -880,22 +882,11 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
     motor_shares = np.array([m for _l, m, _d in specs])
     y = np.arange(len(specs))[::-1]
     colors = [
-        fs.TEAL_DARK if label.startswith("Main") else fs.GREY_LIGHT for label in labels
+        fs.TEAL_DARK if label.startswith("Central") else fs.GREY_LIGHT
+        for label in labels
     ]
     bars = axc.barh(y, motor_shares, color=colors, height=0.62)
-    axc.axvline(50, color=fs.DARK, lw=1.2, ls=(0, (4, 3)), zorder=4)
-    # Sits under the bottom bar, where there is white space, rather than on top
-    # of the leading bar's value label.
-    axc.text(
-        50.0,
-        y.min() - 0.62,
-        "50%: motor fuel stops\nbeing the majority",
-        fontsize=7.5,
-        color=fs.DARK,
-        ha="center",
-        va="top",
-    )
-    axc.set_ylim(y.min() - 1.5, y.max() + 0.6)
+    axc.set_ylim(y.min() - 0.6, y.max() + 0.6)
     fs.label_hbars(axc, bars, motor_shares, fmt="{:.1f}%")
     axc.set_yticks(y)
     # Eleven two-line labels rather than seven: drop a point of type so the
@@ -974,7 +965,6 @@ def fig6_uncompensated() -> Path:
         10.2, 101, "nobody fully compensated", ha="right", fontsize=8, color=fs.GREY
     )
     axl.set_title("A the knife-edge measure: any shortfall counts")
-    axl.legend(loc="lower right", ncols=2, fontsize=8)
     fs.only_y_grid(axl)
 
     loss = np.array([r["mean_loss_gbp"] for r in deciles()])
@@ -999,11 +989,11 @@ def fig6_uncompensated() -> Path:
             color=POLICY_COLORS[key],
             label=(
                 f"{POLICY_SHORT[key].replace(chr(10), ' ')} — "
-                f"{100 * score['share_of_aggregate_loss_offset']:.0f}% of the loss "
-                "offset"
+                f"£{score['cost_bn']:.1f}bn, "
+                f"{100 * score['share_of_aggregate_loss_offset']:.0f}% of loss offset"
             ),
         )
-    axr.set_ylim(0, loss.max() * 1.24)
+    axr.set_ylim(0, loss.max() * 1.55)
     axr.yaxis.set_major_formatter(fs.GBP_FMT)
     axr.set_ylabel("Mean residual loss after the policy, £ per household")
     axr.set_title("B the continuous measure: what is actually left over")
@@ -1025,7 +1015,8 @@ def fig6_uncompensated() -> Path:
         "Household Energy Payment plus the zero rate of VAT on domestic electricity; "
         "the five alternatives are at their proposers' stated designs. A household "
         "counts as uncompensated in panel A if its loss exceeds its gain, however "
-        "narrowly; panel B shows the mean loss remaining after the gain.\n"
+        "narrowly; panel B shows the mean loss remaining after the gain. "
+        "Legend in panel B applies to both panels.\n"
         "Source: author's calculations on PolicyEngine UK 3.5.0, Microcosm UK 2024-25.",
         y=-0.03,
     )
