@@ -73,22 +73,7 @@ The quantity that matters is the compensating variation, not the change in spend
 \label{fig:uncompensated}
 \end{figure}
 
-\subsection{Reproduction}
+\subsection{Data and code}
 \label{app:reproduce}
 
-All code, parameters and aggregate results are in the paper's public repository. The microdata are not: the Microcosm UK 2024--25 national build is held in a private Hugging Face repository, pinned in the code to a fixed revision, and reproducing the household-level results requires an access token. Every number in the text is a macro generated from the stored results by \texttt{analysis/emit\_cesifo\_values.py}, which records beside each macro the file it was read from.
-
-\begin{verbatim}
-uv sync
-export HUGGING_FACE_TOKEN=hf_...      # private dataset access
-python analysis/run_incidence.py      # scenarios + policies -> results/
-python analysis/run_variants.py       # specification variants
-python analysis/run_combinations.py
-python analysis/run_sensitivity.py    # elasticity sweep
-python analysis/run_grid.py
-python analysis/figures.py
-python analysis/emit_tables.py        # results/ -> paper/tables/
-python analysis/emit_cesifo_values.py # -> paper/values_cesifo.tex
-python -m pytest tests/
-cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
-\end{verbatim}
+The analysis uses PolicyEngine UK 3.5.0, an open-source tax-benefit microsimulation model, on the Microcosm UK 2024--25 national build, which is held privately and pinned to a fixed revision. Code, parameters and aggregate results are available in the paper's public repository.

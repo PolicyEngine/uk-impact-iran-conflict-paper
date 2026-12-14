@@ -435,7 +435,7 @@ def fig1_price_path() -> Path:
         "pre-war level. Panel B: DESNZ weekly road "
         "fuel prices, monthly means; "
         "December 2026 is one week. Fuel duty 52.95p throughout.\n"
-        "Sources: Ofgem; DESNZ; author's calculations (uk_iran_conflict.observed).",
+        "Sources: Ofgem; DESNZ; author's calculations.",
         y=-0.06,
     )
     return fs.save(fig, "fig1_price_path.png")
@@ -915,8 +915,7 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
         "when either leg is held at its peak for twelve months, on the calendar-2026 "
         "window, "
         "and with spending rescaled to ONS Family Spending.\n"
-        "Source: author's calculations on PolicyEngine UK 3.5.0, Microcosm UK 2024-25; "
-        "results/robustness/comparison.csv.",
+        "Source: author's calculations on PolicyEngine UK 3.5.0, Microcosm UK 2024-25.",
         y=-0.03,
     )
     return fs.save(fig, "fig5_fuel_decomposition.png")
@@ -1294,7 +1293,7 @@ def fig9_cash_profiles() -> Path:
         "withdrawn. The percentage-of-income gradient, which is what the "
         "paper's distributional argument rests on, is unaffected: it is "
         "downward-sloping in all three.\nSource: author's calculations on "
-        "PolicyEngine UK; results/robustness/cash_profiles.json.",
+        "PolicyEngine UK.",
         y=-0.04,
     )
     return fs.save(fig, "fig9_cash_profiles.png")

@@ -1107,6 +1107,8 @@ def tab_elasticity() -> None:
         r"\midrule",
     ]
     for row in rows:
+        if row["spec"] == "prior_repo_replication":
+            continue
         lo = float(row["cv_lower_bn"])
         hi = float(row["cv_upper_bn"])
         cells = [
@@ -1131,12 +1133,7 @@ def tab_elasticity() -> None:
             "energy demand; Priesmann \\& Praktiknjo report endpoints from "
             "which the interior deciles here are interpolated. The named rows "
             "are therefore calibrations taken from those papers rather than "
-            "results reported by them. The final row is not a published "
-            "calibration at all: it reproduces the elasticity configuration of "
-            "the earlier \\texttt{PolicyEngine/energy-price-shock} repository, "
-            "which applied the Priesmann gas endpoints to combined electricity "
-            "and gas, and is retained so that repository's published numbers "
-            "can be reproduced. ``Spend'' is the "
+            "results reported by them. ``Spend'' is the "
             "change in expenditure; the money-metric statement is the pair of "
             "bounds on the compensating variation (Paasche below, Laspeyres "
             "above). Reading the spending column as the loss counts foregone "
