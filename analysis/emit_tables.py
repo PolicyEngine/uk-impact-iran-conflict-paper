@@ -51,6 +51,9 @@ OUT = ROOT / "paper" / "tables"
 
 #: The observed shock is the paper's headline; the NIESR paths bound it.
 CENTRAL_SCENARIO = "realised_2026"
+#: The paper's central case: calendar 2027 on the central cap forecasts. The
+#: decile, region and within-decile tables are read from it.
+PROJECTED_SCENARIO = "projected_2027"
 
 #: Display order and labels for the scenario comparison table.
 SCENARIO_LABELS = (
@@ -197,7 +200,7 @@ def cash_profiles() -> dict:
         return json.load(fh)["profiles"]
 
 
-def tab_decile(shock: dict) -> None:
+def tab_decile(shock: dict, with_profiles: bool = True) -> None:
     r"""Loss by income decile, with the cash profile under each calibration.
 
     ROUND 4, item 7: the prose says "Table~\ref{tab:decile} reports the full
@@ -209,13 +212,16 @@ def tab_decile(shock: dict) -> None:
     profile is the table's own ``Loss (\pounds)`` column; the JSON's ``raw``
     profile is that same series and is asserted equal rather than reprinted.
     """
-    profiles = cash_profiles()
+    profiles = cash_profiles() if with_profiles else {}
     # The main specification and the JSON's ``raw`` profile are the same run.
     # If they ever stop agreeing, one of the two artefacts is stale, and that is
     # a fact about the tree rather than a formatting choice -- so it fails here.
-    raw = profiles["raw"]["mean_loss_gbp"]
+    raw = profiles["raw"]["mean_loss_gbp"] if profiles else None
     main = [row["mean_loss_gbp"] for row in shock["decile"]]
-    if max(abs(a - b) for a, b in zip(raw, main, strict=True)) > 0.5:
+    if (
+        raw is not None
+        and max(abs(a - b) for a, b in zip(raw, main, strict=True)) > 0.5
+    ):
         raise ValueError(
             "cash_profiles.json 'raw' profile disagrees with the central "
             "shock.json decile table; one of the two is stale"
@@ -1314,11 +1320,12 @@ def tab_asymmetry() -> None:
 
 def main() -> None:
     shock = jload(f"{CENTRAL_SCENARIO}/shock.json")
-    tab_decile(shock)
-    tab_intra_decile(shock)
+    projected = jload(f"{PROJECTED_SCENARIO}/shock.json")
+    tab_decile(projected, with_profiles=False)
+    tab_intra_decile(projected)
     tab_scenario()
     tab_scorecard(shock)
-    tab_region(shock)
+    tab_region(projected)
     tab_variants()
     tab_specifications()
     tab_envelope()

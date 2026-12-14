@@ -200,7 +200,7 @@ def cap_factor_by_quarter(
     quarters are zero; every later quarter is its observed VAT-restated bill
     over the counterfactual bill, minus one.
     """
-    rates = OBSERVED_CAP_RATES if rates is None else rates
+    rates = all_cap_rates() if rates is None else rates
     base = rates[counterfactual]
     gas: dict[str, float] = {}
     elec: dict[str, float] = {}
@@ -215,6 +215,111 @@ def cap_factor_by_quarter(
         gas.setdefault(quarter, 0.0)
         elec.setdefault(quarter, 0.0)
     return gas, elec
+
+
+# ---------------------------------------------------------------------------
+# Projected caps (calendar 2027)
+# ---------------------------------------------------------------------------
+
+#: Published forecasts of the typical dual-fuel Direct Debit bill for the cap
+#: quarters after the last announced one, ``quarter -> (typical bill £ at the
+#: VAT rates then in force, electricity VAT rate, source)``. These are
+#: forecasts, not observations, and are kept apart from
+#: :data:`OBSERVED_CAP_RATES` so that no observed-window result can read them.
+_CI = "https://www.cornwall-insight.com/predictions-and-insights-into-the-default-tariff-cap/"
+_EON = "https://www.eonnext.com/electricity-and-gas/price-cap/predictions"
+_UW = "https://uw.co.uk/energy/the-energy-price-cap"
+
+#: Forecast sets. Each forecaster states the 2026 typical consumption values
+#: (2,500 kWh electricity, 9,500 kWh gas); none states the VAT basis, so each
+#: figure is read as the bill at the VAT rates then in force (electricity
+#: zero-rated to 30 June 2027, five per cent thereafter).
+CAP_FORECAST_SETS: dict[str, dict[str, tuple[float, float, str]]] = {
+    # Cornwall Insight for April (published 25 November 2026, the only
+    # forecaster to publish fuel components); E.ON Next for July and October
+    # (updated 7 December 2026), the latest full-year set.
+    "central": {
+        "2027Q2": (2_150.61, 0.0, _CI + " (25 November 2026)"),
+        "2027Q3": (1_983.0, 0.05, _EON + " (7 December 2026)"),
+        "2027Q4": (1_967.0, 0.05, _EON + " (7 December 2026)"),
+    },
+    # UW (10 December 2026), the lowest published full-year path.
+    "low": {
+        "2027Q2": (2_120.0, 0.0, _UW + " (10 December 2026)"),
+        "2027Q3": (1_901.0, 0.05, _UW + " (10 December 2026)"),
+        "2027Q4": (1_897.0, 0.05, _UW + " (10 December 2026)"),
+    },
+}
+
+#: The forecast set in force. Empty by default, so nothing outside a
+#: calendar-2027 run can see a forecast quarter.
+CAP_FORECASTS: dict[str, tuple[float, float, str]] = {}
+
+
+def use_cap_forecasts(name: str | None) -> None:
+    """Select a forecast set (``None`` clears it), or ``"flat"``.
+
+    ``"flat"`` holds the January-March 2027 cap rates for the rest of 2027,
+    the upper path in the absence of any forecast decline.
+    """
+    CAP_FORECASTS.clear()
+    if name is None:
+        return
+    if name == "flat":
+        a = OBSERVED_CAP_RATES[PROJECTION_ANCHOR_QUARTER]
+        for q, vat in (("2027Q2", 0.0), ("2027Q3", 0.05), ("2027Q4", 0.05)):
+            e = (
+                TDCV_ELECTRICITY_KWH * a.electricity_unit_p
+                + DAYS_PER_YEAR * a.electricity_standing_p_day
+            ) / 100.0
+            e = e / (1 + a.electricity_vat) * (1 + vat)
+            g = (
+                TDCV_GAS_KWH * a.gas_unit_p + DAYS_PER_YEAR * a.gas_standing_p_day
+            ) / 100.0
+            CAP_FORECASTS[q] = (e + g, vat, "January-March 2027 cap held")
+        return
+    CAP_FORECASTS.update(CAP_FORECAST_SETS[name])
+
+
+#: The last observed quarter, whose rates the projections are scaled from.
+PROJECTION_ANCHOR_QUARTER: str = "2027Q1"
+
+
+def projected_cap_rates(quarter: str) -> CapRates:
+    """Cap rates for a forecast quarter.
+
+    Standing charges are held at the anchor quarter's level and both unit
+    rates are scaled by one common factor, so that the typical bill at the
+    VAT rates in force matches the published forecast. Forecasters publish a
+    typical bill rather than rates by fuel, so the fuel split is an
+    assumption: it carries the anchor quarter's relative unit rates forward.
+    """
+    target, elec_vat, source = CAP_FORECASTS[quarter]
+    a = OBSERVED_CAP_RATES[PROJECTION_ANCHOR_QUARTER]
+    # Anchor rates restated to the forecast quarter's electricity VAT rate.
+    e_unit = a.electricity_unit_p / (1 + a.electricity_vat) * (1 + elec_vat)
+    e_sc = a.electricity_standing_p_day / (1 + a.electricity_vat) * (1 + elec_vat)
+    standing = DAYS_PER_YEAR * (e_sc + a.gas_standing_p_day) / 100.0
+    units = (TDCV_ELECTRICITY_KWH * e_unit + TDCV_GAS_KWH * a.gas_unit_p) / 100.0
+    k = (target - standing) / units
+    return CapRates(
+        quarter,
+        e_unit * k,
+        e_sc,
+        a.gas_unit_p * k,
+        a.gas_standing_p_day,
+        elec_vat,
+        a.gas_vat,
+        source,
+        target,
+    )
+
+
+def all_cap_rates() -> dict[str, CapRates]:
+    """Observed caps plus the projected quarters, observed taking precedence."""
+    out = {q: projected_cap_rates(q) for q in CAP_FORECASTS}
+    out.update(OBSERVED_CAP_RATES)
+    return dict(sorted(out.items()))
 
 
 # ---------------------------------------------------------------------------
@@ -261,6 +366,12 @@ FUEL_DUTY_P_PER_LITRE: Mapping[str, float] = {
     for y, ms in ((2025, range(11, 13)), (2026, range(1, 13)), (2027, range(1, 3)))
     for m in ms
 }
+
+#: Calendar-2027 pump projection. No public forecaster projects UK pump
+#: prices into 2027, so the duty-netted level of the latest observed week is
+#: held for the year: the change against February 2026 stays at its December
+#: 2026 value. A projection, not an observation.
+PUMP_PROJECTION_MONTHS: tuple[str, ...] = tuple(f"2027-{m:02d}" for m in range(1, 13))
 
 #: VAT on road fuel.
 ROAD_FUEL_VAT: float = 0.20
@@ -385,7 +496,8 @@ def two_part_shock(
     weights; standing-charge changes, which accrue per day, with each
     quarter's share of the window's months. Pre-war quarters contribute zero.
     """
-    base_unit, base_sc = _rates(OBSERVED_CAP_RATES[counterfactual], fuel)
+    rates = all_cap_rates()
+    base_unit, base_sc = _rates(rates[counterfactual], fuel)
     month_counts = [sum(1 for m in months if _quarter(m) == q) for q in quarters]
     total_w = float(sum(consumption_weights))
     total_m = float(sum(month_counts))
@@ -394,7 +506,7 @@ def two_part_shock(
     for q, w, n in zip(quarters, consumption_weights, month_counts, strict=True):
         if q in PREWAR_QUARTERS:
             continue
-        u, sc = _rates(OBSERVED_CAP_RATES[q], fuel)
+        u, sc = _rates(rates[q], fuel)
         unit += (w / total_w) * (u / base_unit - 1.0)
         standing += (n / total_m) * (sc - base_sc) * DAYS_PER_YEAR / 100.0
     return TwoPartShock(

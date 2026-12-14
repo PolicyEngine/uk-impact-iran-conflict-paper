@@ -1,30 +1,32 @@
 \section{Results}
 \label{sec:results}
 
-Unless stated otherwise, figures are for the central specification: observed caps against the flat pre-war cap, observed pump prices averaged over the window, and a two-part domestic tariff. All losses are annual totals over March 2026 to February 2027, gross of any policy response, static and at zero demand elasticity.
+Unless stated otherwise, figures are for the central specification: the observed January 2027 cap and the central forecasts for the later quarters against the flat pre-war cap, pump prices held at their latest observed level net of duty changes, and a two-part domestic tariff. All losses are annual totals for calendar 2027, gross of any policy response, static and at zero demand elasticity. The observed window from March 2026 to February 2027, in which every price is a published one, is reported alongside as a benchmark.
 
 \subsection{The price path}
 \label{sec:results-prices}
 
-The two legs of the shock arrived on different clocks (Figure~\ref{fig:pricepath}). Pump prices moved within a month of the strikes, eased over the summer and peaked again in October; averaged over the window petrol was \cvPumpMeanPetrolPct{} per cent and diesel \cvPumpMeanDieselPct{} per cent above February. The domestic leg did not begin until July and was concentrated in the January quarter, when the typical bill, restated at five per cent VAT, stood at \pounds \cvCapQOneNextRestated{} against \pounds \cvCapQTwoRestated{} before the war: a \cvGasFactorQOneNext{} per cent increase for gas and \cvElecFactorQOneNext{} per cent for electricity. Over the whole window the typical gas bill rose \cvAnnualGasPct{} per cent and the electricity bill \cvAnnualElecPct{} per cent. Gas rose more in part because Ofgem's wholesale gas allowance rose faster than the electricity allowance in every quarter \citep{ofgem2026wholesale}.
+The two components of the shock move on different timetables (Figure~\ref{fig:pricepath}). Pump prices rose within a month of the strikes, eased over the summer and peaked again in October 2026; in the latest observed week, of 7 December, petrol stood at \cvPumpLastPetrol{}p a litre and diesel at \cvPumpLastDiesel{}p, \cvPPumpPetrolPct{} and \cvPPumpDieselPct{} per cent above February 2026 net of duty changes. The domestic component did not begin until July 2026 and reaches its peak in the January 2027 quarter, when the typical bill, restated at five per cent VAT, stands at \pounds \cvCapQOneNextRestated{} against \pounds \cvCapQTwoRestated{} before the conflict: an increase of \cvGasFactorQOneNext{} per cent for gas and \cvElecFactorQOneNext{} per cent for electricity. The central forecasts place the cap at \pounds \cvFcApr{} for April to June 2027, \pounds \cvFcJul{} for July to September and \pounds \cvFcOct{} for October to December, at the VAT rates then in force \citep{cornwall2026apr27,eon2026forecast}. Over calendar 2027 the typical gas bill is \cvPAnnualGasPct{} per cent and the electricity bill \cvPAnnualElecPct{} per cent above the counterfactual. Gas rises more because Ofgem's wholesale gas allowance rose faster than the electricity allowance in every quarter \citep{ofgem2026wholesale}.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.85\textwidth]{../results/figures/fig1_price_path.png}
-\caption{Observed retail prices. The Ofgem cap path is the published typical dual-fuel bill, restated at five per cent VAT, against the flat pre-war counterfactual; pump prices are DESNZ monthly means.}
+\makebox[\textwidth][c]{\includegraphics[width=1.18\textwidth]{../results/figures/fig1_price_path.png}}
+\caption{Retail energy prices. The Ofgem cap path is the published or forecast typical dual-fuel bill, restated at five per cent VAT, against the flat pre-war counterfactual; shaded quarters are forecasts. Pump prices are DESNZ monthly means.}
 \label{fig:pricepath}
 \end{figure}
 
 \subsection{Aggregate and mean loss}
 \label{sec:results-aggregate}
 
-Over the window additional household spending on gas, electricity and motor fuel totals \pounds \cvCAggBn{} billion, or \pounds \cvCMeanGbp{} for the mean household, \cvCMeanPct{} per cent of equivalised net income after housing costs. It splits almost evenly: \pounds \cvCDomMeanGbp{} through the domestic bill and \pounds \cvCFuelMeanGbp{} through motor fuel. Applying the October pump peak for twelve months instead of the window average raises the aggregate to \pounds \cvPeakAggBn{} billion and the mean to \pounds \cvPeakMeanGbp{}; that is the upper bound on the motor-fuel leg.
+In 2027 additional household spending on gas, electricity and motor fuel totals \pounds \cvCAggBn{} billion, or \pounds \cvCMeanGbp{} for the mean household, \cvCMeanPct{} per cent of equivalised net income after housing costs: \pounds \cvCDomMeanGbp{} through the domestic bill and \pounds \cvCFuelMeanGbp{} through motor fuel. The aggregate depends chiefly on the cap path. On the lowest published forecasts \citep{uw2026forecast} it is \pounds \cvLowAggBn{} billion, and with the January 2027 cap maintained for the whole year it is \pounds \cvFlatAggBn{} billion (Appendix~\ref{app:robustness}).
 
-The aggregate admits one external check. The Resolution Foundation estimated in April that a return to the spring peaks would see households spend an extra \pounds 11 billion on energy and road fuel in calendar 2026 \citep{rf2026outlook}. Re-run on calendar 2026, the observed path gives \pounds \cvCalendarAggBn{} billion with pump prices at their observed monthly levels and \pounds \cvPeakCalendarAggBn{} billion with the pump peak held for the year, bracketing their figure. Calendar 2026 contains only the first two of the three shocked caps, which is why the window matters: \pounds \cvCAggBn{} billion over March to February against \pounds \cvCalendarAggBn{} billion over the calendar year.
+Over the observed window from March 2026 to February 2027 the same method gives \pounds \cvWAggBn{} billion, or \pounds \cvWMeanGbp{} for the mean household. The difference from 2027 lies almost entirely in the domestic component, \pounds \cvWDomBn{} billion against \pounds \cvCDomBn{} billion, because the observed window contains two quarters of the cap before the January rise; the motor-fuel component is similar, at \pounds \cvWFuelBn{} billion against \pounds \cvCFuelBn{} billion.
 
-The structural specification of the earlier version, which solved the pre-war cap from the July and October caps, gives \pounds \cvStructuralAggBn{} billion: \pounds \cvStructuralDomBn{} billion through the domestic bill against \pounds \cvCDomBn{} billion here, and \pounds \cvStructuralFuelBn{} billion through motor fuel against \pounds \cvCFuelBn{} billion. The domestic gap is mostly January to March 2027, the quarter that specification placed at \pounds \cvStructuralCapQOneNext{}; the motor-fuel gap reflects its damping of the April pump peak by a calibrated fraction, before the autumn rise had been observed (Appendix~\ref{app:structural}).
+The estimates can be compared with three published figures. The Resolution Foundation estimated in April 2026 that a return to the spring peaks would raise household spending on energy and road fuel by \pounds 11 billion in calendar 2026 \citep{rf2026outlook}; re-run on calendar 2026, the observed prices give \pounds \cvCalendarAggBn{} billion at observed monthly pump prices and \pounds \cvPeakCalendarAggBn{} billion with the pump peak held for the year, an interval that contains that figure. The Foundation later projected, from supplier forecasts made in October 2026, that the typical energy bill would average \pounds 2{,}210 across 2027 \citep{rf2026budget}; the central path here, which uses forecasts made after the January cap was announced, averages \pounds \cvFcMeanBill{} at the VAT rates in force. The Energy and Climate Intelligence Unit put the additional cost of road fuel to households and businesses at \pounds 4.7 billion over the six months to August 2026 \citep{eciu2026}, which is of the same order as the household motor-fuel component estimated here.
 
-\subsection{Incidence by decile: pounds against per cent}
+The structural specification of the earlier version, which solved the pre-war cap from the July and October 2026 caps, gives \pounds \cvStructuralAggBn{} billion over the observed window. It placed the January 2027 cap at \pounds \cvStructuralCapQOneNext{}, against the \pounds \cvCapQOneNextPublished{} that Ofgem set, and damped the pump peak by a calibrated fraction before the autumn rise had been observed (Appendix~\ref{app:structural}).
+
+\subsection{Incidence by income decile}
 \label{sec:results-decile}
 
 \begin{table}[htbp]
@@ -36,7 +38,7 @@ The structural specification of the earlier version, which solved the pre-war ca
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.85\textwidth]{../results/figures/fig2_decile_dual.png}
+\makebox[\textwidth][c]{\includegraphics[width=1.18\textwidth]{../results/figures/fig2_decile_dual.png}}
 \caption{Energy and motor-fuel cost increase by income decile, central specification: mean loss in pounds (panel A) and as a share of equivalised net income after housing costs (panel B).}
 \label{fig:deciledual}
 \end{figure}
@@ -45,26 +47,26 @@ As a share of income the burden falls steadily, from \cvCDOnePct{} per cent in d
 
 In pounds the profile runs the other way and \cvCCashMonotone{}: from \pounds \cvCDOneGbp{} in decile one to \pounds \cvCDTenGbp{} in decile ten, \cvCDCashRatio{} times as much. The two facts are the ones \citet{fetzer2024} and the budget-share literature establish separately, here displayed on the same households. Their combination is what makes compensation hard: the households with the largest losses in pounds are those best able to bear them, and an instrument that pays in proportion to the cash loss pays most to the top of the distribution.
 
-Three things move the gradient. Equivalisation steepens it: on unequivalised income the ratio is \cvUnequivDRatio{} to one. Rescaling motor-fuel spending to the decile shape of the ONS Family Spending tables, or both energy spending levels to ONS aggregates, gives \cvOnsFuelDRatio{} and \cvOnsLevelsDRatio{} to one. And the peak-fuel specification gives \cvPeakDRatio{} to one. The direction holds in every specification; on equivalised income the ratio runs from \cvSpecRatioMin{} to \cvSpecRatioMax{} to one (Table~\ref{tab:robustness}).
+The gradient is stable across the 2027 cap paths, at \cvLowDRatio{} to one on the low forecasts and \cvFlatDRatio{} to one with the January cap maintained. On the observed window it is \cvWDRatio{} to one, and the specification checks run on that window show what moves it. Equivalisation steepens it: on unequivalised income the ratio is \cvUnequivDRatio{} to one. Rescaling motor-fuel spending to the decile shape of the ONS Family Spending tables, or both energy spending levels to ONS aggregates, gives \cvOnsFuelDRatio{} and \cvOnsLevelsDRatio{} to one. The direction holds in every specification; on equivalised income the ratio runs from \cvSpecRatioMin{} to \cvSpecRatioMax{} to one (Table~\ref{tab:robustness}).
 
 \subsection{Within-decile dispersion}
 \label{sec:results-heterogeneity}
 
 The difference between the mean percentage loss of the top and bottom deciles is \cvCBetweenRange{} percentage points. The mean range between the ninetieth and tenth percentiles within a decile is \cvCWithinRange{} points, and \cvCWithinRangeExOne{} points if decile one is excluded. Within-decile dispersion is therefore of the same order as the vertical gradient, as \citet{cronin2019} find for US carbon pricing, though on these data it exceeds it only because of decile one. That decile carries the most dispersion: its ninetieth-percentile household loses \cvCDOnePNinety{} per cent of income against a median of \cvCDOneMedian{} per cent, and \cvCDOneAboveFive{} per cent of its households lose more than five per cent. A transfer that conditions on income cannot see that spread, whatever its generosity (Section~\ref{sec:policy}).
 
-\subsection{What the loss is made of}
+\subsection{Composition by fuel}
 \label{sec:results-fuel}
 
-Motor fuel carries \cvCFuelShare{} per cent of the aggregate loss, gas \cvCGasShare{} per cent and electricity \cvCElecShare{} per cent (Figure~\ref{fig:fuel}). Motor fuel is the largest single channel but not a majority of the loss; the domestic bill together carries the other \cvCDomShare{} per cent. The share depends on the specification in an interpretable way. Holding the pump peak for twelve months raises it to \cvPeakFuelShare{} per cent, and holding the January 2027 cap for twelve months lowers it to \cvSteadyFuelShare{} per cent, with the aggregate rising to \pounds \cvSteadyAggBn{} billion; rescaling both spending levels to ONS aggregates, which raises domestic spending relative to motor fuel, lowers it to \cvOnsLevelsFuelShare{} per cent; and the calendar-2026 window, which ends before the January cap, raises it to \cvCalendarFuelShare{} per cent. Across the specifications of Table~\ref{tab:robustness} the motor-fuel share runs from \cvSpecFuelShareMin{} to \cvSpecFuelShareMax{} per cent. The two ends are the two peak bounds; on every specification that averages prices over the window, at least two-fifths of the shock arrives through a channel that no domestic-bill instrument reaches.
+Gas carries \cvCGasShare{} per cent of the aggregate loss in 2027, electricity \cvCElecShare{} per cent and motor fuel \cvCFuelShare{} per cent (Figure~\ref{fig:fuel}). The composition depends on the period and the price path in a predictable way. The domestic share rises with the level of the cap: motor fuel accounts for \cvLowFuelShare{} per cent of the loss on the low forecasts and \cvFlatFuelShare{} per cent with the January cap maintained. Over the observed window, which contains only two months of the January 2027 cap, motor fuel accounts for \cvWFuelShare{} per cent; holding the October pump peak for twelve months raises that to \cvPeakFuelShare{} per cent, and the calendar-2026 window, which ends before the January cap, to \cvCalendarFuelShare{} per cent. Rescaling spending to ONS aggregates, which raises domestic spending relative to motor fuel, lowers it to \cvOnsLevelsFuelShare{} per cent. Across the observed-window specifications of Table~\ref{tab:robustness} the motor-fuel share runs from \cvSpecFuelShareMin{} to \cvSpecFuelShareMax{} per cent. In every specification a quarter or more of the loss arrives through motor fuel, which no domestic-bill instrument reaches.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.85\textwidth]{../results/figures/fig5_fuel_decomposition.png}
-\caption{Composition of the loss by fuel and income decile, central specification (panels A and B), and the motor-fuel share of the aggregate loss under each observed-price specification (panel C).}
+\makebox[\textwidth][c]{\includegraphics[width=1.18\textwidth]{../results/figures/fig5_fuel_decomposition.png}}
+\caption{Composition of the loss by fuel and income decile, central specification (panels A and B), and the motor-fuel share of the aggregate loss under each specification (panel C).}
 \label{fig:fuel}
 \end{figure}
 
 \subsection{Incidence by region}
 \label{sec:results-region}
 
-Regional variation is modest. The mean loss is lowest in \cvCRegionLowName{}, at \pounds \cvCRegionLowGbp{}, and highest in \cvCRegionHighName{}, at \pounds \cvCRegionHighGbp{}. As a share of income it is lowest in London, at \cvCRegionLowPct{} per cent, and highest in \cvCRegionHighPctName{}, at \cvCRegionHighPct{} per cent. London's low figure is consistent with lower car use and higher incomes; Northern Ireland's high one, because the Great Britain price path is applied there, should be read as indicative (Section~\ref{sec:limitations}). Table~\ref{tab:region} in Appendix~\ref{app:exhibits} gives every region.
+Regional variation is modest. The mean loss is lowest in \cvCRegionLowName{}, at \pounds \cvCRegionLowGbp{}, and highest in \cvCRegionHighName{}, at \pounds \cvCRegionHighGbp{}. As a share of income it is lowest in London, at \cvCRegionLowPct{} per cent, and highest in \cvCRegionHighPctName{}, at \cvCRegionHighPct{} per cent. London's low figure is consistent with lower car use and higher incomes. Figures for Northern Ireland, to which the Great Britain price path is applied, should be read as indicative (Section~\ref{sec:limitations}). Table~\ref{tab:region} in Appendix~\ref{app:exhibits} gives every region.

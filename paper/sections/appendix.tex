@@ -5,17 +5,17 @@
 \subsection{Specifications}
 \label{app:robustness}
 
-Table~\ref{tab:robustness} reports the headline statistics under each specification. Each row re-runs the full pipeline against the same baseline and changes one thing. The first block varies the price path and the window; the second rescales the imputed energy spending to ONS Family Spending \citep{ons2026familyspending}, either the decile shape of motor fuel or the levels of both domestic energy and motor fuel; the third changes the income denominator; and the last block reports the structural specification of Appendix~\ref{app:structural} and the two NIESR scenarios run through it. The ONS rescalings are reweightings onto published aggregates, not corrected imputations, and ONS deciles are of unequivalised gross income, so they are illustrative.
+Table~\ref{tab:robustness} reports the headline statistics under each specification. Each row re-runs the full pipeline against the same baseline and changes one thing. The first block reports calendar 2027 on the three cap paths of Section~\ref{sec:step1}. The second reports the observed window from March 2026 to February 2027 and, against it, variations in the pump path and the period, rescalings of the imputed energy spending to ONS Family Spending \citep{ons2026familyspending}, either the decile shape of motor fuel or the levels of both domestic energy and motor fuel, a change of income denominator, and the structural specification of Appendix~\ref{app:structural}. The last block reports the two NIESR scenarios run through the structural specification. The ONS rescalings are reweightings onto published aggregates, not corrected imputations, and ONS deciles are of unequivalised gross income, so they are illustrative.
 
 \begin{table}[htbp]
 \centering
-\caption{Headline statistics by specification. Aggregate and mean are annual losses over the window (calendar 2026 where stated); share of income and the decile ratio use equivalised net income after housing costs except in the unequivalised row.}
+\caption{Headline statistics by specification. Aggregate and mean are annual losses over the stated period; share of income and the decile ratio use equivalised net income after housing costs except in the unequivalised row.}
 \label{tab:robustness}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \input{tables/tab_cesifo_robustness}
 \end{table}
 
-Three patterns are worth stating. The aggregate is governed by the price path, not the microdata: rescaling spending to ONS levels moves it by under a pound in twenty, while holding the pump peak for a year raises it by a quarter and holding the January cap for a year nearly doubles it. The composition is governed by the window and by which leg is held at its peak: calendar 2026 contains only the July and October caps, so motor fuel dominates, and the January cap held for a year makes the domestic bill three-quarters of the loss. And the gradient is governed by the denominator and the motor-fuel imputation, not by the price path: every price-path variant gives a decile ratio between five and six, while the ONS rescalings give about four and the unequivalised denominator \cvUnequivDRatio{}.
+Three patterns are worth stating. The aggregate is governed by the price path, not the microdata: on the observed window, rescaling spending to ONS levels moves it by under a pound in twenty, while holding the pump peak for a year raises it by a quarter and holding the January cap for a year nearly doubles it; in 2027 the three cap paths span \pounds \cvLowAggBn{} billion to \pounds \cvFlatAggBn{} billion. The composition is governed by the window and by which leg is held at its peak: calendar 2026 contains only the July and October caps, so motor fuel dominates, and the January cap held for a year makes the domestic bill three-quarters of the loss. And the gradient is governed by the denominator and the motor-fuel imputation, not by the price path: every price-path variant gives a decile ratio between five and six, while the ONS rescalings give about four and the unequivalised denominator \cvUnequivDRatio{}.
 
 \subsection{The structural specification}
 \label{app:structural}
@@ -27,14 +27,14 @@ The earlier version of this paper, written before the January 2027 cap was annou
 \end{equation}
 with a bill-level pass-through $\phi_f$, a lag $\ell$ of about one and a half quarters derived from Ofgem's observation windows, and a phase-in profile built from the share of each window falling after 28 February 2026. Because the July and October 2026 caps had both been set from windows that contained the war, it treated the pre-war cap as unobserved and solved for it jointly with the sustained fraction of the gas peak, from those two caps. The solve gave a pre-war cap of \pounds \cvStructuralCapBaseline{} and reproduced both published caps exactly, which, with two equations and two unknowns, is guaranteed rather than informative.
 
-Its out-of-sample test came with the January cap. The specification placed January to March 2027 at \pounds \cvStructuralCapQOneNext{}; Ofgem set \pounds \cvCapQOneNextPublished{}, or \pounds \cvCapQOneNextRestated{} with electricity VAT restored. The solve had assumed that the war's effect on the forward curve decayed after the spring peak, and the autumn rise, driven in Ofgem's account by renewed tension and low European gas storage \citep{ofgem2027cap}, was outside anything its gas-peak profiles allowed. The result is an aggregate of \pounds \cvStructuralAggBn{} billion against \pounds \cvCAggBn{} billion here, with the decile gradient almost unchanged (Table~\ref{tab:robustness}): the distributional conclusions of the earlier version survive, and its level does not.
+Its out-of-sample test came with the January cap. The specification placed January to March 2027 at \pounds \cvStructuralCapQOneNext{}; Ofgem set \pounds \cvCapQOneNextPublished{}, or \pounds \cvCapQOneNextRestated{} with electricity VAT restored. The solve had assumed that the war's effect on the forward curve decayed after the spring peak, and the autumn rise, driven in Ofgem's account by renewed tension and low European gas storage \citep{ofgem2027cap}, was outside anything its gas-peak profiles allowed. Over the observed window the result is an aggregate of \pounds \cvStructuralAggBn{} billion against \pounds \cvWAggBn{} billion on published caps, with the decile gradient almost unchanged (Table~\ref{tab:robustness}): the distributional conclusions are the same under both identifications, while the level differs.
 
 The structural specification is kept for two reasons. It is the only way to run a forward scenario, such as NIESR's baseline and adverse paths, through the cap; and it shows that the distributional findings do not depend on which identification of the domestic leg is used.
 
 \subsection{Demand response}
 \label{app:elasticity}
 
-The main specification is zero-elasticity by construction, the \citet{deaton1980} upper bound. The sweep applies a constant-elasticity spending factor $(p_1/p_0)^{1+\varepsilon}$ over a flat grid from $\varepsilon = 0$ to $-0.8$ and under published specifications: the short- and long-run per-carrier means of \citet{labandeira2017}, and the income-varying estimates of \citet{priesmann2025}. The single figures for each named specification are this paper's spend-weighted averages of the published per-carrier coefficients, not coefficients from either paper.
+The main specification is zero-elasticity by construction, the \citet{deaton1980} upper bound. The sweep is run on the observed window. The sweep applies a constant-elasticity spending factor $(p_1/p_0)^{1+\varepsilon}$ over a flat grid from $\varepsilon = 0$ to $-0.8$ and under published specifications: the short- and long-run per-carrier means of \citet{labandeira2017}, and the income-varying estimates of \citet{priesmann2025}. The single figures for each named specification are this paper's spend-weighted averages of the published per-carrier coefficients, not coefficients from either paper.
 
 The quantity that matters is the compensating variation, not the change in spending: the two differ by the amount a household saves by consuming less, which is a welfare loss rather than a costless adjustment. Bounded between its Laspeyres and Paasche terms, the welfare loss falls by at most \cvElasticityShavedMaxPct{} per cent at $\varepsilon = -0.8$, an extreme that is not a credible short-run value; the short-run Labandeira and Priesmann specifications shave \cvLabShortShavedPct{} and \cvPriesShortShavedPct{} per cent. A flat elasticity rescales every decile by the same factor and leaves the decile ratio unchanged. The income-varying specification flattens it, by \cvPriesFlattenPct{} per cent on the sweep's own decile measure, because poorer households are modelled as having more room to cut back. This specification treats reduced consumption by poorer households as substitution; if some of it is involuntary rationing, the flattening overstates the welfare gain from adjustment.
 
@@ -61,14 +61,14 @@ The quantity that matters is the compensating variation, not the change in spend
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.85\textwidth]{../results/figures/fig3_within_decile.png}
+\makebox[\textwidth][c]{\includegraphics[width=1.18\textwidth]{../results/figures/fig3_within_decile.png}}
 \caption{Within-decile dispersion of the percentage loss, with markers at the tenth, fiftieth and ninetieth percentiles.}
 \label{fig:withindecile}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.85\textwidth]{../results/figures/fig6_uncompensated.png}
+\makebox[\textwidth][c]{\includegraphics[width=1.18\textwidth]{../results/figures/fig6_uncompensated.png}}
 \caption{Compensation by income decile and instrument, central specification: share of losing households left worse off (panel A) and mean residual loss (panel B).}
 \label{fig:uncompensated}
 \end{figure}

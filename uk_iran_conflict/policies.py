@@ -2361,6 +2361,12 @@ def write_policy_diagnostics(
 # ---------------------------------------------------------------------------
 
 
+#: The household year the enacted package is scored over. ``None`` means the
+#: paper's March 2026 - February 2027 window; a runner scoring another window
+#: (calendar 2027) sets it so the VAT relief counts the right months.
+ACTIVE_WINDOW_MONTHS: tuple[str, ...] | None = None
+
+
 def enacted_electricity_vat_relief(base: Baseline, cost: ShockCost) -> np.ndarray:
     """Zero-rated electricity VAT from 1 October 2026, inside the window.
 
@@ -2372,7 +2378,7 @@ def enacted_electricity_vat_relief(base: Baseline, cost: ShockCost) -> np.ndarra
     """
     from uk_iran_conflict import scenarios as scen  # noqa: PLC0415
 
-    months = scen.MODELLED_WINDOW_MONTHS
+    months = ACTIVE_WINDOW_MONTHS or scen.MODELLED_WINDOW_MONTHS
     weights = dict(zip(months, _monthly_weights(months, "electricity"), strict=True))
     zero_rated = sum(w for m, w in weights.items() if m >= "2026-10" and m <= "2027-06")
     shocked = base.electricity + cost.electricity
