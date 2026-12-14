@@ -1145,7 +1145,7 @@ def tab_elasticity() -> None:
             "above). Reading the spending column as the loss counts foregone "
             "heating as costless. On the welfare measure the strongest response "
             "in the grid shaves only a tenth of the loss, against four fifths of "
-            "the spending change --- so demand response is a small source of "
+            "the spending change, so demand response is a small source of "
             "uncertainty here, not the largest one.",
             "tab:elasticity",
         ),

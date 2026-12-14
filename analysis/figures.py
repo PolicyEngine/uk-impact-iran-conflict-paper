@@ -1027,7 +1027,7 @@ def fig6_uncompensated() -> Path:
             lw=2.2 if key in ("vat_zero", "jrf_block") else 1.6,
             color=POLICY_COLORS[key],
             label=(
-                f"{POLICY_SHORT[key].replace(chr(10), ' ')} — "
+                f"{POLICY_SHORT[key].replace(chr(10), ' ')}: "
                 f"£{score['cost_bn']:.1f}bn, "
                 f"{100 * score['share_of_aggregate_loss_offset']:.0f}% of loss offset"
             ),
