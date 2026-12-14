@@ -1,6 +1,6 @@
 # uk-impact-iran-conflict-paper
 
-**From Hormuz to the Household: macro-to-micro incidence of the 2026 energy shock in the UK.**
+**Distributional Incidence of the 2026 UK Energy Price Shock and the Policy Response.**
 
 Replication package for the paper. The 2026 US/Israel–Iran war pushed UK gas up
 78p/therm and Brent up $42/bbl (+57%), and earned the UK the largest G7 growth

@@ -6,11 +6,9 @@ Draft for Vahid to review. Nothing has been submitted.
 - **Deadline:** 14 December 2026, 23:59 CET
 - **PDF to upload:** `paper/main.pdf`, built from the tip of branch `cesifo-2027-submission`; 27 pages
 
-## Title (95 of 100 characters)
+## Title (82 of 100 characters)
 
-From Hormuz to the Household: Distributional Incidence of the 2026 Energy Price Shock in the UK
-
-Shorter alternative (82 characters): Distributional Incidence of the 2026 UK Energy Price Shock and the Policy Response
+Distributional Incidence of the 2026 UK Energy Price Shock and the Policy Response
 
 ## Abstract (329 of 500 words)
 
