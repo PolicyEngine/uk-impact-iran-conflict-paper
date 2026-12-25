@@ -336,8 +336,8 @@ def fig1_price_path() -> Path:
     """Observed retail prices: the Ofgem cap path and monthly pump prices.
 
     Panel A draws the published cap for each quarter, restated at the 5 per
-    cent VAT rate of the pre-war cap and the microdata, against the flat
-    pre-war counterfactual, with the structural specification's implied path
+    cent VAT rate of the pre-conflict cap and the microdata, against the flat
+    pre-conflict counterfactual, with the structural specification's implied path
     for comparison. Panel B draws DESNZ monthly mean pump prices.
     """
     from uk_iran_conflict import observed as obs  # noqa: PLC0415
@@ -347,7 +347,7 @@ def fig1_price_path() -> Path:
     obs.use_cap_forecasts("central")
     rates = obs.all_cap_rates()
     obs.use_cap_forecasts(None)
-    # The window opens in March 2026, charged at the pre-war level, so the
+    # The window opens in March 2026, charged at the pre-conflict level, so the
     # panel starts at the counterfactual quarter.
     quarters = [q for q in sorted(rates) if q >= obs.COUNTERFACTUAL_QUARTER]
     x = np.arange(len(quarters))

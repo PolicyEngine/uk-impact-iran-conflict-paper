@@ -534,7 +534,7 @@ ROBUSTNESS_ROWS = (
     ),
     (
         "robustness/unequivalised",
-        "\\quad net income before housing costs, not equivalised",
+        "\\quad model net income, not equivalised",
     ),
     (STRUCTURAL, "\\quad structural cap solve"),
     ("niesr_baseline", "NIESR baseline scenario (structural)"),
@@ -735,6 +735,10 @@ def main() -> None:
     policies(OBSWIN, prefix="W")
     scorecard(pols)
     equal_cost()
+    concepts = load(f"{CENTRAL}/income_concepts.json")
+    for key, nm in (("ahc_ranked", "BhcDRatio"), ("bhc_ranked", "BhcRankedDRatio")):
+        src = f"results/{CENTRAL}/income_concepts.json"
+        emit(nm, num(concepts[key]["ratio"], 1), src)
     robustness()
     robustness_table()
     defl = load("prewar_deflators.json")

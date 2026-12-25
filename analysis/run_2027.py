@@ -8,9 +8,10 @@ duty-netted pump price through 2027. Households and incomes are PolicyEngine
 UK's 2026 (fiscal 2026-27) model year, at pre-war prices, as in the main runs.
 
 Writes ``results/projected_2027{,_low,_flat}/``: ``shock.json``, one JSON per
-policy, ``enacted_package.json``, ``aggregates.json`` and ``equal_cost.json``,
-which rescales every alternative to the enacted package's cost. The last file is
-also written for the observed window, to ``results/realised_2026/``.
+policy, ``enacted_package.json``, ``aggregates.json``, ``income_concepts.json``
+and ``equal_cost.json``, which rescales every alternative to the enacted
+package's cost. The last file is also written for the observed window, to
+``results/realised_2026/``.
 """
 
 from __future__ import annotations
@@ -24,7 +25,14 @@ from run_incidence import RESULTS, _asdict, _load_env, dataset_path
 from uk_iran_conflict import observed as obs
 from uk_iran_conflict import policies as pol
 from uk_iran_conflict import scenarios as scen
-from uk_iran_conflict.incidence import load_baseline, run_scenario, wmean, wsum
+from uk_iran_conflict.incidence import (
+    ahc_deciles,
+    load_baseline,
+    pct_of_income,
+    run_scenario,
+    wmean,
+    wsum,
+)
 
 MONTHS = scen.months_between("2027-01", "2027-12")
 RUNS = (
@@ -86,6 +94,32 @@ def equal_cost(base, cost, mt) -> dict:
     return out
 
 
+def income_concepts(base, cost) -> dict:
+    """Decile-one to decile-ten ratio with income before housing costs.
+
+    ``ahc_ranked`` changes only the denominator; ``bhc_ranked`` ranks households
+    on that income as well, as published disposable-income deciles do.
+    """
+    income = base.equiv_income_bhc
+    out = {}
+    for name, decile in (
+        ("ahc_ranked", base.decile),
+        ("bhc_ranked", ahc_deciles(income, base.weight, base.people)),
+    ):
+        one, ten = (
+            float(
+                pct_of_income(
+                    cost.total[decile == d],
+                    income[decile == d],
+                    base.weight[decile == d],
+                )
+            )
+            for d in (1, 10)
+        )
+        out[name] = {"decile1_pct": one, "decile10_pct": ten, "ratio": one / ten}
+    return out
+
+
 def main() -> None:
     _load_env()
     path = dataset_path()
@@ -132,6 +166,9 @@ def main() -> None:
         vat = pol.enacted_electricity_vat_relief(base, cost)
         ep["electricity_vat_relief_bn"] = float(wsum(vat, base.weight) / 1e9)
         (out / "enacted_package.json").write_text(json.dumps(ep, indent=2))
+        (out / "income_concepts.json").write_text(
+            json.dumps(income_concepts(base, cost), indent=2)
+        )
         (out / "equal_cost.json").write_text(
             json.dumps(equal_cost(base, cost, mt), indent=2)
         )
