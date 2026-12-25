@@ -1189,3 +1189,14 @@ def test_load_env_never_overrides_an_exported_value(monkeypatch, tmp_path):
     monkeypatch.setattr(run_incidence, "ROOT", tmp_path)
     run_incidence._load_env()
     assert os.environ["HUGGING_FACE_TOKEN"] == "exported"
+
+
+def test_income_bases_separate_equivalisation_from_housing_costs():
+    base = make_baseline()
+    get = inc.income_for_ratio
+    np.testing.assert_allclose(
+        get(base, "unequivalised_ahc"), base.equiv_income_ahc * base.equivalisation_ahc
+    )
+    np.testing.assert_allclose(get(base, "equivalised_bhc"), base.equiv_income_bhc)
+    with pytest.raises(ValueError):
+        get(dataclasses.replace(base, equiv_income_bhc=None), "equivalised_bhc")

@@ -363,7 +363,7 @@ def fig1_price_path() -> Path:
     ax1.text(
         x[-1] + 0.45,
         cf + 14,
-        f"pre-war counterfactual £{cf:,.0f}\n(Apr-Jun 2026 cap, held flat)",
+        f"pre-conflict counterfactual £{cf:,.0f}\n(Apr-Jun 2026 cap, held flat)",
         ha="right",
         va="bottom",
         fontsize=8,

@@ -8,7 +8,9 @@ duty-netted pump price through 2027. Households and incomes are PolicyEngine
 UK's 2026 (fiscal 2026-27) model year, at pre-war prices, as in the main runs.
 
 Writes ``results/projected_2027{,_low,_flat}/``: ``shock.json``, one JSON per
-policy, ``enacted_package.json`` and ``aggregates.json``.
+policy, ``enacted_package.json``, ``aggregates.json`` and ``equal_cost.json``,
+which rescales every alternative to the enacted package's cost. The last file is
+also written for the observed window, to ``results/realised_2026/``.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ from __future__ import annotations
 import dataclasses
 import json
 
+import numpy as np
 from run_incidence import RESULTS, _asdict, _load_env, dataset_path
 
 from uk_iran_conflict import observed as obs
@@ -58,6 +61,31 @@ def window_2027(name: str) -> scen.Scenario:
     )
 
 
+def equal_cost(base, cost, mt) -> dict:
+    """Every instrument rescaled to cost what the enacted package costs.
+
+    Offset per pound falls as an instrument grows, because more households are
+    paid more than they lost, so instruments of different size cannot be ranked
+    on it. An instrument that cannot reach the common cost inside its own
+    parameter range is stopped at its ceiling and marked ``reaches_envelope``
+    false (the full VAT cut, on the observed window).
+    """
+    envelope = wsum(pol.ENACTED_PACKAGE.gain(base, cost, mt), base.weight) / 1e9
+    bottom3 = (base.decile >= 1) & (base.decile <= 3)
+    w, loss = base.weight, cost.total
+    out = {"envelope_bn": float(envelope), "policies": {}}
+    for policy in (pol.ENACTED_PACKAGE, *pol.POLICIES.values()):
+        score, gain = pol.score_policy_at_envelope(base, cost, mt, policy, envelope)
+        row = _asdict(score)
+        row["reaches_envelope"] = bool(abs(score.cost_bn - envelope) <= 1e-6 * envelope)
+        row["bottom_three_loss_offset"] = float(
+            wsum(np.minimum(gain, loss)[bottom3], w[bottom3])
+            / wsum(loss[bottom3], w[bottom3])
+        )
+        out["policies"][policy.key] = row
+    return out
+
+
 def main() -> None:
     _load_env()
     path = dataset_path()
@@ -73,6 +101,7 @@ def main() -> None:
         out.mkdir(parents=True, exist_ok=True)
         payload = _asdict(result)
         payload["means_tested_share"] = float(wmean(mt.astype(float), base.weight))
+        payload["modelled_window"] = "January 2027 - December 2027"
         payload["cap_forecasts"] = {
             q: {"typical_bill_gbp": v[0], "electricity_vat": v[1], "source": v[2]}
             for q, v in obs.CAP_FORECASTS.items()
@@ -103,6 +132,9 @@ def main() -> None:
         vat = pol.enacted_electricity_vat_relief(base, cost)
         ep["electricity_vat_relief_bn"] = float(wsum(vat, base.weight) / 1e9)
         (out / "enacted_package.json").write_text(json.dumps(ep, indent=2))
+        (out / "equal_cost.json").write_text(
+            json.dumps(equal_cost(base, cost, mt), indent=2)
+        )
         (out / "aggregates.json").write_text(
             json.dumps(
                 {
@@ -114,6 +146,10 @@ def main() -> None:
         )
     obs.use_cap_forecasts(None)
     pol.ACTIVE_WINDOW_MONTHS = None
+    _, cost = run_scenario(base, scen.SCENARIOS["realised_2026"])
+    (RESULTS / "realised_2026" / "equal_cost.json").write_text(
+        json.dumps(equal_cost(base, cost, mt), indent=2)
+    )
 
 
 if __name__ == "__main__":

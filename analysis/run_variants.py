@@ -306,6 +306,25 @@ def variants() -> tuple[Variant, ...]:
                 "net-income denominator"
             ),
         ),
+        Variant(
+            name="unequivalised_ahc",
+            scenario_key="realised_2026",
+            out_dir=RESULTS / "robustness" / "unequivalised_ahc",
+            income_basis="unequivalised_ahc",
+            label=(
+                "Robustness: income after housing costs without equivalisation, "
+                "deciles unchanged"
+            ),
+        ),
+        Variant(
+            name="equivalised_bhc",
+            scenario_key="realised_2026",
+            out_dir=RESULTS / "robustness" / "equivalised_bhc",
+            income_basis="equivalised_bhc",
+            label=(
+                "Robustness: equivalised income before housing costs, deciles unchanged"
+            ),
+        ),
     )
 
 

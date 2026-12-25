@@ -1129,24 +1129,15 @@ def tab_elasticity() -> None:
         "tab_elasticity.tex",
         float_wrap(
             small(body),
-            "Demand-response sweep, realised 2026 scenario. The "
-            "``derived mean $\\varepsilon$'' column is \\emph{this paper's own} "
-            "spend-weighted average, across carriers and households, of the "
-            "per-decile elasticities each calibration implies; it is not a "
-            "coefficient any of the cited papers publishes, and it will not "
-            "match their headline figures. Labandeira, Labeaga \\& "
-            "Lopez-Otero report $-0.21$ (short run) and $-0.61$ (long run) for "
-            "energy demand; Priesmann \\& Praktiknjo report endpoints from "
-            "which the interior deciles here are interpolated. The named rows "
-            "are therefore calibrations taken from those papers rather than "
-            "results reported by them. ``Spend'' is the "
-            "change in expenditure; the money-metric statement is the pair of "
-            "bounds on the compensating variation (Paasche below, Laspeyres "
-            "above). Reading the spending column as the loss counts foregone "
-            "heating as costless. On the welfare measure the strongest response "
-            "in the grid shaves only a tenth of the loss, against four fifths of "
-            "the spending change, so demand response is a small source of "
-            "uncertainty here, not the largest one.",
+            "Demand-response sweep, observed window from March 2026 to February "
+            "2027. The named rows are calibrations taken from "
+            "\\citet{labandeira2017} and \\citet{priesmann2025}, averaged over "
+            "carriers and households, not results reported by those papers. "
+            "``Spend shaved'' is the fall in the change in expenditure; "
+            "``welfare shaved'' is the largest reduction in the compensating "
+            "variation consistent with its Paasche and Laspeyres bounds, and is "
+            "the relevant measure, because the spending column counts foregone "
+            "consumption as costless.",
             "tab:elasticity",
         ),
         standalone=False,

@@ -22,9 +22,8 @@ C14/C9):
   litres at fixed spend rather than raising spend at fixed litres. That is the
   opposite sign of a first-order price shock, and it also moves fuel duty.
 * ``build_whd_expansion`` was built on ``gov.dwp.warm_home_discount.amount``.
-  The paper states categorically, and the installed release confirms, that
-  **there is no Warm Home Discount in PolicyEngine UK at all** — no parameter,
-  no variable. The reform could not have done what its docstring said.
+  The release installed at the time had no Warm Home Discount, so the reform
+  could not have done what its docstring said. (PolicyEngine UK 3.x has one.)
 * The five builders carried **different parameters** from the five instruments
   actually scored in :mod:`uk_iran_conflict.policies` (a different social-tariff
   discount, a different block share, a different rebate), so a replicator who

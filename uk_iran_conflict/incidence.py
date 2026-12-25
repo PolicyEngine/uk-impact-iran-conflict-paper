@@ -17,7 +17,8 @@ release:
   input, raising the price parameter holds spend fixed and **cuts litres** —
   implicitly unit-elastic demand, and it lowers fuel duty. That is the opposite
   of a first-order price shock.
-* There is no Warm Home Discount in the model at all — no parameter, no variable.
+* The Warm Home Discount *is* in the model (3.x) and sits inside the baseline
+  income; it is a payment, not a price channel.
 
 So the shock is applied here, on the consumption side, exactly as the paper's
 Step 2 describes: :math:`\\Delta c = q \\times \\Delta p` with quantities held
@@ -91,7 +92,17 @@ BASELINE_VARIABLES: tuple[str, ...] = (
 #: ``household_net_income`` the code used before ``docs/FIXES.md`` decision D1;
 #: it is retained **only** to produce the robustness line that makes the change
 #: visible.
-INCOME_BASES: tuple[str, ...] = ("equivalised_ahc", "unequivalised")
+#: ``"unequivalised_ahc"`` and ``"equivalised_bhc"`` each change one thing
+#: against the default, so the effect of equivalisation and the effect of
+#: deducting housing costs can be read separately; ``"unequivalised"`` changes
+#: both and also leaves the HBAI definition. The decile ranking is the default
+#: one under every basis.
+INCOME_BASES: tuple[str, ...] = (
+    "equivalised_ahc",
+    "unequivalised_ahc",
+    "equivalised_bhc",
+    "unequivalised",
+)
 
 DEFAULT_INCOME_BASIS: str = "equivalised_ahc"
 
@@ -1039,6 +1050,12 @@ def income_for_ratio(base: Baseline, basis: str = DEFAULT_INCOME_BASIS) -> np.nd
     """
     if basis == "equivalised_ahc":
         return base.equiv_income_ahc
+    if basis == "unequivalised_ahc":
+        return base.equiv_income_ahc * base.equivalisation
+    if basis == "equivalised_bhc":
+        if base.equiv_income_bhc is None:
+            raise ValueError("equivalised_bhc needs base.equiv_income_bhc")
+        return base.equiv_income_bhc
     if basis == "unequivalised":
         return base.net_income
     raise ValueError(f"unknown income basis {basis!r}; expected one of {INCOME_BASES}")

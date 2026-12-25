@@ -1,8 +1,9 @@
 """The Autumn Budget 2026 policy responses, scored against the shock.
 
 Three of the five options in the live debate **do not exist in PolicyEngine UK**
-(verified against the installed release): there is no Warm Home Discount
-parameter or variable at all, and the Energy Price Guarantee machinery
+(verified against the installed release). The model carries the existing £150
+Warm Home Discount (since 3.x) but not a top-up, and the Energy Price Guarantee
+machinery
 (``gov.ofgem.energy_price_guarantee`` feeding ``monthly_epg_consumption_level``)
 is a flat cap-ratio scaler with no means test and no consumption-block
 structure, so it cannot express either a social tariff or the JRF two-tier

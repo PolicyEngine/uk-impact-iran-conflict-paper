@@ -286,7 +286,7 @@
     "covered_households_m": 28.784376,
     "covered_loss_bn": 24.363187263931703
   },
-  "modelled_window": "March 2026 - February 2027 (twelve months from the shock)",
+  "modelled_window": "January 2027 - December 2027",
   "gas_sustained_fraction": 0.7652831230509421,
   "pump_sustained_fraction": 0.6819710924160127,
   "cap_lag_quarters": 1.5,

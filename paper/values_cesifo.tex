@@ -72,6 +72,7 @@
 \newcommand{\cvCBetweenRange}{4.7} % results/projected_2027/shock.json
 \newcommand{\cvCWithinRange}{4.8} % results/projected_2027/shock.json
 \newcommand{\cvCWithinRangeExOne}{3.8} % results/projected_2027/shock.json
+\newcommand{\cvCBetweenRangeExOne}{2.7} % results/projected_2027/shock.json
 \newcommand{\cvCDOnePNinety}{14.9} % results/projected_2027/shock.json
 \newcommand{\cvCDOneMedian}{5.1} % results/projected_2027/shock.json
 \newcommand{\cvCDOneAboveFive}{50} % results/projected_2027/shock.json
@@ -120,6 +121,7 @@
 \newcommand{\cvWBetweenRange}{2.8} % results/realised_2026/shock.json
 \newcommand{\cvWWithinRange}{3.1} % results/realised_2026/shock.json
 \newcommand{\cvWWithinRangeExOne}{2.5} % results/realised_2026/shock.json
+\newcommand{\cvWBetweenRangeExOne}{1.6} % results/realised_2026/shock.json
 \newcommand{\cvWDOnePNinety}{9.6} % results/realised_2026/shock.json
 \newcommand{\cvWDOneMedian}{2.8} % results/realised_2026/shock.json
 \newcommand{\cvWDOneAboveFive}{26} % results/realised_2026/shock.json
@@ -289,6 +291,43 @@
 \newcommand{\cvWEnactedUncompDOnePct}{84} % results/realised_2026/enacted_package.json decile 1
 \newcommand{\cvWEnactedUncompDTenPct}{97} % results/realised_2026/enacted_package.json decile 10
 \newcommand{\cvWVatReliefBn}{0.67} % results/realised_2026/enacted_package.json
+\newcommand{\cvEqEnactedOffsetPct}{11.0} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqEnactedBottomThreeOffsetPct}{14} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqEnactedBottomThreePct}{31} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqEnactedUncompPct}{97} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqEnactedUncompDOnePct}{94} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqSocialTariffOffsetPct}{11.2} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqSocialTariffBottomThreeOffsetPct}{26} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqSocialTariffBottomThreePct}{55} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqSocialTariffUncompPct}{98} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqSocialTariffUncompDOnePct}{94} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqJrfOffsetPct}{11.2} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqJrfBottomThreeOffsetPct}{14} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqJrfBottomThreePct}{30} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqJrfUncompPct}{99} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqJrfUncompDOnePct}{96} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqWhdOffsetPct}{9.8} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqWhdBottomThreeOffsetPct}{23} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqWhdBottomThreePct}{57} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqWhdUncompPct}{92} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqWhdUncompDOnePct}{81} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqVatOffsetPct}{11.2} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqVatBottomThreeOffsetPct}{12} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqVatBottomThreePct}{26} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqVatUncompPct}{99} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqVatUncompDOnePct}{97} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqRebateOffsetPct}{11.0} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqRebateBottomThreeOffsetPct}{14} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqRebateBottomThreePct}{30} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqRebateUncompPct}{97} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqRebateUncompDOnePct}{93} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqSocialTariffDiscountPct}{19} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqWhdPaymentGbp}{368} % results/projected_2027/equal_cost.json
+\newcommand{\cvEqWEnactedOffsetPct}{16.5} % results/realised_2026/equal_cost.json
+\newcommand{\cvEqWEnactedBottomThreeOffsetPct}{22} % results/realised_2026/equal_cost.json
+\newcommand{\cvEqWSocialTariffOffsetPct}{14.9} % results/realised_2026/equal_cost.json
+\newcommand{\cvEqWSocialTariffBottomThreeOffsetPct}{35} % results/realised_2026/equal_cost.json
+\newcommand{\cvMaxOffsetPerBn}{3.9} % 100 / aggregate loss
 \newcommand{\cvLowAggBn}{24.6} % results/projected_2027_low/shock.json
 \newcommand{\cvLowMeanGbp}{844} % results/projected_2027_low/shock.json
 \newcommand{\cvLowMeanPct}{1.95} % results/projected_2027_low/shock.json
@@ -406,6 +445,24 @@
 \newcommand{\cvParityDOnePct}{3.4} % results/robustness/mt_fuel_parity/shock.json
 \newcommand{\cvParityDTenPct}{0.6} % results/robustness/mt_fuel_parity/shock.json
 \newcommand{\cvParityDRatio}{5.4} % results/robustness/mt_fuel_parity/shock.json
+\newcommand{\cvUnequivAhcAggBn}{16.0} % results/robustness/unequivalised_ahc/shock.json
+\newcommand{\cvUnequivAhcMeanGbp}{550} % results/robustness/unequivalised_ahc/shock.json
+\newcommand{\cvUnequivAhcMeanPct}{1.18} % results/robustness/unequivalised_ahc/shock.json
+\newcommand{\cvUnequivAhcFuelShare}{48} % results/robustness/unequivalised_ahc/shock.json
+\newcommand{\cvUnequivAhcDomBn}{8.3} % results/robustness/unequivalised_ahc/shock.json
+\newcommand{\cvUnequivAhcFuelBn}{7.7} % results/robustness/unequivalised_ahc/shock.json
+\newcommand{\cvUnequivAhcDOnePct}{3.3} % results/robustness/unequivalised_ahc/shock.json
+\newcommand{\cvUnequivAhcDTenPct}{0.6} % results/robustness/unequivalised_ahc/shock.json
+\newcommand{\cvUnequivAhcDRatio}{5.2} % results/robustness/unequivalised_ahc/shock.json
+\newcommand{\cvEquivBhcAggBn}{16.0} % results/robustness/equivalised_bhc/shock.json
+\newcommand{\cvEquivBhcMeanGbp}{550} % results/robustness/equivalised_bhc/shock.json
+\newcommand{\cvEquivBhcMeanPct}{1.13} % results/robustness/equivalised_bhc/shock.json
+\newcommand{\cvEquivBhcFuelShare}{48} % results/robustness/equivalised_bhc/shock.json
+\newcommand{\cvEquivBhcDomBn}{8.3} % results/robustness/equivalised_bhc/shock.json
+\newcommand{\cvEquivBhcFuelBn}{7.7} % results/robustness/equivalised_bhc/shock.json
+\newcommand{\cvEquivBhcDOnePct}{1.9} % results/robustness/equivalised_bhc/shock.json
+\newcommand{\cvEquivBhcDTenPct}{0.6} % results/robustness/equivalised_bhc/shock.json
+\newcommand{\cvEquivBhcDRatio}{3.1} % results/robustness/equivalised_bhc/shock.json
 \newcommand{\cvUnequivAggBn}{16.0} % results/robustness/unequivalised/shock.json
 \newcommand{\cvUnequivMeanGbp}{550} % results/robustness/unequivalised/shock.json
 \newcommand{\cvUnequivMeanPct}{0.86} % results/robustness/unequivalised/shock.json
@@ -424,8 +481,8 @@
 \newcommand{\cvJrfImpliedDiscountPct}{18} % results/policy_diagnostics.json
 \newcommand{\cvSpecFuelShareMin}{26} % observed-window rows
 \newcommand{\cvSpecFuelShareMax}{78} % robustness rows excl. NIESR
-\newcommand{\cvSpecRatioMin}{4.0} % robustness rows excl. NIESR and unequivalised
-\newcommand{\cvSpecRatioMax}{5.7} % robustness rows excl. NIESR and unequivalised
+\newcommand{\cvSpecRatioMin}{4.0} % observed-window rows on the main income concept
+\newcommand{\cvSpecRatioMax}{5.7} % observed-window rows on the main income concept
 \newcommand{\cvDeflatorGas}{0.870} % results/prewar_deflators.json
 \newcommand{\cvDeflatorElec}{0.895} % results/prewar_deflators.json
 \newcommand{\cvDeflatorPetrol}{0.873} % results/prewar_deflators.json

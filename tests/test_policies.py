@@ -1225,3 +1225,22 @@ def test_the_gap_is_persisted_with_a_resolution(world):
     base, cost, mt = world
     diagnostics = pol.policy_diagnostics(base, cost, mt)
     assert diagnostics["jrf_costing_gap"]["resolution"].startswith("RESOLVED")
+
+
+# --- equal-cost comparison ------------------------------------------------
+
+
+def test_offset_per_pound_falls_with_the_size_of_an_instrument(world):
+    """Why the paper compares instruments at one cost: size alone moves it."""
+    base, cost, mt = world
+    tariff = pol.POLICIES["social_tariff"]
+
+    def per_bn(envelope):
+        score, _ = pol.score_policy_at_envelope(base, cost, mt, tariff, envelope)
+        assert score.cost_bn == pytest.approx(envelope)
+        return score.share_of_aggregate_loss_offset / score.cost_bn
+
+    full = tariff.stated_cost_simulated_bn(base, cost, mt)
+    ceiling = 1.0 / (wsum(cost.total, base.weight) / 1e9)
+    assert per_bn(0.01 * full) == pytest.approx(ceiling)
+    assert per_bn(full) < ceiling
