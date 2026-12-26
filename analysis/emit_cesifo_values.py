@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 from uk_iran_conflict import observed as obs
+from uk_iran_conflict import policies as pol
 from uk_iran_conflict import scenarios as scen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -162,13 +163,13 @@ def observed_prices() -> None:
         "2027Q1": 0.56,
     }
     base_ws = wholesale_share["2026Q2"] * cf.published_basis_bill_gbp
-    ratios = {}
+    moves = {}
     for q in ("2026Q3", "2026Q4", "2027Q1"):
         total_move = r[q].dual_fuel_bill_gbp - cf.dual_fuel_bill_gbp
         ws = wholesale_share[q] * r[q].published_basis_bill_gbp
         # restate the wholesale move at 5% VAT on both fuels, as the bills are
-        ws_move = (ws - base_ws) * 1.05
-        ratios[q] = ws_move / total_move
+        moves[q] = ((ws - base_ws) * 1.05, total_move)
+    ratios = {q: ws_move / total for q, (ws_move, total) in moves.items()}
     # Consumption-weighted (dual fuel, by bill) over the window's months.
     w_gas = scen.MONTHLY_CONSUMPTION_WEIGHTS_GAS
     by_q: dict[str, float] = {}
@@ -176,8 +177,10 @@ def observed_prices() -> None:
         q = obs._quarter(m)
         if q in ratios:
             by_q[q] = by_q.get(q, 0.0) + w
-    tot = sum(by_q.values())
-    wratio = sum(ratios[q] * by_q[q] / tot for q in by_q)
+    # The wholesale part of the window's whole rise: a ratio of weighted sums.
+    wratio = sum(moves[q][0] * w for q, w in by_q.items()) / sum(
+        moves[q][1] * w for q, w in by_q.items()
+    )
     emit(
         "WholesaleOnlyRatioPct",
         pct(wratio, 0),
@@ -251,7 +254,7 @@ def incidence(prefix: str, scenario: str, full: bool) -> dict:
     )
     emit(
         f"{prefix}CashMonotone",
-        "rises in every step" if mono else "is not monotone",
+        "rises at every step" if mono else "is not monotone",
         src,
     )
     emit(
@@ -438,7 +441,11 @@ EQUAL_COST_ROWS = (
     (
         "jrf_block",
         "Universal discounted block",
-        lambda p: f"{p:.0f}\\% discount",
+        lambda p: (
+            f"{p:.0f}\\% gas, "
+            f"{p * pol.JRF_ELECTRICITY_DISCOUNT / pol.JRF_GAS_DISCOUNT:.0f}"
+            "\\% electricity"
+        ),
     ),
     (
         "whd_expansion",
@@ -459,11 +466,11 @@ def equal_cost() -> None:
     src = f"results/{CENTRAL}/equal_cost.json"
     d = load(f"{CENTRAL}/equal_cost.json")
     out = [
-        "\\begin{tabular}{llrrrrr}",
+        "\\begin{tabular}{llrrrrrr}",
         "\\toprule",
-        " & & Loss & D1--3 loss & Spend to & Losers & Losers \\\\",
-        " & Parameter at & offset & offset & D1--3 & uncomp. & uncomp. \\\\",
-        "Instrument & common cost & \\% & \\% & \\% & all, \\% & D1, \\% \\\\",
+        " & & Loss & Above & D1--3 loss & Spend to & Losers & Losers \\\\",
+        " & Parameter at & offset & loss & offset & D1--3 & uncomp. & uncomp. \\\\",
+        "Instrument & common cost & \\% & \\% & \\% & \\% & all, \\% & D1, \\% \\\\",
         "\\midrule",
     ]
     for key, label, describe in EQUAL_COST_ROWS:
@@ -473,6 +480,7 @@ def equal_cost() -> None:
         nm = "Eq" + POLICY_NAMES[key]
         cells = {
             "OffsetPct": num(100 * p["share_of_aggregate_loss_offset"], 1),
+            "ExcessPct": num(100 * p["overcompensated_share_of_spend"], 1),
             "BottomThreeOffsetPct": pct(p["bottom_three_loss_offset"], 0),
             "BottomThreePct": pct(p["share_to_bottom_three"], 0),
             "UncompPct": pct(p["uncompensated_share_overall"], 0),
@@ -502,6 +510,26 @@ def equal_cost() -> None:
         offset = 100 * p["share_of_aggregate_loss_offset"]
         emit(nm + "OffsetPct", num(offset, 1), wsrc)
         emit(nm + "BottomThreeOffsetPct", pct(p["bottom_three_loss_offset"], 0), wsrc)
+    context_src = f"results/{CENTRAL}/tariff_context.json"
+    c = load(f"{CENTRAL}/tariff_context.json")
+    emit("TariffExcessBn", num(c["excess_bn"], 1), context_src)
+    for name, field in (
+        ("TariffEligibleLossPct", "eligible_share_of_loss"),
+        ("TariffEligibleOffsetPct", "eligible_loss_offset"),
+        ("TariffBottomThreeOffsetPct", "tariff_bottom_three_offset"),
+        ("RebateAtTariffOffsetPct", "rebate_at_tariff_cost_offset"),
+        ("RebateAtTariffBottomThreePct", "rebate_at_tariff_cost_bottom_three_offset"),
+    ):
+        emit(name, pct(c[field], 0), context_src)
+    check_src = f"results/{CENTRAL}/price_checks.json"
+    k = load(f"{CENTRAL}/price_checks.json")
+    emit("PeakPumpAggBn", num(k["peak_fuel_aggregate_bn"], 1), check_src)
+    emit("PeakPumpDRatio", num(k["peak_fuel_ratio"], 1), check_src)
+    uncompensated = [
+        100 * p["uncompensated_share_overall"] for p in d["policies"].values()
+    ]
+    emit("EqUncompMinPct", num(min(uncompensated), 0), src)
+    emit("EqUncompMaxPct", num(max(uncompensated), 0), src)
     agg = load(f"{CENTRAL}/shock.json")["aggregate_cost_bn"]
     emit("MaxOffsetPerBn", num(100 / agg, 1), "100 / aggregate loss")
 
@@ -668,13 +696,17 @@ def robustness() -> None:
         pct(flatten, 0),
         src + " relative to the sweep's own zero-elasticity row",
     )
-    jrf = load("policy_diagnostics.json")["jrf_costing_gap"][
-        "single_parameter_reconciliations"
-    ]
+    jrf = load("policy_diagnostics.json")["jrf_design"]
+    src = "results/policy_diagnostics.json"
+    emit("JrfGasDiscountPct", pct(jrf["gas_discount"], 0), src)
+    emit("JrfElecDiscountPct", pct(jrf["electricity_discount"], 0), src)
+    emit("JrfTypicalGasGbp", gbp(jrf["typical_gas_bill_gbp"]), src)
+    emit("JrfTypicalElecGbp", gbp(jrf["typical_electricity_bill_gbp"]), src)
+    emit("JrfWholeBillPct", pct(jrf["whole_bill_share_of_households"], 0), src)
     emit(
-        "JrfImpliedDiscountPct",
-        pct(jrf["implied_discount"], 0),
-        "results/policy_diagnostics.json",
+        "JrfBottomThreeRisePct",
+        pct(jrf["bottom_three_gain_over_domestic_rise"], 0),
+        src,
     )
 
 

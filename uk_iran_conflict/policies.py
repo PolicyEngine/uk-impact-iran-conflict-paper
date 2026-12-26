@@ -170,6 +170,47 @@ def child_counts(base: Baseline) -> np.ndarray:
     )
 
 
+#: Person-level disability benefits whose receipt puts a household in the JRF
+#: block's full-consumption group. Carer's and contributory benefits are not
+#: disability benefits and are left out.
+DISABILITY_BENEFITS: tuple[str, ...] = (
+    "pip",
+    "dla",
+    "attendance_allowance",
+    "adult_disability_payment",
+    "child_disability_payment",
+)
+
+#: Populated with :data:`_CHILD_COUNTS`, off the same microsimulation.
+_DISABILITY_FLAGS: dict[int, np.ndarray] = {}
+
+
+def _household_disability(sim: Any, period: int) -> np.ndarray:
+    """Whether anyone in the household receives a disability benefit."""
+    amounts = [_resolve(sim, name, period) for name in DISABILITY_BENEFITS]
+    missing = [
+        n for n, a in zip(DISABILITY_BENEFITS, amounts, strict=True) if a is None
+    ]
+    if missing:
+        raise RuntimeError(
+            f"disability benefits missing from policyengine-uk: {missing}"
+        )
+    flag = np.any([np.asarray(a) > 0 for a in amounts], axis=0)
+    _DISABILITY_FLAGS[len(flag)] = flag
+    return flag
+
+
+def disability_flag(base: Baseline) -> np.ndarray:
+    """Disability-benefit receipt aligned to ``base``; raises if not loaded."""
+    cached = _DISABILITY_FLAGS.get(base.n)
+    if cached is None:
+        raise RuntimeError(
+            "no disability-benefit flag for this baseline. Call "
+            "policies.means_tested_flag(dataset, period) first."
+        )
+    return np.asarray(cached, dtype=bool)
+
+
 def means_tested_audit(dataset: str, period: int = 2026) -> dict[str, Any]:
     """Resolve the means-tested variable set and count who each one reaches.
 
@@ -222,6 +263,7 @@ def means_tested_audit(dataset: str, period: int = 2026) -> dict[str, Any]:
     assert flag is not None
 
     _household_children(sim, period)  # populate the child-count cache
+    _household_disability(sim, period)  # and the disability-benefit cache
 
     contributing = sorted(k for k, v in resolved.items() if v["households_m"] > 0)
     empty = sorted(k for k, v in resolved.items() if v["households_m"] <= 0)
@@ -431,408 +473,138 @@ def _social_tariff(
     return np.where(mt, discount * shocked_bill, 0.0)
 
 
-#: Ofgem's typical-consumption annual dual-fuel bill on the cap basis JRF
-#: costed their proposal against (£/yr, April 2026 cap, direct debit, 11,500
-#: kWh gas + 2,700 kWh electricity). **The reference quantity for the JRF
-#: block's "typical consumption", and the default.**
-#:
-#: Round-3 referees: the block was previously pegged to the weighted median of
-#: our own *modelled* domestic bill. That is not JRF's typical consumption and
-#: not anybody's — the modelled domestic imputation is roughly a quarter low
-#: (docs/VALIDATION.md), so the block quantity was understated on a
-#: non-comparable base while the paper read the resulting cost against JRF's
-#: own £5bn and called the difference generosity. The basis is now an explicit
-#: parameter and both bases are reported side by side
-#: (:func:`jrf_reference_quantities`).
-OFGEM_TYPICAL_ANNUAL_BILL_GBP: float = 1_723.0
-
-#: The two admissible reference bases for the JRF block's typical consumption.
-JRF_REFERENCE_BASES: tuple[str, ...] = ("ofgem_typical_consumption", "modelled_median")
-
-JRF_DEFAULT_REFERENCE_BASIS: str = "ofgem_typical_consumption"
-
-
-def jrf_reference_quantity(
-    base: Baseline,
-    basis: str = JRF_DEFAULT_REFERENCE_BASIS,
-    typical_consumption_gbp: float | None = None,
-) -> float:
-    """Resolve the block's reference annual bill, £/yr.
-
-    ``typical_consumption_gbp`` overrides everything (so a sibling module that
-    recalibrates the baseline can pass its own figure and nothing here has to
-    be edited). Otherwise ``basis`` selects between Ofgem's published typical
-    consumption — JRF's own peg, and the default — and the weighted median of
-    the modelled domestic bill, retained so the previous number is reproducible.
-    """
-    if typical_consumption_gbp is not None:
-        return float(typical_consumption_gbp)
-    if basis == "ofgem_typical_consumption":
-        return float(OFGEM_TYPICAL_ANNUAL_BILL_GBP)
-    if basis == "modelled_median":
-        return float(wquantile(base.energy, base.weight, 0.5))
-    raise ValueError(f"unknown JRF reference basis {basis!r}; {JRF_REFERENCE_BASES}")
-
-
-def jrf_reference_quantities(
-    base: Baseline, block_share: float = 0.50
-) -> dict[str, float]:
-    """Both reference bases and the block each implies — reported, not chosen.
-
-    The paper must be able to say what quantity it subsidised and what the
-    alternative basis would have given, without a reader having to rerun
-    anything.
-    """
-    ofgem = jrf_reference_quantity(base, "ofgem_typical_consumption")
-    modelled = jrf_reference_quantity(base, "modelled_median")
-    return {
-        "basis_used": JRF_DEFAULT_REFERENCE_BASIS,
-        "ofgem_typical_consumption_gbp": ofgem,
-        "ofgem_block_gbp": block_share * ofgem,
-        "modelled_median_domestic_bill_gbp": modelled,
-        "modelled_median_block_gbp": block_share * modelled,
-        "modelled_over_ofgem": (modelled / ofgem) if ofgem > 0 else float("nan"),
-        "block_share": block_share,
-        "note": (
-            "JRF peg the discounted block to Ofgem typical consumption. The "
-            "modelled median is the weighted median of this model's own "
-            "domestic bill, which the validation notes is materially below the "
-            "Ofgem basis; a block set on it is not the sponsor's block and its "
-            "cost is not comparable with the sponsor's costing."
-        ),
-    }
-
-
-#: The JRF block's three parameters, and which of them the sponsor actually
-#: published. **Round-4 finding 6.** JRF state the block SIZE ("50% of typical
-#: consumption"), the per-child allowance's existence, and the total (~£5bn).
-#: They do **not** publish the discount rate — their proposal is "a discounted
-#: rate on the first 50% of typical consumption", with the rate unstated (see
-#: docs/RESEARCH_BRIEF.md, Moore & Cook, JRF, 9 Apr 2026). The 50% discount and
-#: the £60 per child modelled here are *this paper's* assumptions, and they are
-#: the whole of the costing gap: see :func:`jrf_costing_gap`.
+#: The universal discounted block, as the Joseph Rowntree Foundation published it
+#: (Moore and Cook, 9 April 2026): the first 50 per cent of typical annual gas
+#: and electricity consumption at a discount, a further allowance of the same
+#: size for each child, and the discount on all consumption for households
+#: receiving means-tested or disability benefits. JRF modelled each option at a
+#: cost of £5bn, split £3.7bn on gas and £1.3bn on electricity, and did not
+#: publish the discount rates.
 JRF_BLOCK_SHARE: float = 0.50
-JRF_BLOCK_DISCOUNT: float = 0.50
-JRF_PER_CHILD_GBP: float = 60.0
-JRF_STATED_COST_BN: float = 5.0
+JRF_GAS_COST_BN: float = 3.7
+JRF_ELECTRICITY_COST_BN: float = 1.3
+JRF_STATED_COST_BN: float = JRF_GAS_COST_BN + JRF_ELECTRICITY_COST_BN
 
-#: Which JRF block parameters are the sponsor's and which are ours.
+#: Discount rates that make the block cost JRF's £3.7bn and £1.3bn on the
+#: observed window. Solved by :func:`solve_jrf_discounts` and then held fixed, so
+#: the same instrument is scored on every price path. ``policy_diagnostics.json``
+#: records the solution each time the pipeline runs and a test compares the two.
+# TODO: placeholders. Replace both with the solved rates in
+# policy_diagnostics.json (jrf_design), then rerun the pipeline.
+JRF_GAS_DISCOUNT: float = 0.20
+JRF_ELECTRICITY_DISCOUNT: float = 0.08
+
 JRF_PARAMETER_PROVENANCE: dict[str, str] = {
-    "block_share": "sponsor: 50 per cent of typical consumption",
-    "reference_quantity": (
-        "sponsor: Ofgem typical consumption (the default reference basis, so "
-        "the modelled block and JRF's are on the SAME basis and their costings "
-        "are directly comparable)"
+    "block_share": "JRF: 50 per cent of typical annual consumption",
+    "per_child": "JRF: an additional allowance equal to the block",
+    "carve_out": (
+        "JRF: recipients of means-tested and disability benefits get the "
+        "discount on all their consumption"
     ),
-    "discount": (
-        "OURS. JRF say 'a discounted rate' and do not publish the rate. 50 per "
-        "cent is this paper's assumption, chosen by analogy with the social "
-        "tariff, and it is not attributable to JRF"
+    "total_cost_bn": "JRF: £5bn, £3.7bn on gas and £1.3bn on electricity",
+    "discounts": (
+        "this paper: solved so that the block costs JRF's totals over March "
+        "2026 to February 2027. JRF do not publish the rates"
     ),
-    "per_child_gbp": (
-        "OURS. JRF propose a per-child allowance without publishing its value; "
-        "£60 is this paper's assumption"
+    "assumptions": (
+        "this paper: the £5bn is read as a twelve-month cost at crisis prices, "
+        "and the gas and electricity split as applying to the block"
     ),
-    "eligibility": (
-        "sponsor: universal. JRF describe the block as universal by design, "
-        "which is the feature they contrast with a social tariff"
-    ),
-    "total_cost_bn": "sponsor: ~£5bn",
 }
 
 
-def jrf_costing_gap(
-    base: Baseline,
-    cost: ShockCost,
-    mt: np.ndarray,
-    block_share: float = JRF_BLOCK_SHARE,
-    discount: float = JRF_BLOCK_DISCOUNT,
-    per_child: float = JRF_PER_CHILD_GBP,
-    sponsor_cost_bn: float = JRF_STATED_COST_BN,
-    reference_basis: str = JRF_DEFAULT_REFERENCE_BASIS,
-) -> dict[str, Any]:
-    """Decompose the gap between the modelled JRF block and JRF's own £5bn.
+def jrf_typical_bills() -> tuple[float, float]:
+    """(gas, electricity) typical annual bills at pre-conflict prices, £.
 
-    **Round-4 finding 6, resolved rather than re-worded.** The block defaults to
-    JRF's own reference basis (:data:`OFGEM_TYPICAL_ANNUAL_BILL_GBP`), so the
-    two costings *are* directly comparable and the paper may not decline the
-    comparison on the grounds that the bases differ. The modelled cost is about
-    £10.9bn against JRF's ~£5bn — a factor of 2.19 — and this function says
-    where it comes from.
-
-    The decomposition
-    -----------------
-    Write ``W`` for weighted households, ``B = block_share x typical`` for the
-    block's cash value and ``bill_i`` for each household's modelled domestic
-    bill. Then
-
-    ``universal_ceiling`` = ``discount x B x W`` + the per-child allowance
-        what the instrument costs if **every** household's bill covers the whole
-        block. This depends on nothing in the microdata except the household
-        count.
-    ``block_truncation`` = the reduction from households whose whole bill is
-        smaller than the block and so cannot use all of it — the only channel
-        through which the modelled bill distribution can move the cost at all.
-    ``modelled_cost`` = ``universal_ceiling - block_truncation``.
-
-    The result
-    ----------
-    The truncation term is genuinely present (the modelled domestic bill is
-    about a quarter low, docs/VALIDATION.md) but it works in the **wrong
-    direction to explain the gap**: it makes the modelled block *cheaper* than
-    the mechanical ceiling, and it is only about a fifth of the difference. The
-    residual is not a microdata artefact at all — it is visible with no
-    microdata whatsoever, because JRF's own £5bn over ~29.5m households is about
-    £170 a household, while a 50 per cent discount on 50 per cent of a £1,723
-    typical bill is £431 a household before any allowance. **£5bn cannot buy the
-    instrument as modelled, on JRF's own basis, for any distribution of bills.**
-
-    So the gap is in the parameters, and exactly one of them is unpublished:
-    the discount rate (:data:`JRF_PARAMETER_PROVENANCE`). Holding the per-child
-    allowance fixed, JRF's own total pins the discount at about 20 per cent, not
-    the 50 per cent modelled here. ``implied_discount`` is that number. The two
-    other single-parameter reconciliations are reported beside it —
-    ``implied_block_share`` and ``implied_eligible_share`` — so a reader can see
-    that any one of the three closes the gap alone and that JRF's publication
-    does not say which.
-
-    ``netting_off_existing_support`` is ruled out arithmetically: the only
-    existing instrument of the five that actually exists in UK policy is the
-    Warm Home Discount, whose modelled cost at £150 is an order of magnitude
-    below the residual.
+    The April-June 2026 cap at 5 per cent VAT, the price basis of the baseline
+    household bills the block is compared with.
     """
-    typical = jrf_reference_quantity(base, reference_basis)
-    block_value = block_share * typical
-    w = base.weight
-    households = float(w.sum())
-    children_bn = per_child * wsum(child_counts(base), w) / 1e9
-    ceiling_block_bn = discount * block_value * households / 1e9
-    covered = np.minimum(base.energy, block_value)
-    modelled_block_bn = discount * wsum(covered, w) / 1e9
-    truncation_bn = ceiling_block_bn - modelled_block_bn
-    modelled_bn = modelled_block_bn + children_bn
-    gap_bn = modelled_bn - sponsor_cost_bn
-    # The truncation term works in the OPPOSITE direction to the gap: it makes
-    # the modelled block cheaper. None of the gap is explained by it, so the
-    # residual the microdata cannot account for is the whole gap.
-    residual_bn = gap_bn
+    from uk_iran_conflict import observed  # noqa: PLC0415
 
-    implied_discount = (
-        (sponsor_cost_bn * 1e9 - children_bn * 1e9) / wsum(covered, w)
-        if wsum(covered, w) > 0
-        else float("nan")
-    )
-    # Block share that would cost the sponsor's total at the modelled discount.
-    # Only defined if the modelled instrument costs MORE than the sponsor's
-    # total at the modelled block share; on a small synthetic baseline it may
-    # not, and a bisection that cannot bracket the target must say so rather
-    # than return its own lower bound.
-    reachable = modelled_bn >= sponsor_cost_bn >= children_bn
-    lo, hi = 0.0, block_share
-    for _ in range(200 if reachable else 0):
-        mid = 0.5 * (lo + hi)
-        trial = (
-            discount * wsum(np.minimum(base.energy, mid * typical), w) / 1e9
-            + children_bn
-        )
-        if trial > sponsor_cost_bn:
-            hi = mid
-        else:
-            lo = mid
-    implied_block_share = 0.5 * (lo + hi) if reachable else float("nan")
-    # Eligible share, admitting poorest-first at the modelled parameters.
-    gain = discount * covered + per_child * child_counts(base)
-    order = np.argsort(base.equiv_income_ahc, kind="stable")
-    running = np.cumsum(gain[order] * w[order])
-    cum_w = np.cumsum(w[order])
-    idx = int(np.searchsorted(running, sponsor_cost_bn * 1e9))
-    implied_eligible_share = (
-        float(cum_w[min(idx, len(cum_w) - 1)] / households)
-        if households
-        else float("nan")
-    )
-    whd_bn = POLICIES["whd_expansion"].stated_cost_simulated_bn(base, cost, mt)
+    r = observed.OBSERVED_CAP_RATES[observed.COUNTERFACTUAL_QUARTER]
+    return r.gas_bill_gbp, r.electricity_bill_gbp
 
-    return {
-        "comparable": True,
-        "why_comparable": (
-            "The modelled block is pegged to JRF's own reference quantity "
-            f"({reference_basis}, £{typical:,.0f}), which is what "
-            "JRF_DEFAULT_REFERENCE_BASIS selects. The two costings are on the "
-            "same basis and the comparison may not be declined."
-        ),
-        "sponsor_cost_bn": sponsor_cost_bn,
-        "modelled_cost_bn": modelled_bn,
-        "gap_bn": gap_bn,
-        "ratio": (modelled_bn / sponsor_cost_bn if sponsor_cost_bn else float("nan")),
-        "decomposition": {
-            "universal_ceiling_block_bn": ceiling_block_bn,
-            "per_child_allowance_bn": children_bn,
-            "universal_ceiling_total_bn": ceiling_block_bn + children_bn,
-            "block_truncation_bn": truncation_bn,
-            "block_truncation_share_of_ceiling": (
-                truncation_bn / ceiling_block_bn if ceiling_block_bn else float("nan")
-            ),
-            "modelled_block_bn": modelled_block_bn,
-            "residual_unexplained_by_microdata_bn": residual_bn,
-            "note": (
-                "The modelled bill distribution enters through ONE channel: "
-                "households whose whole bill is below the block cannot use all "
-                "of it. That channel makes the modelled block CHEAPER, so it "
-                "cannot explain a modelled cost above the sponsor's. The whole "
-                "of the gap survives it."
-            ),
-        },
-        "per_household": {
-            "households_m": households / 1e6,
-            "sponsor_implied_gbp": sponsor_cost_bn * 1e9 / households,
-            "modelled_gbp": modelled_bn * 1e9 / households,
-            "mechanical_full_block_gbp": discount * block_value,
-            "microdata_free": (
-                "These four numbers use no microdata beyond the household "
-                "count. A 50 per cent discount on 50 per cent of a "
-                f"£{typical:,.0f} typical bill is £{discount * block_value:,.0f} "
-                "a household; JRF's own total is "
-                f"£{sponsor_cost_bn * 1e9 / households:,.0f}. The gap is "
-                "arithmetic in the sponsor's published figures, not an artefact "
-                "of this model."
-            ),
-        },
-        "single_parameter_reconciliations": {
-            "implied_discount": implied_discount,
-            "modelled_discount": discount,
-            "implied_block_share": implied_block_share,
-            "implied_block_share_is_defined": bool(reachable),
-            "modelled_block_share": block_share,
-            "implied_eligible_share_poorest_first": implied_eligible_share,
-            "modelled_eligible_share": 1.0,
-            "note": (
-                "Each of these three, alone, reproduces the sponsor's total. "
-                "Only one of the three is unpublished by the sponsor."
-            ),
-        },
-        "parameter_provenance": JRF_PARAMETER_PROVENANCE,
-        "netting_off_existing_support": {
-            "warm_home_discount_modelled_bn": whd_bn,
-            "share_of_gap_it_could_close": (
-                whd_bn / gap_bn if gap_bn else float("nan")
-            ),
-            "can_close_gap": bool(whd_bn >= gap_bn),
-            "note": (
-                "Netting off existing support is the third candidate "
-                "explanation and it does not survive: the Warm Home Discount is "
-                "the only one of the five instruments that presently exists, "
-                "and its modelled cost is far below the gap."
-            ),
-        },
-        "resolution": (
-            "RESOLVED. The gap is not a difference of basis, not a difference "
-            "of eligible set that JRF state, and not netting off. It is the "
-            "discount rate: JRF publish the block SIZE and the total but not "
-            "the RATE, and the 50 per cent modelled here is this paper's own "
-            "assumption. JRF's own total implies a discount of about "
-            f"{100 * implied_discount:.0f} per cent on the same block. The "
-            "paper should report the modelled block as a 50 per cent discount "
-            "costing £{:.1f}bn, state that JRF's £5bn corresponds to a "
-            "{:.0f} per cent discount on the same block, and stop describing "
-            "the difference as generosity, as incomparable bases, or as "
-            "unexplained."
-        ).format(modelled_bn, 100 * implied_discount),
-    }
+
+def jrf_covered_spend(
+    base: Baseline, cost: ShockCost, mt: np.ndarray, block_share: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """(gas, electricity) spending the discount applies to, at shocked prices."""
+    typical_gas, typical_elec = jrf_typical_bills()
+    allowance = block_share * (1.0 + child_counts(base))
+    whole_bill = np.asarray(mt, dtype=bool) | disability_flag(base)
+    out = []
+    for bill, rise, typical in (
+        (base.gas, cost.gas, typical_gas),
+        (base.electricity, cost.electricity, typical_elec),
+    ):
+        covered = np.where(whole_bill, bill, np.minimum(bill, allowance * typical))
+        out.append(covered * (1.0 + _rate(rise, bill)))
+    return out[0], out[1]
+
+
+def _rate(rise: np.ndarray, bill: np.ndarray) -> np.ndarray:
+    return np.divide(rise, bill, out=np.zeros_like(rise, dtype=float), where=bill > 0)
 
 
 def _jrf_block(
     base: Baseline,
     cost: ShockCost,
     mt: np.ndarray,
-    block_share: float = 0.50,
-    discount: float = 0.50,
-    per_child: float = 60.0,
-    revalue_at_post_shock_prices: bool = False,
-    reference_basis: str = JRF_DEFAULT_REFERENCE_BASIS,
-    typical_consumption_gbp: float | None = None,
+    gas_discount: float | None = None,
+    electricity_discount: float | None = None,
+    block_share: float = JRF_BLOCK_SHARE,
 ) -> np.ndarray:
-    """JRF universal discounted block: a cheaper first tranche for everyone.
-
-    JRF (9 Apr 2026): a discounted rate on the first 50% of typical
-    consumption plus a per-child allowance, ~£5bn, fully offsetting the cost
-    rise for deciles 1-3. Universal by design — that is the point, since it
-    reaches the ~40% of struggling households outside the means-tested system.
-
-    **Specification (docs/FIXES.md B7).** JRF propose a discounted *rate* on
-    the block: the household pays ``(1 - discount)`` times the going rate for
-    every unit inside the block. The subsidy is therefore a discount on the
-    **level** of the covered spend, exactly as :func:`_social_tariff` is a
-    discount on the level of the whole bill —
-
-        gain = discount x (covered block, valued at post-shock prices)
-
-    The previous implementation discounted only the *shock component*
-    (``discount * covered * shock_rate``), i.e. a rebate of part of the price
-    *increase* on the block. That is a different and far cheaper instrument:
-    at a +11% domestic shock it costs roughly a ninth of the level subsidy,
-    which is why the modelled cost came out at £1.9bn against JRF's £5bn. The
-    paper attributed that gap to JRF being more generous. It was a
-    mis-specification, not a calibration difference.
-
-    ``reference_basis`` / ``typical_consumption_gbp`` (round-3 referees)
-    ------------------------------------------------------------------
-    Typical consumption is a **fixed quantity**, not a proportion of each
-    household's own bill (a proportional discount would mechanically pay most
-    to the biggest users). Which fixed quantity is now explicit and defaults to
-    JRF's own peg, Ofgem typical consumption
-    (:data:`OFGEM_TYPICAL_ANNUAL_BILL_GBP`), rather than to the weighted median
-    of this model's domestic bill — an imputation the validation puts about a
-    quarter low, on which the block was understated and its cost not comparable
-    with the sponsor's £5bn. Both bases are reported by
-    :func:`jrf_reference_quantities`.
-    Households whose whole bill is smaller than the block get their whole bill
-    discounted and no more.
-
-    ``per_child`` uses the microdata child count (:func:`child_counts`), not
-    household size minus two (docs/FIXES.md B8).
-
-    ``revalue_at_post_shock_prices`` (round-2 referee 3, and it defaults to
-    **False**)
-    ---------------------------------------------------------------------
-    The previous implementation multiplied the covered block by
-    ``1 + cost.domestic / base.energy`` — an undocumented revaluation of the
-    block at *post-shock* prices — and that revaluation is the whole of the
-    difference between the modelled cost and the "more generous than JRF's £5bn"
-    correction the paper draws from it. It is wrong twice over:
-
-    * JRF's £5bn is benchmarked to the **April 2026 price cap**, i.e. to
-      pre-shock levels. Valuing our block at post-shock levels compares a
-      shocked costing with an unshocked one and reads the difference as
-      generosity.
-    * The instrument is a discounted rate on a *fixed quantity* block. The
-      quantity does not move with the price, so the subsidy per unit is a
-      discount on the going rate — but the "going rate" the sponsor pegs to is
-      the cap they costed against, not the cap after a shock that the
-      instrument exists to offset. Revaluing makes the instrument mechanically
-      more generous the worse the shock is, which is a policy design nobody
-      proposed.
-
-    So the block is valued at baseline prices by default. The flag is retained,
-    documented, so the previous number can be reproduced and the £-difference
-    reported rather than merely asserted.
-    """
-    typical = jrf_reference_quantity(base, reference_basis, typical_consumption_gbp)
-    block_value = block_share * typical
-    covered = np.minimum(base.energy, block_value)
-    if revalue_at_post_shock_prices:
-        covered = covered * (1.0 + _shock_rate(base, cost))
-    return discount * covered + per_child * child_counts(base)
-
-
-def _shock_rate(base: Baseline, cost: ShockCost) -> np.ndarray:
-    """Proportional domestic price rise implied by the shock, per household."""
-    return np.divide(
-        cost.domestic,
-        np.clip(base.energy, 1, None),
-        out=np.zeros_like(cost.domestic),
-        where=base.energy > 0,
+    """JRF's universal discounted block, valued at shocked prices."""
+    gas, elec = jrf_covered_spend(base, cost, mt, block_share)
+    g = JRF_GAS_DISCOUNT if gas_discount is None else gas_discount
+    e = (
+        JRF_ELECTRICITY_DISCOUNT
+        if electricity_discount is None
+        else electricity_discount
     )
+    return g * gas + e * elec
+
+
+def solve_jrf_discounts(
+    base: Baseline, cost: ShockCost, mt: np.ndarray
+) -> tuple[float, float]:
+    """The (gas, electricity) discounts at which the block costs JRF's totals."""
+    gas, elec = jrf_covered_spend(base, cost, mt, JRF_BLOCK_SHARE)
+    return (
+        JRF_GAS_COST_BN * 1e9 / wsum(gas, base.weight),
+        JRF_ELECTRICITY_COST_BN * 1e9 / wsum(elec, base.weight),
+    )
+
+
+def jrf_design(base: Baseline, cost: ShockCost, mt: np.ndarray) -> dict[str, Any]:
+    """What the scored block is, what it costs and whom it covers in full."""
+    gas, elec = jrf_covered_spend(base, cost, mt, JRF_BLOCK_SHARE)
+    solved_gas, solved_elec = solve_jrf_discounts(base, cost, mt)
+    typical_gas, typical_elec = jrf_typical_bills()
+    gain = _jrf_block(base, cost, mt)
+    w = base.weight
+    disabled = disability_flag(base)
+    whole_bill = np.asarray(mt, dtype=bool) | disabled
+    bottom = (base.decile >= 1) & (base.decile <= 3)
+    return {
+        "gas_discount": JRF_GAS_DISCOUNT,
+        "electricity_discount": JRF_ELECTRICITY_DISCOUNT,
+        "solved_gas_discount": solved_gas,
+        "solved_electricity_discount": solved_elec,
+        "gas_cost_bn": JRF_GAS_DISCOUNT * wsum(gas, w) / 1e9,
+        "electricity_cost_bn": JRF_ELECTRICITY_DISCOUNT * wsum(elec, w) / 1e9,
+        "stated_cost_bn": JRF_STATED_COST_BN,
+        "typical_gas_bill_gbp": typical_gas,
+        "typical_electricity_bill_gbp": typical_elec,
+        "whole_bill_share_of_households": float(w[whole_bill].sum() / w.sum()),
+        "disability_share_of_households": float(w[disabled].sum() / w.sum()),
+        # JRF report that the block offsets the whole rise in energy bills for
+        # the bottom three deciles; the aggregate gain over the aggregate rise.
+        "bottom_three_gain_over_domestic_rise": float(
+            wsum(gain[bottom], w[bottom]) / wsum(cost.domestic[bottom], w[bottom])
+        ),
+        "parameter_provenance": JRF_PARAMETER_PROVENANCE,
+    }
 
 
 def _whd_expansion(
@@ -1092,25 +864,20 @@ POLICIES: dict[str, Policy] = {
     ),
     "jrf_block": Policy(
         "jrf_block",
-        "JRF universal discounted block (50% of typical use, + per-child)",
-        "Joseph Rowntree Foundation, 9 Apr 2026",
-        stated_cost_bn=5.0,
+        "JRF universal discounted block",
+        "Joseph Rowntree Foundation, 9 Apr 2026; discounts solved here to JRF's £5bn",
+        stated_cost_bn=JRF_STATED_COST_BN,
         gain=_jrf_block,
-        parameter="block discount",
-        parameter_units="per cent off the first 50% of typical use",
-        stated_parameter=50.0,
-        # The block can at most be free; the per-child allowance scales with it.
-        feasible_max=100.0,
-        feasible_max_rule=(
-            "a 100 per cent discount on the block: the first 50 per cent of "
-            "typical consumption supplied free, plus the per-child allowance"
-        ),
-        generic_template=(
-            "discounted first block at {p:.1f} per cent off 50 per cent of "
-            "typical use, universal"
-        ),
-        reference_basis=JRF_DEFAULT_REFERENCE_BASIS,
-        reference_quantity=(lambda base: jrf_reference_quantity(base)),
+        parameter="block discount on gas",
+        parameter_units="per cent; the electricity discount moves in proportion",
+        stated_parameter=100.0 * JRF_GAS_DISCOUNT,
+        feasible_max=100.0
+        * JRF_GAS_DISCOUNT
+        / max(JRF_GAS_DISCOUNT, JRF_ELECTRICITY_DISCOUNT),
+        feasible_max_rule="a 100 per cent discount on the block for either fuel",
+        generic_template="discounted block at {p:.1f} per cent off gas, universal",
+        reference_basis="ofgem_typical_consumption",
+        reference_quantity=(lambda base: sum(jrf_typical_bills())),
     ),
     "whd_expansion": Policy(
         "whd_expansion",
@@ -2321,11 +2088,10 @@ def policy_diagnostics(
         "envelope_bn": envelope_bn,
         "row_semantics": ROW_SEMANTICS,
         "by_policy": per_policy,
-        "jrf_reference_quantities": jrf_reference_quantities(base),
+        "jrf_design": jrf_design(base, cost, mt),
         # Round-4 findings 1, 2 and 6.
         "feasible_max_identity": feasible_max_identity(base, cost, mt, chosen),
         "flat_payment_ceilings": flat_payment_ceilings(base, cost, mt),
-        "jrf_costing_gap": jrf_costing_gap(base, cost, mt),
         "large_loser_outside_means_test": large_loser_outside_means_test(
             base, cost, mt
         ),
@@ -2368,29 +2134,60 @@ def write_policy_diagnostics(
 ACTIVE_WINDOW_MONTHS: tuple[str, ...] | None = None
 
 
-def enacted_electricity_vat_relief(base: Baseline, cost: ShockCost) -> np.ndarray:
-    """Zero-rated electricity VAT from 1 October 2026, inside the window.
+#: Months of zero-rated domestic electricity, inclusive. Northern Ireland, where
+#: the relief needed separate legislation, joins in April 2027.
+VAT_RELIEF_START: dict[str, str] = {"GB": "2026-10", "NI": "2027-04"}
+VAT_RELIEF_END: str = "2027-06"
 
-    The VAT component (5/105) of each household's shocked electricity spend in
-    the window's October-February months, the months zero-rated in Great
-    Britain. Electricity spend is apportioned to those months with the
-    seasonal consumption weights. Northern Ireland, zero-rated only from April
-    2027, receives nothing inside the window.
+
+def enacted_electricity_vat_relief(base: Baseline, cost: ShockCost) -> np.ndarray:
+    """VAT not charged on electricity in the window's zero-rated months.
+
+    The VAT component (5/105, since every rate is restated at 5 per cent) of each
+    household's shocked electricity bill in those months. The bill is built month
+    by month from the cap in force: the unit-rate part follows the seasonal
+    consumption weights and the standing charge accrues evenly.
     """
+    from uk_iran_conflict import observed as obs  # noqa: PLC0415
     from uk_iran_conflict import scenarios as scen  # noqa: PLC0415
 
     months = ACTIVE_WINDOW_MONTHS or scen.MODELLED_WINDOW_MONTHS
-    weights = dict(zip(months, _monthly_weights(months, "electricity"), strict=True))
-    zero_rated = sum(w for m, w in weights.items() if m >= "2026-10" and m <= "2027-06")
-    shocked = base.electricity + cost.electricity
-    relief = (
-        shocked * zero_rated * (DOMESTIC_FUEL_VAT_RATE / (1 + DOMESTIC_FUEL_VAT_RATE))
-    )
-    if base.country is not None:
-        relief = np.where(
-            np.asarray(base.country).astype(str) == "NORTHERN_IRELAND", 0.0, relief
+    weights = _monthly_weights(months, "electricity")
+    rates = obs.all_cap_rates()
+    unit0, standing0 = obs._rates(rates[obs.COUNTERFACTUAL_QUARTER], "electricity")
+    annual_standing = standing0 * obs.DAYS_PER_YEAR / 100.0
+    spend = np.asarray(base.electricity, dtype=float)
+    fixed = np.minimum(spend, annual_standing)
+    variable = spend - fixed
+    year = np.zeros_like(spend)
+    relieved = {"GB": np.zeros_like(spend), "NI": np.zeros_like(spend)}
+    for month, weight in zip(months, weights, strict=True):
+        quarter = obs._quarter(month)
+        unit, standing = (
+            (unit0, standing0)
+            if quarter in obs.PREWAR_QUARTERS
+            else obs._rates(rates[quarter], "electricity")
         )
-    return relief
+        bill = variable * weight * unit / unit0 + (
+            fixed + (standing - standing0) * obs.DAYS_PER_YEAR / 100.0
+        ) / len(months)
+        year += bill
+        for area, start in VAT_RELIEF_START.items():
+            if start <= month <= VAT_RELIEF_END:
+                relieved[area] += bill
+    in_ni = (
+        np.zeros(len(spend), dtype=bool)
+        if base.country is None
+        else np.asarray(base.country).astype(str) == "NORTHERN_IRELAND"
+    )
+    share = np.divide(
+        np.where(in_ni, relieved["NI"], relieved["GB"]),
+        year,
+        out=np.zeros_like(spend),
+        where=(spend > 0) & (year > 0),
+    )
+    shocked = spend + cost.electricity
+    return shocked * share * DOMESTIC_FUEL_VAT_RATE / (1 + DOMESTIC_FUEL_VAT_RATE)
 
 
 def _monthly_weights(months: tuple[str, ...], fuel: str) -> list[float]:

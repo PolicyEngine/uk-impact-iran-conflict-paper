@@ -34,8 +34,9 @@ Three sweeps, each writing one CSV under ``results/sensitivity/``:
    ``MARGINAL_PRICING_SHARE`` = 0.85 is the paper's central modelling claim;
    1.0 recovers the naive symmetric assumption. Swept over 0.7/0.85/1.0.
 
-All sweeps use the ``realised_2026`` scenario (the paper's realised central
-case) and the same Baseline object, loaded once.
+The elasticity sweep runs on calendar 2027 (``run_2027.window_2027`` on the
+central cap forecasts); the others use the observed window. All share one
+Baseline object.
 
 Usage::
 
@@ -54,19 +55,22 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from run_2027 import window_2027
 
 from uk_iran_conflict import elasticity as ela
+from uk_iran_conflict import observed as obs
 from uk_iran_conflict import policies as pol
 from uk_iran_conflict import reforms
 from uk_iran_conflict import scenarios as scen
 from uk_iran_conflict.incidence import (
     Baseline,
     domestic_retail_factors,
+    income_for_ratio,
     load_baseline,
+    pct_of_income,
     run_scenario,
     sustained_pump_factors,
     wmean,
-    wshare,
     wsum,
 )
 
@@ -157,24 +161,24 @@ def dataset_path() -> str:
 def _decile_stats(base: Baseline, cost: np.ndarray, d: int) -> tuple[float, float]:
     """(mean loss £, loss as % of income) for one income decile.
 
-    The percentage is the AGGREGATE ratio (``wshare``) — weighted sum of loss
-    over weighted sum of income — never a mean of household-level ratios.
+    The percentage is the headline's: an aggregate ratio on equivalised income
+    after housing costs, over households with positive income.
     """
     sel = base.decile == d
     w = base.weight[sel]
-    income = np.clip(base.net_income[sel], 1, None)
-    return wmean(cost[sel], w), 100 * wshare(cost[sel], income, w)
+    income = income_for_ratio(base)[sel]
+    return wmean(cost[sel], w), pct_of_income(cost[sel], income, w)
 
 
 def _headline(base: Baseline, cost: np.ndarray) -> dict[str, float]:
     """Mean loss, aggregate loss and the decile-1/decile-10 cells."""
     w = base.weight
-    income = np.clip(base.net_income, 1, None)
+    income = income_for_ratio(base)
     d1_gbp, d1_pct = _decile_stats(base, cost, 1)
     d10_gbp, d10_pct = _decile_stats(base, cost, 10)
     return {
         "mean_loss_gbp": wmean(cost, w),
-        "mean_loss_pct": 100 * wshare(cost, income, w),
+        "mean_loss_pct": pct_of_income(cost, income, w),
         "aggregate_loss_bn": wsum(cost, w) / 1e9,
         "decile1_loss_gbp": d1_gbp,
         "decile1_loss_pct": d1_pct,
@@ -415,7 +419,7 @@ def sweep_elasticity(base: Baseline, scenario) -> pd.DataFrame:
     w = base.weight
 
     rows: list[dict] = []
-    print("\n=== sweep 1: elasticity (realised_2026) ===")
+    print(f"\n=== sweep 1: elasticity ({scenario.key}) ===")
     print(
         f"{'spec':26} {'eps':>6} {'mean £':>8} {'% inc':>7} "
         f"{'D1 £':>7} {'D1 %':>6} {'D10 £':>7} {'D10 %':>6} "
@@ -925,9 +929,14 @@ def main() -> None:
         f"households ({base.weight[mt].sum() / 1e6:.2f}m)"
     )
 
+    # Demand response is swept on the paper's calendar-2027 specification.
+    obs.use_cap_forecasts("central")
+    elasticity = sweep_elasticity(base, window_2027("projected_2027"))
+    obs.use_cap_forecasts(None)
+
     OUT.mkdir(parents=True, exist_ok=True)
     for name, frame in (
-        ("elasticity", sweep_elasticity(base, scenario)),
+        ("elasticity", elasticity),
         # The lag and the marginal-pricing share are parameters of the
         # structural wholesale-to-cap mapping; on observed caps they do not
         # enter, so both sweeps run on the structural specification.

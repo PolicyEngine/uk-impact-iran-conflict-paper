@@ -299,8 +299,8 @@ def test_domestic_basis_is_validated():
 
 def test_run_scenario_reports_the_phase_in_it_applied():
     result, _ = inc.run_scenario(make_baseline(), get_scenario("realised_2026"))
-    assert result.annual_phase_in_gas == pytest.approx(0.5296, abs=1e-4)
-    assert result.annual_phase_in_electricity == pytest.approx(0.5166, abs=1e-4)
+    assert result.annual_phase_in_gas == pytest.approx(0.5429, abs=1e-4)
+    assert result.annual_phase_in_electricity == pytest.approx(0.5156, abs=1e-4)
 
 
 # --- A3: symmetric damping ------------------------------------------------

@@ -16,6 +16,10 @@
 \usepackage[hang,flushmargin]{footmisc}
 \usepackage{natbib}
 \bibliographystyle{apalike}
+% Fill float pages before leaving space on them.
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
 \setlength{\belowcaptionskip}{6pt} % keep table captions clear of the top rule
 \input{values_cesifo} % machine-generated numeric macros from results/ (analysis/emit_cesifo_values.py)
 

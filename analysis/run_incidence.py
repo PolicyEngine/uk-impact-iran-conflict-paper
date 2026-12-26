@@ -264,13 +264,12 @@ def main() -> None:
                 f"(mean eligible LOSS is £{loss:.0f}, "
                 f"x{ceilings['bill_over_loss']:.1f})"
             )
-            gap = payload["jrf_costing_gap"]
-            implied = gap["single_parameter_reconciliations"]["implied_discount"]
+            jrf = payload["jrf_design"]
             print(
-                f"   JRF gap: modelled £{gap['modelled_cost_bn']:.2f}bn vs "
-                f"£{gap['sponsor_cost_bn']:.1f}bn (x{gap['ratio']:.2f}); "
-                f"sponsor's total implies a {100 * implied:.1f}% discount on "
-                "the same block"
+                f"   JRF block: discounts {jrf['gas_discount']:.4f} gas, "
+                f"{jrf['electricity_discount']:.4f} electricity; solved "
+                f"{jrf['solved_gas_discount']:.4f}, "
+                f"{jrf['solved_electricity_discount']:.4f}"
             )
             for pkey in ("social_tariff", "whd_expansion"):
                 rules = payload["by_policy"][pkey]["admission_rules"]["range"]

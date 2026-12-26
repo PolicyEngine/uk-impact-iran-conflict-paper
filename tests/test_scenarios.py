@@ -417,8 +417,8 @@ def test_annual_phase_in_is_the_consumption_weighted_average_of_the_profile():
         )
     )
     assert pt.annual_phase_in_gas == pytest.approx(expected)
-    assert pt.annual_phase_in_gas == pytest.approx(0.5296, abs=1e-4)
-    assert pt.annual_phase_in_electricity == pytest.approx(0.5166, abs=1e-4)
+    assert pt.annual_phase_in_gas == pytest.approx(0.5429, abs=1e-4)
+    assert pt.annual_phase_in_electricity == pytest.approx(0.5156, abs=1e-4)
     # It is an average of the profile, so it lies inside the profile's range and
     # strictly below the peak: the paper's "not the peak".
     assert (
@@ -637,19 +637,19 @@ def test_the_linear_ramp_fixes_the_partial_quarter_misalignment():
 
     Evaluated at the full quarter's midpoint (mid-February, pre-onset) it
     returned 0.0; evaluated at March's own midpoint it returns 0.111, and the
-    annual gas phase-in on the ramp rises from 0.797 to 0.809.
+    annual gas phase-in on the ramp rises from 0.781 to 0.797.
     """
     ramp = scen.LINEAR_RAMP_PHASE_IN_PROFILE
     assert ramp == scen.linear_ramp_phase_in_profile()
     assert ramp[0] == pytest.approx(1 / 9, abs=1e-6)
     pt = PassThroughAssumptions(phase_in_profile=ramp)
-    assert pt.annual_phase_in_gas == pytest.approx(0.8089, abs=1e-4)
+    assert pt.annual_phase_in_gas == pytest.approx(0.7969, abs=1e-4)
     # The unfixed version evaluated every quarter at the full-quarter midpoint.
     unfixed = scen.linear_ramp_phase_in_profile(months=("2026-01",))
     assert unfixed[0] == 0.0
     assert PassThroughAssumptions(
         phase_in_profile=unfixed
-    ).annual_phase_in_gas == pytest.approx(0.7972, abs=1e-4)
+    ).annual_phase_in_gas == pytest.approx(0.7806, abs=1e-4)
 
 
 def test_a_longer_lag_pushes_the_shock_out_of_the_window():

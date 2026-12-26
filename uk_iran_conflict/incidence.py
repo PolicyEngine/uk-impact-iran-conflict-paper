@@ -159,7 +159,8 @@ class Baseline:
     #: Required by the ``"mt_fuel_parity"`` calibration, which raises without it.
     means_tested: np.ndarray | None = None
     #: Budget 2026 Household Energy Payment (£100, bands A-D in England and
-    #: Wales), as PolicyEngine UK computes it. Already inside HBAI net income.
+    #: Wales), as PolicyEngine UK computes it. :func:`load_baseline` removes it
+    #: from every income measure, because it is part of the scored package.
     energy_payment: np.ndarray | None = None
 
     @property
@@ -284,6 +285,21 @@ def load_baseline(dataset: str, period: int = 2026) -> Baseline:
         ("diesel_spending", "diesel"),
     ):
         got[name] = got[name] * deflators[key]
+    energy_payment = None
+    if "household_energy_payment" in sim.tax_benefit_system.variables:
+        # The payment is part of the package being scored, so it is taken out of
+        # baseline income before households are ranked or losses divided by it.
+        energy_payment = np.asarray(sim.calculate("household_energy_payment", period))
+        scale_bhc = np.asarray(sim.calculate("household_equivalisation_bhc", period))
+        for name, scale in (
+            ("household_net_income", 1.0),
+            (
+                "equiv_hbai_household_net_income_ahc",
+                got["household_equivalisation_ahc"],
+            ),
+            ("equiv_hbai_household_net_income", scale_bhc),
+        ):
+            got[name] = got[name] - energy_payment / scale
     model_decile = got["household_income_decile"]
     if DECILE_RANKING == "ahc":
         got["household_income_decile"] = ahc_deciles(
@@ -293,9 +309,6 @@ def load_baseline(dataset: str, period: int = 2026) -> Baseline:
         )
     LAST_MODEL_DECILE.clear()
     LAST_MODEL_DECILE.append(model_decile)
-    energy_payment = None
-    if "household_energy_payment" in sim.tax_benefit_system.variables:
-        energy_payment = np.asarray(sim.calculate("household_energy_payment", period))
     return Baseline(
         energy_payment=energy_payment,
         net_income=got["household_net_income"],

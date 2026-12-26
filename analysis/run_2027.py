@@ -94,6 +94,65 @@ def equal_cost(base, cost, mt) -> dict:
     return out
 
 
+def tariff_context(base, cost, mt) -> dict:
+    """Where the 35 per cent tariff's support goes, beside a flat payment.
+
+    The flat rebate is rescaled to the tariff's own cost, so that the two differ
+    in who is paid and in what form, not in size.
+    """
+    w, loss = base.weight, cost.total
+    bottom3 = (base.decile >= 1) & (base.decile <= 3)
+    tariff = pol.POLICIES["social_tariff"].gain(base, cost, mt)
+    rebate = pol.POLICIES["ippr_rebate"].gain(base, cost, mt)
+    rebate = rebate * wsum(tariff, w) / wsum(rebate, w)
+
+    def offset(gain, group) -> float:
+        kept = np.minimum(gain, loss)[group]
+        return float(wsum(kept, w[group]) / wsum(loss[group], w[group]))
+
+    everyone = np.ones(base.n, dtype=bool)
+    return {
+        "cost_bn": float(wsum(tariff, w) / 1e9),
+        "excess_bn": float(wsum(np.clip(tariff - loss, 0, None), w) / 1e9),
+        "eligible_share_of_loss": float(wsum(loss[mt], w[mt]) / wsum(loss, w)),
+        "eligible_loss_offset": offset(tariff, mt),
+        "tariff_offset": offset(tariff, everyone),
+        "tariff_bottom_three_offset": offset(tariff, bottom3),
+        "rebate_at_tariff_cost_offset": offset(rebate, everyone),
+        "rebate_at_tariff_cost_bottom_three_offset": offset(rebate, bottom3),
+    }
+
+
+def price_checks(base) -> dict:
+    """Calendar 2027 with the October 2026 pump peak held for the year.
+
+    Everything else is the central path, so the difference from it is the
+    contribution of the pump-price assumption.
+    """
+    s = window_2027("projected_2027_peak_fuel")
+    peak = scen.SCENARIOS["realised_2026_peak_fuel"].sustained_pump_changes
+    changes = s.sustained_pump_changes
+    fuel_now = base.petrol * changes[0] + base.diesel * changes[1]
+    fuel_peak = base.petrol * peak[0] + base.diesel * peak[1]
+    _, cost = run_scenario(base, s)
+    total = cost.gas + cost.electricity + fuel_peak
+    w = base.weight
+    if not np.isclose(wsum(fuel_now, w), wsum(cost.motor_fuel, w)):
+        raise AssertionError("motor-fuel leg does not reproduce the central path")
+    income = base.equiv_income_ahc
+
+    def burden(d: int) -> float:
+        sel = base.decile == d
+        return float(pct_of_income(total[sel], income[sel], w[sel]))
+
+    return {
+        "peak_fuel_aggregate_bn": float(wsum(total, w) / 1e9),
+        "peak_fuel_mean_gbp": float(wmean(total, w)),
+        "peak_fuel_motor_fuel_share": float(wsum(fuel_peak, w) / wsum(total, w)),
+        "peak_fuel_ratio": burden(1) / burden(10),
+    }
+
+
 def income_concepts(base, cost) -> dict:
     """Decile-one to decile-ten ratio with income before housing costs.
 
@@ -172,6 +231,13 @@ def main() -> None:
         (out / "equal_cost.json").write_text(
             json.dumps(equal_cost(base, cost, mt), indent=2)
         )
+        (out / "tariff_context.json").write_text(
+            json.dumps(tariff_context(base, cost, mt), indent=2)
+        )
+        if forecast == "central":
+            (out / "price_checks.json").write_text(
+                json.dumps(price_checks(base), indent=2)
+            )
         (out / "aggregates.json").write_text(
             json.dumps(
                 {

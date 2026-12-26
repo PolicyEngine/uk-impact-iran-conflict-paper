@@ -2,10 +2,8 @@
 
 These cover the four policy-modelling fixes in ``docs/FIXES.md``:
 
-* **B7** — the JRF block is a discount on the *level* of the covered block,
-  like the social tariff, not a rebate of part of the price increase; and every
-  instrument is also scored at a common exchequer envelope.
-* **B8** — the per-child allowance uses a real child count, never household
+* **B7** — every instrument is also scored at a common exchequer envelope.
+* **B8** — the block's per-child allowance uses a real child count, never household
   size minus two.
 * **B9** — continuous compensation measures beside the knife-edge one.
 * **C13** — the means-tested variable set is required and audited, not
@@ -19,7 +17,9 @@ import dataclasses
 import numpy as np
 import pytest
 
+from uk_iran_conflict import observed as obs
 from uk_iran_conflict import policies as pol
+from uk_iran_conflict import scenarios as scen
 from uk_iran_conflict.incidence import Baseline, ShockCost, wsum
 
 N = 10
@@ -63,8 +63,10 @@ def world():
     # equal to people - 2 anywhere, so the B8 defect cannot pass by accident.
     pol._CHILD_COUNTS[base.n] = np.array([0.0, 0, 2, 1, 0, 0, 0, 0, 2, 0])
     mt = np.array([1, 1, 1, 0, 0, 0, 0, 0, 0, 0], dtype=bool)
+    pol._DISABILITY_FLAGS[base.n] = np.zeros(base.n, dtype=bool)
     yield base, _cost(base), mt
     pol._CHILD_COUNTS.pop(base.n, None)
+    pol._DISABILITY_FLAGS.pop(base.n, None)
 
 
 # --- B8: the child count --------------------------------------------------
@@ -104,57 +106,86 @@ def test_baseline_supplied_child_count_wins(world):
     assert np.allclose(pol.child_counts(WithChildren()), 3.0)
 
 
-# --- B7a: the JRF block is a level subsidy --------------------------------
+# --- the JRF block ----------------------------------------------------------
 
 
-def _shock_only_block(base, cost, mt, block_share=0.5, discount=0.5, per_child=60.0):
-    """The mis-specified version this fix replaces, for comparison."""
-    from uk_iran_conflict.incidence import wquantile
-
-    typical = wquantile(base.energy, base.weight, 0.5)
-    covered = np.minimum(base.energy, block_share * typical)
-    children = pol.child_counts(base)
-    return discount * covered * pol._shock_rate(base, cost) + per_child * children
-
-
-def test_jrf_block_discounts_the_level_not_the_shock(world):
+def _covered(world, children=0.0, disabled=False):
+    """The JRF block's covered spending for a world with uniform households."""
     base, cost, mt = world
-    level = pol.POLICIES["jrf_block"].gain(base, cost, mt)
-    shock_only = _shock_only_block(base, cost, mt)
-    assert wsum(level, base.weight) > wsum(shock_only, base.weight)
-    # The energy component of the level subsidy is (1 + r)/r times the
-    # shock-only one, r ~ 0.12 across the two domestic carriers, so the whole
-    # instrument is several times more expensive. That factor, not JRF being
-    # more generous, is the £1.9bn-against-£5bn gap.
-    energy_level = level - 60.0 * pol.child_counts(base)
-    energy_shock = shock_only - 60.0 * pol.child_counts(base)
-    ratio = wsum(energy_level, base.weight) / wsum(energy_shock, base.weight)
-    assert ratio > 5.0
+    pol._CHILD_COUNTS[base.n] = np.full(base.n, children)
+    pol._DISABILITY_FLAGS[base.n] = np.full(base.n, disabled)
+    return pol.jrf_covered_spend(base, cost, mt, pol.JRF_BLOCK_SHARE)
 
 
-def test_jrf_block_and_social_tariff_are_the_same_kind_of_instrument(world):
-    """Both discount a level; the block just covers less of the bill."""
+def test_the_block_covers_half_the_typical_bill_and_as_much_again_per_child(world):
     base, cost, mt = world
-    tariff = pol.POLICIES["social_tariff"].gain(base, cost, mt)
-    block = pol.POLICIES["jrf_block"].gain(base, cost, mt) - 60.0 * pol.child_counts(
-        base
-    )
-    # For a means-tested household the tariff is 0.35 of the whole shocked
-    # bill and the block is 0.50 of the shocked covered block; both are
-    # proportional to a shocked level, so their ratio is a pure quantity ratio.
-    sel = mt & (block > 0)
-    implied = (block[sel] / 0.50) / (tariff[sel] / 0.35)
-    covered_share = np.minimum(base.energy[sel], block.max() / 0.5) / base.energy[sel]
-    assert np.all(implied <= 1.0 + 1e-9)
-    assert np.all(covered_share > 0)
+    typical_gas, _ = pol.jrf_typical_bills()
+    for children in (0.0, 1.0):
+        gas, _ = _covered(world, children)
+        expected = np.minimum(base.gas, 0.5 * (1 + children) * typical_gas) * 1.1404
+        assert gas[~mt] == pytest.approx(expected[~mt])
 
 
-def test_block_never_exceeds_the_household_bill(world):
+def test_benefit_recipients_get_the_discount_on_their_whole_bill(world):
     base, cost, mt = world
-    block = pol.POLICIES["jrf_block"].gain(base, cost, mt) - 60.0 * pol.child_counts(
-        base
-    )
-    assert np.all(block <= 0.5 * (base.energy + cost.domestic) + 1e-9)
+    gas, elec = _covered(world)
+    assert gas[mt] == pytest.approx((base.gas + cost.gas)[mt])
+    assert elec[mt] == pytest.approx((base.electricity + cost.electricity)[mt])
+    gas, elec = _covered(world, disabled=True)
+    assert gas + elec == pytest.approx(base.energy + cost.domestic)
+
+
+def test_the_solved_discounts_cost_what_jrf_published(world):
+    base, cost, mt = world
+    g, e = pol.solve_jrf_discounts(base, cost, mt)
+    gas_only = pol._jrf_block(base, cost, mt, g, 0.0)
+    elec_only = pol._jrf_block(base, cost, mt, 0.0, e)
+    assert wsum(gas_only, base.weight) / 1e9 == pytest.approx(3.7)
+    assert wsum(elec_only, base.weight) / 1e9 == pytest.approx(1.3)
+
+
+def test_the_block_is_worth_more_when_prices_are_higher(world):
+    base, cost, mt = world
+    dearer = ShockCost(cost.gas * 2, cost.electricity * 2, cost.motor_fuel)
+    assert (pol._jrf_block(base, dearer, mt) > pol._jrf_block(base, cost, mt)).all()
+
+
+def test_the_block_needs_the_disability_flag(world):
+    base, cost, mt = world
+    pol._DISABILITY_FLAGS.pop(base.n, None)
+    with pytest.raises(RuntimeError, match="disability-benefit flag"):
+        pol._jrf_block(base, cost, mt)
+
+
+# --- the enacted VAT relief -------------------------------------------------
+
+
+def _vat(monkeypatch, months, country):
+    """Relief on a flat £1,000 electricity bill with no price change."""
+    base = _baseline(electricity=np.full(N, 1_000.0), country=np.full(N, country))
+    cost = ShockCost(np.zeros(N), np.zeros(N), np.zeros(N))
+    rates = obs.all_cap_rates()
+    flat = {q: rates[obs.COUNTERFACTUAL_QUARTER] for q in rates}
+    flat |= {f"2027Q{i}": rates[obs.COUNTERFACTUAL_QUARTER] for i in range(1, 5)}
+    monkeypatch.setattr(obs, "all_cap_rates", lambda: flat)
+    monkeypatch.setattr(pol, "ACTIVE_WINDOW_MONTHS", months)
+    return pol.enacted_electricity_vat_relief(base, cost)[0]
+
+
+def test_vat_relief_is_five_105ths_of_the_bill_in_the_relieved_months(monkeypatch):
+    relieved = scen.months_between("2026-10", "2027-06")
+    assert _vat(monkeypatch, relieved, "ENGLAND") == pytest.approx(1_000 * 5 / 105)
+    after = scen.months_between("2027-07", "2027-12")
+    assert _vat(monkeypatch, after, "ENGLAND") == 0.0
+
+
+def test_northern_ireland_gets_the_relief_from_april_2027(monkeypatch):
+    year = scen.months_between("2027-01", "2027-12")
+    gb = _vat(monkeypatch, year, "ENGLAND")
+    ni = _vat(monkeypatch, year, "NORTHERN_IRELAND")
+    assert 0 < ni < gb
+    before = scen.months_between("2026-10", "2027-03")
+    assert _vat(monkeypatch, before, "NORTHERN_IRELAND") == 0.0
 
 
 # --- B7b: the common envelope --------------------------------------------
@@ -458,6 +489,7 @@ def test_the_audit_records_every_resolved_variable(monkeypatch, tmp_path):
         "housing_benefit": np.zeros(n),
         "esa_income": np.zeros(n),
         "household_count_children": np.array([0.0, 1, 2, 0]),
+        **{name: np.zeros(n) for name in pol.DISABILITY_BENEFITS},
     }
     fake = _FakeSim(values)
     module = type("M", (), {"Microsimulation": lambda dataset: fake})
@@ -590,41 +622,6 @@ def test_offset_by_decile_uses_the_same_definition_as_the_headline(world):
             )
 
 
-# --- item 8: the JRF post-shock revaluation -------------------------------
-
-
-def test_jrf_block_is_not_revalued_at_post_shock_prices_by_default(world):
-    """The revaluation was the entire basis of the "more generous than JRF" claim."""
-    base, cost, mt = world
-    plain = pol._jrf_block(base, cost, mt)
-    revalued = pol._jrf_block(base, cost, mt, revalue_at_post_shock_prices=True)
-    assert (revalued >= plain).all()
-    assert wsum(revalued, base.weight) > wsum(plain, base.weight)
-    # The default is the documented one.
-    assert pol.POLICIES["jrf_block"].gain(base, cost, mt) == pytest.approx(plain)
-
-
-def test_jrf_revaluation_grows_with_the_shock_which_is_why_it_is_wrong(world):
-    """A subsidy that gets more generous the worse the shock is: nobody proposed it."""
-    base, cost, mt = world
-    bigger = ShockCost(
-        gas=cost.gas * 3, electricity=cost.electricity * 3, motor_fuel=cost.motor_fuel
-    )
-    small = wsum(
-        pol._jrf_block(base, cost, mt, revalue_at_post_shock_prices=True), base.weight
-    )
-    large = wsum(
-        pol._jrf_block(base, bigger, mt, revalue_at_post_shock_prices=True),
-        base.weight,
-    )
-    assert large > small
-    # Without the revaluation the instrument's cost is invariant to the shock,
-    # as a discount on a fixed block at a pegged rate should be.
-    assert wsum(pol._jrf_block(base, cost, mt), base.weight) == pytest.approx(
-        wsum(pol._jrf_block(base, bigger, mt), base.weight)
-    )
-
-
 # ==========================================================================
 # Round 3
 # ==========================================================================
@@ -663,14 +660,13 @@ def test_the_feasible_max_row_never_scales_an_instrument_down(world):
         assert fmax.envelope_scale >= 1.0 - 1e-9, key
 
 
-def test_the_jrf_blocks_feasible_maximum_is_a_hundred_per_cent_block(world):
-    """It is a 100% block and costs roughly twice the 50% one — not 35.8%."""
+def test_the_jrf_blocks_feasible_maximum_makes_one_fuel_free(world):
     base, cost, mt = world
     policy = pol.POLICIES["jrf_block"]
     stated, _ = pol.score_policy(base, cost, mt, policy)
     fmax, _ = pol.score_policy_at_feasible_max(base, cost, mt, policy, envelope_bn=1.0)
     capped, _ = pol.score_policy_at_envelope(base, cost, mt, policy, envelope_bn=1.0)
-    assert fmax.implied_parameter == pytest.approx(100.0)
+    assert fmax.implied_parameter == pytest.approx(policy.feasible_max)
     assert fmax.cost_bn > stated.cost_bn
     # The envelope-capped row is the one that scales it down, and it is a
     # different row with a different meaning.
@@ -811,53 +807,6 @@ def test_diagnostics_report_the_spend_of_each_arm(world):
     assert isinstance(arms["arms_spend_the_same"], bool)
 
 
-# --- finding 5: the JRF block's reference quantity ------------------------
-
-
-def test_the_block_is_pegged_to_ofgem_typical_consumption_by_default(world):
-    base, cost, mt = world
-    assert pol.jrf_reference_quantity(base) == pol.OFGEM_TYPICAL_ANNUAL_BILL_GBP
-    ofgem_block = pol._jrf_block(base, cost, mt)
-    modelled_block = pol._jrf_block(base, cost, mt, reference_basis="modelled_median")
-    assert pol.POLICIES["jrf_block"].gain(base, cost, mt) == pytest.approx(ofgem_block)
-    # The two bases differ, and the modelled one is the smaller here.
-    assert wsum(ofgem_block, base.weight) != pytest.approx(
-        wsum(modelled_block, base.weight)
-    )
-
-
-def test_both_reference_bases_are_reported(world):
-    base, _, _ = world
-    ref = pol.jrf_reference_quantities(base)
-    assert ref["basis_used"] == "ofgem_typical_consumption"
-    assert ref["ofgem_block_gbp"] == pytest.approx(
-        0.5 * pol.OFGEM_TYPICAL_ANNUAL_BILL_GBP
-    )
-    assert ref["modelled_median_block_gbp"] == pytest.approx(
-        0.5 * pol.jrf_reference_quantity(base, "modelled_median")
-    )
-
-
-def test_the_reference_quantity_can_be_overridden_without_editing_the_module(world):
-    """The sibling is recalibrating the baseline; nothing here may be a literal."""
-    base, cost, mt = world
-    block = pol._jrf_block(base, cost, mt, typical_consumption_gbp=2_000.0)
-    assert block.max() > pol._jrf_block(base, cost, mt).max()
-    assert pol.jrf_reference_quantity(base, typical_consumption_gbp=2_000.0) == 2_000.0
-    with pytest.raises(ValueError, match="unknown JRF reference basis"):
-        pol.jrf_reference_quantity(base, "nonsense")
-
-
-def test_the_reference_quantity_is_persisted_on_every_row(world):
-    base, cost, mt = world
-    for score in pol.scorecard(base, cost, mt, envelope_bn=4.0):
-        if score.policy == "jrf_block":
-            assert score.reference_basis == "ofgem_typical_consumption"
-            assert score.reference_quantity_gbp == pytest.approx(
-                pol.OFGEM_TYPICAL_ANNUAL_BILL_GBP
-            )
-
-
 # --- finding 8: the last hardcoded literal --------------------------------
 
 
@@ -893,7 +842,7 @@ def test_diagnostics_are_serialisable_and_carry_no_literal(world, tmp_path):
     assert payload["envelope_bn"] == 4.0
     assert set(payload["by_policy"]) == set(pol.POLICIES)
     assert payload["large_loser_outside_means_test"]["ceiling_pct"] > 0
-    assert payload["jrf_reference_quantities"]["ofgem_typical_consumption_gbp"] > 0
+    assert payload["jrf_design"]["typical_gas_bill_gbp"] > 0
     for entry in payload["by_policy"].values():
         assert entry["feasible_max_cost_bn"] >= entry["stated_cost_simulated_bn"] - 1e-9
         assert entry["absorbable_within_envelope_bn"] <= 4.0 + 1e-9
@@ -914,6 +863,7 @@ def test_the_audit_separates_contributing_from_resolving(monkeypatch):
         # resolves, reaches nobody — the wound-down legacy case
         "child_tax_credit": np.zeros(n),
         "household_count_children": np.array([0.0, 1, 2, 0]),
+        **{name: np.zeros(n) for name in pol.DISABILITY_BENEFITS},
     }
     fake = _FakeSim(values)
     module = type("M", (), {"Microsimulation": lambda dataset: fake})
@@ -1141,90 +1091,6 @@ def test_the_eligibility_row_says_it_is_an_upper_bound(world):
     arms = diagnostics["by_policy"]["social_tariff"]["envelope_arms"]
     assert arms["eligibility_arm_admission_rule_is_upper_bound"] is True
     assert "admission_rules" in diagnostics["by_policy"]["social_tariff"]
-
-
-# ==========================================================================
-# Round-4 finding 6: the JRF costing gap
-# ==========================================================================
-
-
-def test_the_jrf_comparison_is_on_the_sponsors_own_basis(world):
-    base, cost, mt = world
-    gap = pol.jrf_costing_gap(base, cost, mt)
-    assert gap["comparable"] is True
-    assert pol.JRF_DEFAULT_REFERENCE_BASIS == "ofgem_typical_consumption"
-
-
-def test_the_block_truncation_term_cannot_explain_the_gap(world):
-    """The modelled bill distribution makes the block CHEAPER, not dearer."""
-    base, cost, mt = world
-    gap = pol.jrf_costing_gap(base, cost, mt)
-    d = gap["decomposition"]
-    assert d["block_truncation_bn"] >= 0.0
-    assert d["modelled_block_bn"] == pytest.approx(
-        d["universal_ceiling_block_bn"] - d["block_truncation_bn"]
-    )
-
-
-def test_the_gap_is_visible_without_any_microdata():
-    """A 50% discount on 50% of a £1,723 bill is £431 a household. JRF's own
-    £5bn over ~29.5m households is about £170. No distribution of bills can
-    reconcile the two, so the gap is arithmetic in the sponsor's own figures.
-    """
-    per_household_modelled = (
-        pol.JRF_BLOCK_DISCOUNT * pol.JRF_BLOCK_SHARE * pol.OFGEM_TYPICAL_ANNUAL_BILL_GBP
-    )
-    per_household_sponsor = pol.JRF_STATED_COST_BN * 1e9 / 29.5e6
-    assert per_household_modelled > 2 * per_household_sponsor
-
-
-def test_the_implied_discount_reproduces_the_sponsors_total(world):
-    base, cost, mt = world
-    gap = pol.jrf_costing_gap(base, cost, mt)
-    implied = gap["single_parameter_reconciliations"]["implied_discount"]
-    rebuilt = (
-        wsum(
-            pol._jrf_block(base, cost, mt, discount=implied),
-            base.weight,
-        )
-        / 1e9
-    )
-    assert rebuilt == pytest.approx(gap["sponsor_cost_bn"], rel=1e-9)
-
-
-def test_the_discount_rate_is_ours_not_the_sponsors():
-    """The one parameter the gap turns on is the one JRF never published."""
-    assert pol.JRF_PARAMETER_PROVENANCE["discount"].startswith("OURS")
-    assert pol.JRF_PARAMETER_PROVENANCE["block_share"].startswith("sponsor")
-
-
-def test_the_implied_block_share_is_only_reported_when_it_exists(world):
-    """On a baseline where the modelled block already costs less than the
-    sponsor's total there is no smaller block that reproduces it, and the
-    bisection must say so rather than return its own lower bound.
-    """
-    base, cost, mt = world
-    gap = pol.jrf_costing_gap(base, cost, mt)
-    recon = gap["single_parameter_reconciliations"]
-    if recon["implied_block_share_is_defined"]:
-        rebuilt = (
-            wsum(
-                pol._jrf_block(
-                    base, cost, mt, block_share=recon["implied_block_share"]
-                ),
-                base.weight,
-            )
-            / 1e9
-        )
-        assert rebuilt == pytest.approx(gap["sponsor_cost_bn"], rel=1e-4)
-    else:
-        assert np.isnan(recon["implied_block_share"])
-
-
-def test_the_gap_is_persisted_with_a_resolution(world):
-    base, cost, mt = world
-    diagnostics = pol.policy_diagnostics(base, cost, mt)
-    assert diagnostics["jrf_costing_gap"]["resolution"].startswith("RESOLVED")
 
 
 # --- equal-cost comparison ------------------------------------------------

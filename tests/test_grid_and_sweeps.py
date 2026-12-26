@@ -230,7 +230,8 @@ def test_cap_lag_sweep_derives_the_profile_from_the_lag(base, scenario):
         assert profile == ";".join(f"{v:.4f}" for v in expected)
     # A longer lag pushes the cap move out of the modelled window.
     unanchored = frame[frame["anchor"] == "unanchored"].sort_values("lag_quarters")
-    assert unanchored["annual_phase_in_gas"].is_monotonic_decreasing
+    phase_in = unanchored.set_index("lag_quarters")["annual_phase_in_gas"]
+    assert phase_in[4.0] < phase_in[3.0] < phase_in[scen.CAP_LAG_QUARTERS]
 
 
 # --- D26: petrol, diesel and diesel share by decile -----------------------
@@ -261,11 +262,13 @@ def test_fuel_composition_table_lets_the_data_choose(base, scenario):
 
 def test_policy_envelope_sweep(base, scenario):
     pol._CHILD_COUNTS[base.n] = np.tile([0.0, 1.0], base.n // 2)
+    pol._DISABILITY_FLAGS[base.n] = np.zeros(base.n, dtype=bool)
     try:
         mt = np.arange(base.n) % 3 == 0
         frame = rs.sweep_policy_envelope(base, scenario, mt, envelope_bn=5.0)
     finally:
         pol._CHILD_COUNTS.pop(base.n, None)
+        pol._DISABILITY_FLAGS.pop(base.n, None)
     # stated + common_capped + common_scaled for every policy, plus a
     # common_eligibility row for each means-tested one.
     means_tested = sum(1 for p in pol.POLICIES.values() if p.means_tested)

@@ -1129,14 +1129,14 @@ def tab_elasticity() -> None:
         "tab_elasticity.tex",
         float_wrap(
             small(body),
-            "Demand-response sweep, observed window from March 2026 to February "
-            "2027. The named rows are calibrations taken from "
+            "Demand-response sweep, calendar 2027 on the central cap forecasts. "
+            "The named rows are calibrations taken from "
             "\\citet{labandeira2017} and \\citet{priesmann2025}, averaged over "
             "carriers and households, not results reported by those papers. "
             "``Spend shaved'' is the fall in the change in expenditure; "
             "``welfare shaved'' is the largest reduction in the compensating "
             "variation consistent with its Paasche and Laspeyres bounds, and is "
-            "the relevant measure, because the spending column counts foregone "
+            "the relevant measure, because the spending column counts forgone "
             "consumption as costless.",
             "tab:elasticity",
         ),

@@ -186,18 +186,15 @@ def test_the_admission_rule_range_is_persisted():
         assert spread["max"] >= spread["min"]
 
 
-def test_the_jrf_gap_is_resolved_in_the_written_diagnostics():
-    diagnostics = _load("policy_diagnostics.json")
-    gap = diagnostics["jrf_costing_gap"]
-    assert gap["comparable"] is True
-    assert gap["resolution"].startswith("RESOLVED")
-    # The decomposition must add up in the file, not only in the code.
-    d = gap["decomposition"]
-    assert d["modelled_block_bn"] + d["per_child_allowance_bn"] == pytest.approx(
-        gap["modelled_cost_bn"], rel=1e-9
+def test_the_jrf_block_costs_what_jrf_published():
+    """The discounts held in the code are the ones the pipeline solves for."""
+    jrf = _load("policy_diagnostics.json")["jrf_design"]
+    assert jrf["gas_discount"] == pytest.approx(jrf["solved_gas_discount"], abs=1e-3)
+    assert jrf["electricity_discount"] == pytest.approx(
+        jrf["solved_electricity_discount"], abs=1e-3
     )
-    assert gap["modelled_cost_bn"] - gap["sponsor_cost_bn"] == pytest.approx(
-        gap["gap_bn"], rel=1e-9
+    assert jrf["gas_cost_bn"] + jrf["electricity_cost_bn"] == pytest.approx(
+        jrf["stated_cost_bn"], rel=0.01
     )
 
 

@@ -386,51 +386,35 @@ def _month_index(month: str) -> float:
 # Seasonal consumption weights (monthly, so any window can be weighted)
 # ---------------------------------------------------------------------------
 
-MONTHLY_CONSUMPTION_WEIGHTS_GAS: tuple[float, ...] = (
-    0.130,  # Jan
-    0.115,  # Feb
-    0.105,  # Mar
-    0.090,  # Apr
-    0.075,  # May
-    0.055,  # Jun
-    0.035,  # Jul
-    0.030,  # Aug
-    0.045,  # Sep
-    0.090,  # Oct
-    0.115,  # Nov
-    0.115,  # Dec
+#: Mean share of each calendar quarter in a year's UK domestic consumption,
+#: 2015 to 2025: DESNZ Energy Trends ET 4.1 (gas) and ET 5.2 (electricity,
+#: excluding electric vehicles). PolicyEngine UK weights its energy price
+#: indices with the same shares, so the baseline deflator and the shock are on
+#: one seasonal basis.
+QUARTERLY_CONSUMPTION_SHARES: dict[str, tuple[float, float, float, float]] = {
+    "gas": (0.4250, 0.1642, 0.0799, 0.3309),
+    "electricity": (0.2929, 0.2242, 0.2051, 0.2778),
+}
+
+_DAYS_IN_MONTH: tuple[int, ...] = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+
+def _monthly_shares(fuel: str) -> tuple[float, ...]:
+    """Quarterly shares split across their months by number of days."""
+    out: list[float] = []
+    for q, share in enumerate(QUARTERLY_CONSUMPTION_SHARES[fuel]):
+        days = _DAYS_IN_MONTH[3 * q : 3 * q + 3]
+        out += [share * d / sum(days) for d in days]
+    return tuple(out)
+
+
+MONTHLY_CONSUMPTION_WEIGHTS_GAS: tuple[float, ...] = _monthly_shares("gas")
+"""Share of annual domestic gas consumption by calendar month, January first."""
+
+MONTHLY_CONSUMPTION_WEIGHTS_ELECTRICITY: tuple[float, ...] = _monthly_shares(
+    "electricity"
 )
-"""Share of annual **domestic gas** consumption falling in each calendar month.
-
-Indexed by month of the year (January first), so a window that is not a calendar
-year can still be weighted correctly. Domestic gas is overwhelmingly space and
-water heating, so it is strongly seasonal; these are the standard shape of the
-DESNZ/Xoserve domestic gas demand year, and they aggregate to the quarterly
-shape used before this revision (Q1 0.35, Q2 0.22, Q3 0.11, Q4 0.32) so the
-change of window does not silently change the seasonality as well. Sums to one.
-"""
-
-MONTHLY_CONSUMPTION_WEIGHTS_ELECTRICITY: tuple[float, ...] = (
-    0.105,  # Jan
-    0.100,  # Feb
-    0.095,  # Mar
-    0.080,  # Apr
-    0.077,  # May
-    0.073,  # Jun
-    0.062,  # Jul
-    0.062,  # Aug
-    0.066,  # Sep
-    0.090,  # Oct
-    0.093,  # Nov
-    0.097,  # Dec
-)
-"""Share of annual **domestic electricity** consumption by calendar month.
-
-Same construction as :data:`MONTHLY_CONSUMPTION_WEIGHTS_GAS` but materially
-flatter — only part of domestic electricity is heating-related — and aggregating
-to the previous quarterly shape (Q1 0.30, Q2 0.23, Q3 0.19, Q4 0.28). Sums to
-one.
-"""
+"""Share of annual domestic electricity consumption by calendar month."""
 
 
 def quarterly_consumption_weights(
