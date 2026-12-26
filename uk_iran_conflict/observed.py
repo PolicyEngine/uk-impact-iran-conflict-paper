@@ -231,25 +231,32 @@ _EON = "https://www.eonnext.com/electricity-and-gas/price-cap/predictions"
 _UW = "https://uw.co.uk/energy/the-energy-price-cap"
 
 #: Forecast sets. Each forecaster states the 2026 typical consumption values
-#: (2,500 kWh electricity, 9,500 kWh gas); none states the VAT basis, so each
-#: figure is read as the bill at the VAT rates then in force (electricity
-#: zero-rated to 30 June 2027, five per cent thereafter).
+#: (2,500 kWh electricity, 9,500 kWh gas). The second field is the electricity
+#: VAT rate the forecast bill is read as including. It only restates the bill;
+#: the VAT relief itself is dated by month in ``policies``.
 CAP_FORECAST_SETS: dict[str, dict[str, tuple[float, float, str]]] = {
-    # Cornwall Insight for April (published 25 November 2026, the only
-    # forecaster to publish fuel components); E.ON Next for July and October
-    # (updated 7 December 2026), the latest full-year set.
+    # E.ON Next, the latest full-year set. It states that electricity is
+    # zero-rated to 30 June 2027. Cornwall Insight's April forecast (£2,150.61,
+    # from prices on 23 November 2026) is older and is kept below as a check on
+    # the fuel split.
     "central": {
-        "2027Q2": (2_150.61, 0.0, _CI + " (25 November 2026)"),
-        "2027Q3": (1_983.0, 0.05, _EON + " (7 December 2026)"),
-        "2027Q4": (1_967.0, 0.05, _EON + " (7 December 2026)"),
+        "2027Q2": (2_127.0, 0.0, _EON + " (21 December 2026)"),
+        "2027Q3": (1_963.0, 0.05, _EON + " (21 December 2026)"),
+        "2027Q4": (1_955.0, 0.05, _EON + " (21 December 2026)"),
     },
-    # UW (10 December 2026), the lowest published full-year path.
+    # UW, the lowest of the published sets. Its page says electricity VAT is
+    # zero until 31 March 2027, before the extension to 30 June, so the April
+    # figure is read as including five per cent.
     "low": {
-        "2027Q2": (2_120.0, 0.0, _UW + " (10 December 2026)"),
-        "2027Q3": (1_901.0, 0.05, _UW + " (10 December 2026)"),
-        "2027Q4": (1_897.0, 0.05, _UW + " (10 December 2026)"),
+        "2027Q2": (2_076.0, 0.05, _UW + " (17 December 2026)"),
+        "2027Q3": (1_852.0, 0.05, _UW + " (17 December 2026)"),
+        "2027Q4": (1_860.0, 0.05, _UW + " (17 December 2026)"),
     },
 }
+
+#: Cornwall Insight's April-June 2027 forecast by fuel, £ (electricity, gas).
+#: The only published fuel split; used to check the split assumed here.
+CORNWALL_APRIL_BY_FUEL: tuple[float, float] = (1_047.00, 1_103.61)
 
 #: The forecast set in force. Empty by default, so nothing outside a
 #: calendar-2027 run can see a forecast quarter.
@@ -329,10 +336,10 @@ def all_cap_rates() -> dict[str, CapRates]:
 #: DESNZ weekly road fuel prices, ULSP and ULSD, monthly means, p/litre.
 #: ``month -> (petrol, diesel, n_weeks)``. Weeks are assigned to the month of
 #: their week-commencing date. Source: DESNZ, Weekly road fuel prices, dataset
-#: updated 8 December 2026,
+#: updated 22 December 2026,
 #: https://www.gov.uk/government/statistics/weekly-road-fuel-prices
-#: (CSV: https://assets.publishing.service.gov.uk/media/6b16ce7ab9dd7b976712405d/CSV__2018_-__.csv).
-#: December 2026 is a single week (w/c 7 December).
+#: (CSV: https://assets.publishing.service.gov.uk/media/6b29431fe5a4867a05ed2a3b/CSV__2018_-__.csv).
+#: December 2026 is three weeks (w/c 7, 14 and 21 December).
 PUMP_MONTHLY_P_PER_LITRE: Mapping[str, tuple[float, float, int]] = {
     "2025-11": (135.04, 143.82, 4),
     "2025-12": (136.34, 145.72, 5),
@@ -347,7 +354,7 @@ PUMP_MONTHLY_P_PER_LITRE: Mapping[str, tuple[float, float, int]] = {
     "2026-09": (169.50, 192.55, 4),
     "2026-10": (174.70, 199.53, 4),
     "2026-11": (166.00, 195.37, 5),
-    "2026-12": (153.62, 187.44, 1),
+    "2026-12": (150.84, 184.63, 3),
 }
 
 #: The pre-war month every pump change is measured from.
@@ -357,7 +364,7 @@ PUMP_BASE_MONTH: str = "2026-02"
 #: 31 December 2026 (amended rates, 22 May 2026) and again to 30 June 2027 at
 #: the Autumn Budget 2026, cancelling the steps planned for 1 January and
 #: 1 March 2027, so no duty change falls inside the window; the DESNZ series
-#: records 52.95p in every week to 7 December 2026. Carried so the netting is
+#: records 52.95p in every week to 21 December 2026. Carried so the netting is
 #: explicit. Sources:
 #: https://www.gov.uk/government/publications/amended-fuel-duty-rates-for-2026-to-2027/amended-fuel-duty-rates-2026-to-2027
 #: https://www.gov.uk/government/publications/fuel-duty-extension-to-the-cut-in-rates-to-july-2027/extension-to-the-cut-in-fuel-duty-rates-to-july-2027
@@ -369,16 +376,17 @@ FUEL_DUTY_P_PER_LITRE: Mapping[str, float] = {
 
 #: Calendar-2027 pump projection. No public forecaster projects UK pump
 #: prices into 2027, so the duty-netted level of the latest observed week is
-#: held for the year: the change against February 2026 stays at its December
-#: 2026 value. A projection, not an observation.
+#: held for the year. A projection, not an observation.
 PUMP_PROJECTION_MONTHS: tuple[str, ...] = tuple(f"2027-{m:02d}" for m in range(1, 13))
 
 #: VAT on road fuel.
 ROAD_FUEL_VAT: float = 0.20
 
-#: Months beyond the last observed one are held at the last observed level.
-#: Recorded so the extrapolation is visible rather than implicit.
-PUMP_LAST_OBSERVED_MONTH: str = "2026-12"
+#: The latest observed week, ``(week commencing, petrol, diesel)``, p/litre.
+#: Months after the last observed one, including January and February 2027 in
+#: the observed window, are held at this level rather than at the mean of the
+#: last month, which lags it while prices are moving.
+PUMP_LATEST_WEEK: tuple[str, float, float] = ("2026-12-21", 148.30, 181.70)
 
 
 def _duty_adjustment(month: str) -> float:
@@ -406,7 +414,9 @@ def pump_change_by_month(months: tuple[str, ...]) -> dict[str, tuple[float, floa
                 out[month] = (0.0, 0.0)
                 continue
             key = observed[-1]
-        petrol, diesel, _ = PUMP_MONTHLY_P_PER_LITRE[key]
+            _, petrol, diesel = PUMP_LATEST_WEEK
+        else:
+            petrol, diesel, _ = PUMP_MONTHLY_P_PER_LITRE[key]
         adj = _duty_adjustment(month if month in PUMP_MONTHLY_P_PER_LITRE else key)
         out[month] = (
             (petrol - adj) / base_petrol - 1.0,

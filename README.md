@@ -100,6 +100,7 @@ committed JSON/CSV artifact, and that no number was hand-transcribed. It does
 
 ```bash
 cp .env.example .env                      # then paste your own token into .env
+uv run python analysis/run_all.py         # all six scripts below, one data load
 uv run python analysis/run_incidence.py   # baseline, shock, policies -> results/
 uv run python analysis/run_variants.py    # robustness specifications
 uv run python analysis/run_combinations.py

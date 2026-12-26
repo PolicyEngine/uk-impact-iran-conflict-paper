@@ -83,14 +83,14 @@
       }
     },
     "realised_2026": {
-      "d1_d10_ratio": 5.411886700647096,
+      "d1_d10_ratio": 5.424541029026742,
       "d1_d10_ratio_domestic_only": 6.01095167420948,
-      "d1_d10_ratio_motor_fuel_only": 4.761979057787214,
-      "domestic_share_of_decile10_loss": 0.5203536422335916,
-      "d1_d10_ratio_implied_by_channel_mix": 5.411886507792559,
-      "identity_residual": 1.9285453678463682e-07,
+      "d1_d10_ratio_motor_fuel_only": 4.764848080210273,
+      "domestic_share_of_decile10_loss": 0.529404769808286,
+      "d1_d10_ratio_implied_by_channel_mix": 5.424541266548701,
+      "identity_residual": 2.3752195854598313e-07,
       "identity_holds": true,
-      "motor_fuel_share_of_loss": 0.47947749957556934,
+      "motor_fuel_share_of_loss": 0.4705300717651014,
       "inside_grid_range": true,
       "sub_channels": {
         "channels": [
@@ -102,21 +102,21 @@
         "d1_d10_ratio_by_channel": {
           "gas": 5.617741536393518,
           "electricity": 6.893881436093044,
-          "petrol": 4.419023592858537,
-          "diesel": 5.161713459008786
+          "petrol": 4.419023460241714,
+          "diesel": 5.161713539858868
         },
         "share_of_decile10_loss_by_channel": {
-          "gas": 0.36001987238357536,
-          "electricity": 0.1603337770995864,
-          "petrol": 0.2581575627530736,
-          "diesel": 0.2214887877637646
+          "gas": 0.36628209881614104,
+          "electricity": 0.1631226409762904,
+          "petrol": 0.25146865365607635,
+          "diesel": 0.21912660655149216
         },
-        "d1_d10_ratio_implied": 5.411886657842278,
-        "identity_residual": 4.2804817468322653e-08,
-        "sub_channel_ratio_min": 4.419023592858537,
+        "d1_d10_ratio_implied": 5.424540958991513,
+        "identity_residual": 7.003522917159444e-08,
+        "sub_channel_ratio_min": 4.419023460241714,
         "sub_channel_ratio_max": 6.893881436093044,
         "inside_sub_channel_span": true,
-        "petrol_share_of_motor_fuel_loss": 0.5382248034930287
+        "petrol_share_of_motor_fuel_loss": 0.5343629120810937
       }
     },
     "realised_2026_structural": {
@@ -262,8 +262,8 @@
     "d1_d10_ratio_by_channel": {
       "gas": 5.617741536393518,
       "electricity": 6.893881436093044,
-      "petrol": 4.419023592858537,
-      "diesel": 5.161713459008786
+      "petrol": 4.419023460241714,
+      "diesel": 5.161713539858868
     },
     "note": "Motor fuel is not one channel. Petrol and diesel have materially different D1/D10 burden gradients in this imputation, and every grid cell mixes them in the same fixed proportion, so the grid cannot vary the margin that separates the named scenarios from it. The near-invariance the grid reports is invariance to the DOMESTIC-versus-FUEL mix only."
   },

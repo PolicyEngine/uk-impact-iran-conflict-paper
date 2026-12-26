@@ -720,9 +720,14 @@ def projected() -> None:
     p, d = s.sustained_pump_changes
     emit("PPumpPetrolPct", pct(p, 0), "pump held at latest observed week")
     emit("PPumpDieselPct", pct(d, 0), "pump held at latest observed week")
-    last = obs.PUMP_MONTHLY_P_PER_LITRE[obs.PUMP_LAST_OBSERVED_MONTH]
-    emit("PumpLastPetrol", num(last[0], 1), "DESNZ w/c 7 December 2026")
-    emit("PumpLastDiesel", num(last[1], 1), "DESNZ w/c 7 December 2026")
+    week, petrol, diesel = obs.PUMP_LATEST_WEEK
+    emit("PumpLastPetrol", num(petrol, 1), f"DESNZ week of {week}")
+    emit("PumpLastDiesel", num(diesel, 1), f"DESNZ week of {week}")
+    ci_elec, ci_gas = obs.CORNWALL_APRIL_BY_FUEL
+    ci = ci_elec + ci_gas
+    emit("FcCornwall", gbp(ci), "observed.CORNWALL_APRIL_BY_FUEL")
+    emit("FcCornwallGasSharePct", pct(ci_gas / ci, 0), "CORNWALL_APRIL_BY_FUEL")
+    emit("FcAprGasSharePct", pct(g2 / (g2 + e2), 0), "observed.projected_cap_rates")
     obs.use_cap_forecasts(None)
 
 

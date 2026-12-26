@@ -462,10 +462,10 @@ def fig1_price_path() -> Path:
         "dual-fuel household on the 2026 typical consumption values; electricity "
         "restated at 5% VAT from October 2026, when it was zero-rated. The structural "
         "path is the earlier version's solved cap path. Shaded quarters are forecasts: "
-        "Cornwall Insight (April) and E.ON Next (July, October), December 2026. "
+        "E.ON Next, 21 December 2026. "
         "Panel B: DESNZ weekly road "
         "fuel prices, monthly means; "
-        "December 2026 is one week. Fuel duty 52.95p throughout. The 2027 "
+        "December 2026 is three weeks. Fuel duty 52.95p throughout. The 2027 "
         "projection holds the latest week's duty-netted price.\n"
         "Sources: Ofgem; DESNZ; author's calculations.",
         y=-0.06,
@@ -649,11 +649,9 @@ def fig3_within_decile() -> Path:
         "Central specification, calendar 2027. Bands span the weighted 10th–90th "
         "percentile of the household loss as a share of equivalised AHC net income; "
         "households with non-positive equivalised income are excluded from the "
-        "ratio. The mean within-decile range exceeds the between-decile range, "
-        "but the comparison is carried entirely by decile one: excluding it, "
-        "the mean within-decile range falls below the between-decile one. The "
-        "case for reporting within-decile outcomes (Cronin, Fullerton & Sexton "
-        "2019) does not rest on that inequality.\nSource: author's "
+        "ratio. The mean within-decile range is of the same order as the "
+        "between-decile range, and larger once decile one is excluded from "
+        "both.\nSource: author's "
         "calculations on PolicyEngine UK.",
         y=-0.03,
     )
