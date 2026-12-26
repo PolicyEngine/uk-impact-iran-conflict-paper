@@ -1,5 +1,11 @@
 # Findings from the first full run — what the prose must be corrected to
 
+> **Note, 26 December 2026.** This file predates the calendar-2027
+> specification, which is now the paper's central one
+> (`results/projected_2027/`). The numbers in the paper are in
+> `paper/values_cesifo.tex`; `paper/values_generated.tex` covers the observed
+> window, March 2026 to February 2027, and the paper does not read it.
+>
 > **HISTORICAL RECORD — SUPERSEDED. Do not cite these numbers.** This file
 > records the **first** full run of the pipeline, before three rounds of referee
 > review. It is kept unedited as an audit trail of what was found and when; it

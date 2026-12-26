@@ -1,5 +1,11 @@
 # Referee-response fix list
 
+> **Note, 26 December 2026.** This file predates the calendar-2027
+> specification, which is now the paper's central one
+> (`results/projected_2027/`). The numbers in the paper are in
+> `paper/values_cesifo.tex`; `paper/values_generated.tex` covers the observed
+> window, March 2026 to February 2027, and the paper does not read it.
+>
 > **STABLE REFERENCE — DO NOT RENUMBER.** Docstrings throughout
 > `uk_iran_conflict/` and `analysis/` cite this file by label (`docs/FIXES.md
 > D1`, `docs/FIXES.md A5`, `docs/FIXES.md C14`, ...) to explain why a piece of

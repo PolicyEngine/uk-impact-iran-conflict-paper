@@ -90,6 +90,7 @@ CACHE_INPUTS = (
     ROOT / "uk_iran_conflict" / "incidence.py",
     ROOT / "uk_iran_conflict" / "policies.py",
     ROOT / "uk_iran_conflict" / "scenarios.py",
+    ROOT / "uk_iran_conflict" / "observed.py",
 )
 
 #: Bumped by hand when the *shape* of the cached dict changes in a way the
@@ -342,7 +343,7 @@ def fig1_price_path() -> Path:
     """
     from uk_iran_conflict import observed as obs  # noqa: PLC0415
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.4), width_ratios=[1.2, 1])
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.0, 4.2), width_ratios=[1.2, 1])
 
     obs.use_cap_forecasts("central")
     rates = obs.all_cap_rates()
@@ -414,7 +415,7 @@ def fig1_price_path() -> Path:
         lw=1.8,
         linestyles="--",
         zorder=4,
-        label="Structural solve (earlier version)",
+        label="Structural specification",
     )
     for xi, v, f in zip(x, restated, forecast, strict=True):
         ax1.annotate(
@@ -430,11 +431,11 @@ def fig1_price_path() -> Path:
     ax1.set_xticks(x)
     ax1.set_xticklabels([q.replace("Q", "\nQ") for q in quarters])
     ax1.set_xlim(-0.6, len(quarters) - 0.4)
-    ax1.set_ylim(1300, max(restated) * 1.2)
+    ax1.set_ylim(1300, max(restated) * 1.25)
     ax1.set_ylabel("Typical dual-fuel bill, £/yr (2026 TDCV)")
     ax1.yaxis.set_major_formatter(fs.GBP_FMT)
     ax1.set_title("A Ofgem price cap by quarter, observed and forecast")
-    ax1.legend(loc="upper left", fontsize=8)
+    ax1.legend(loc="upper left", fontsize=7.5)
     fs.only_y_grid(ax1)
 
     months = sorted(obs.PUMP_MONTHLY_P_PER_LITRE)
@@ -451,25 +452,10 @@ def fig1_price_path() -> Path:
     ax2.set_xticks(mx[::2])
     ax2.set_xticklabels([m[2:].replace("-", "/") for m in months][::2], fontsize=8)
     ax2.set_ylabel("Pump price, pence per litre (monthly mean)")
-    ax2.set_title("B Road fuel prices")
-    ax2.legend(loc="upper left", fontsize=8)
+    ax2.set_title("B Motor-fuel prices")
+    ax2.legend(loc="lower right", fontsize=8)
     fs.only_y_grid(ax2)
 
-    fig.suptitle("Retail energy prices, 2026-2027", y=1.03)
-    fs.note(
-        fig,
-        "Panel A: published Ofgem default tariff caps for a typical direct-debit "
-        "dual-fuel household on the 2026 typical consumption values; electricity "
-        "restated at 5% VAT from October 2026, when it was zero-rated. The structural "
-        "path is the earlier version's solved cap path. Shaded quarters are forecasts: "
-        "E.ON Next, 21 December 2026. "
-        "Panel B: DESNZ weekly road "
-        "fuel prices, monthly means; "
-        "December 2026 is three weeks. Fuel duty 52.95p throughout. The 2027 "
-        "projection holds the latest week's duty-netted price.\n"
-        "Sources: Ofgem; DESNZ; author's calculations.",
-        y=-0.06,
-    )
     return fs.save(fig, "fig1_price_path.png")
 
 
@@ -485,95 +471,57 @@ def fig2_decile_dual() -> Path:
     pct = np.array([r["mean_loss_pct"] for r in rows])
     s = shock()
 
-    fig, (axl, axr) = plt.subplots(1, 2, figsize=(11.4, 5.0), sharex=True)
+    fig, (axl, axr) = plt.subplots(1, 2, figsize=(9.0, 4.2), sharex=True)
 
     # A — cash
     bars = axl.bar(d, gbp, color=fs.BLUE, width=0.72)
     bars[0].set_color(fs.BLUE_LIGHT)
     bars[-1].set_color(fs.BLUE_LIGHT)
-    axl.axhline(s["mean_loss_gbp"], color=fs.DARK, lw=1.0, ls=(0, (4, 3)), zorder=4)
-    axl.text(
-        10.45,
-        s["mean_loss_gbp"] + gbp.max() * 0.015,
-        f"mean £{s['mean_loss_gbp']:,.0f}",
-        fontsize=8,
-        va="bottom",
-        ha="right",
+    axl.axhline(
+        s["mean_loss_gbp"],
         color=fs.DARK,
+        lw=1.0,
+        ls=(0, (4, 3)),
+        zorder=4,
+        label=f"Mean, £{s['mean_loss_gbp']:,.0f}",
     )
     axl.set_ylim(0, gbp.max() * 1.16)
     fs.label_bars(axl, bars, gbp, fmt="£{:,.0f}")
     axl.set_ylabel("Mean annual loss, £ per household")
     axl.yaxis.set_major_formatter(fs.GBP_FMT)
-    axl.set_title("A cash loss rises with income")
+    axl.set_title("A mean loss in pounds")
     fs.only_y_grid(axl)
 
     # B — share of income
     bars = axr.bar(d, pct, color=fs.TEAL, width=0.72)
     bars[0].set_color(fs.TEAL_DARK)
-    axr.axhline(s["mean_loss_pct"], color=fs.DARK, lw=1.0, ls=(0, (4, 3)), zorder=4)
-    # On the left: the right-hand end of the mean line runs into the decile-9
-    # and decile-10 value labels, which sit close to it.
-    axr.text(
-        0.55,
-        s["mean_loss_pct"] + pct.max() * 0.015,
-        f"mean {s['mean_loss_pct']:.2f}%",
-        fontsize=8,
-        va="bottom",
-        ha="left",
+    axr.axhline(
+        s["mean_loss_pct"],
         color=fs.DARK,
+        lw=1.0,
+        ls=(0, (4, 3)),
+        zorder=4,
+        label=f"Mean, {s['mean_loss_pct']:.2f}%",
     )
     axr.set_ylim(0, pct.max() * 1.16)
-    fs.label_bars(axr, bars, pct, fmt="{:.2f}%")
+    fs.label_bars(axr, bars, pct, fmt="{:.1f}%")
     axr.set_ylabel("Mean annual loss, % of equivalised income")
     axr.yaxis.set_major_formatter(fs.PCT_FMT)
-    axr.set_title("B burden falls with income")
+    axr.set_title("B loss as a share of income")
     fs.only_y_grid(axr)
 
-    ratio_gbp = gbp[-1] / gbp[0]
-    ratio_pct = pct[0] / pct[-1]
-    axl.annotate(
-        f"D10 loses {ratio_gbp:.1f}× D1 in £",
-        xy=(0.03, 0.93),
-        xycoords="axes fraction",
-        fontsize=9,
-        color=fs.BLUE_DARK,
-        fontweight="bold",
-    )
-    axr.annotate(
-        f"D1 loses {ratio_pct:.1f}× D10 as a share of income",
-        xy=(0.03, 0.93),
-        xycoords="axes fraction",
-        fontsize=9,
-        color=fs.TEAL_DARK,
-        fontweight="bold",
-    )
+    for ax in (axl, axr):
+        for label in ax.texts:
+            label.set_bbox({"facecolor": "white", "edgecolor": "none", "pad": 0.6})
+            label.set_zorder(6)
+    axl.legend(loc="upper left", fontsize=8.5)
+    axr.legend(loc="upper right", fontsize=8.5)
 
     for ax in (axl, axr):
         ax.set_xticks(range(1, 11))
         ax.set_xlabel("Equivalised net income decile (1 = poorest)")
         ax.set_xlim(0.4, 10.6)
 
-    fig.suptitle(
-        "The same shock, two orderings: £ loss rises with income, burden falls",
-        y=1.02,
-    )
-    fs.note(
-        fig,
-        f"Central specification, calendar 2027; £{s['aggregate_cost_bn']:.2f}bn total, "
-        f"mean £{s['mean_loss_gbp']:,.0f} per household "
-        f"({s['mean_loss_pct']:.2f}% of income). First-order (Deaton) incidence: "
-        "quantities fixed, so an upper bound. Income is equivalised AHC net income "
-        "(HBAI scale); percent is the aggregate ratio of weighted loss to weighted "
-        "income within the decile. "
-        f"{s['coverage']['households_m']:.2f}m households "
-        f"({100 * s['coverage']['share_of_households']:.1f}%, "
-        f"{100 * s['coverage']['share_of_loss']:.1f}% of the loss) fall outside "
-        "deciles 1-10 and are excluded from the decile columns; all of them have "
-        "non-positive equivalised income.\nSource: author's calculations on "
-        "PolicyEngine UK 3.5.0 (Microcosm UK 2024-25).",
-        y=-0.03,
-    )
     return fs.save(fig, "fig2_decile_dual.png")
 
 
@@ -591,7 +539,7 @@ def fig3_within_decile() -> Path:
     above5 = np.array([100 * r["share_above_5pct"] for r in rows])
 
     fig, (axl, axr) = plt.subplots(
-        1, 2, figsize=(11.4, 5.0), width_ratios=[1.5, 1], sharex=True
+        1, 2, figsize=(9.0, 4.3), width_ratios=[1.5, 1], sharex=True
     )
 
     for xi, lo, hi in zip(d, p10, p90, strict=False):
@@ -613,7 +561,9 @@ def fig3_within_decile() -> Path:
     axl.set_yticklabels(["0.03%", "0.1%", "0.3%", "1%", "3%", "10%"])
     axl.set_ylabel("Loss as % of equivalised income (log scale)")
     axl.set_title("A spread of the loss within each decile")
-    axl.legend(loc="upper right", ncols=3, fontsize=8.5)
+    axl.legend(
+        loc="upper right", ncols=3, fontsize=7.5, columnspacing=0.8, handletextpad=0.2
+    )
     fs.only_y_grid(axl)
 
     span_within = p90 / np.maximum(p10, 1e-9)
@@ -629,10 +579,10 @@ def fig3_within_decile() -> Path:
     bars = axr.bar(d, above5, color=fs.BLUE, width=0.72)
     bars[0].set_color(fs.TEAL_DARK)
     axr.set_ylim(0, above5.max() * 1.2)
-    fs.label_bars(axr, bars, above5, fmt="{:.1f}%")
-    axr.set_ylabel("Share of households losing >5% of equivalised income")
+    fs.label_bars(axr, bars, above5, fmt="{:.0f}%")
+    axr.set_ylabel("Share of households, %")
     axr.yaxis.set_major_formatter(fs.PCT_FMT)
-    axr.set_title("B households losing more than 5% of income")
+    axr.set_title("B households losing over 5%")
     fs.only_y_grid(axr)
 
     for ax in (axl, axr):
@@ -640,21 +590,6 @@ def fig3_within_decile() -> Path:
         ax.set_xlabel("Equivalised net income decile (1 = poorest)")
         ax.set_xlim(0.4, 10.6)
 
-    fig.suptitle(
-        "Dispersion of the loss within income deciles",
-        y=1.02,
-    )
-    fs.note(
-        fig,
-        "Central specification, calendar 2027. Bands span the weighted 10th–90th "
-        "percentile of the household loss as a share of equivalised AHC net income; "
-        "households with non-positive equivalised income are excluded from the "
-        "ratio. The mean within-decile range is of the same order as the "
-        "between-decile range, and larger once decile one is excluded from "
-        "both.\nSource: author's "
-        "calculations on PolicyEngine UK.",
-        y=-0.03,
-    )
     return fs.save(fig, "fig3_within_decile.png")
 
 
@@ -723,8 +658,8 @@ def fig4_region() -> Path:
         fig,
         "Central specification, calendar 2027, 12 ONS regions/nations. "
         "Unlike the decile view the "
-        "two orderings largely agree: the North East is worst on both margins, London "
-        "least exposed on both. The dataset carries region and country only, so no "
+        "two orderings largely agree, and London is least exposed as a share "
+        "of income. The dataset carries region and country only, so no "
         "constituency-level cut is possible here.\nSource: author's calculations on "
         "PolicyEngine UK.",
         y=-0.03,
@@ -809,12 +744,14 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
     gas = np.array([r["gas"] for r in rows])
     elec = np.array([r["electricity"] for r in rows])
     motor = np.array([r["motor_fuel"] for r in rows])
-    # Split motor fuel into its two legs; diesel took a 21.6% uplift against
-    # petrol's 12.0%, which is the likelier explanation of the decile-eight cash
-    # spike than mileage (docs/FIXES.md D26).
+    s = shock()
+    # Split motor fuel into its two legs with this specification's own price
+    # changes. The CSV's loss columns are for the observed window, so only its
+    # spending columns are used here.
     fuel_rows = _fuel_by_decile_rows()
-    petrol = np.array([float(r["petrol_loss_gbp"]) for r in fuel_rows])
-    diesel = np.array([float(r["diesel_loss_gbp"]) for r in fuel_rows])
+    petrol_change, diesel_change = s["pump_changes"]
+    petrol = np.array([float(r["petrol_spend_gbp"]) for r in fuel_rows]) * petrol_change
+    diesel = np.array([float(r["diesel_spend_gbp"]) for r in fuel_rows]) * diesel_change
     # Keep the panel's motor-fuel total exactly the cache's, splitting it in the
     # CSV's proportions, so rounding differences never open a visible gap.
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -822,11 +759,12 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
     diesel = motor * diesel_share
     petrol = motor - diesel
     total = gas + elec + motor
-    s = shock()
 
-    fig, (axl, axr, axc) = plt.subplots(
-        1, 3, figsize=(15.2, 5.2), width_ratios=[1.3, 1.3, 1.05]
-    )
+    fig = plt.figure(figsize=(9.0, 7.8), layout="constrained")
+    grid = fig.add_gridspec(2, 2, height_ratios=[1.0, 0.9])
+    axl = fig.add_subplot(grid[0, 0])
+    axr = fig.add_subplot(grid[0, 1])
+    axc = fig.add_subplot(grid[1, :])
 
     axl.bar(d, gas, width=0.72, color=fs.FUEL_COLORS["gas"], label="Gas")
     axl.bar(
@@ -907,7 +845,7 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
     axr.set_ylim(0, 100)
     axr.yaxis.set_major_formatter(fs.PCT_FMT)
     axr.set_ylabel("Share of the household's loss, %")
-    axr.set_title("B composition by decile\n(central specification)")
+    axr.set_title("B composition by decile")
     fs.only_y_grid(axr)
 
     for ax in (axl, axr):
@@ -918,6 +856,7 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
     # C — the range the majority claim actually rests on
     specs = _spec_fuel_shares()
     labels = [label for label, _m, _d in specs]
+    labels = [label.replace("\n", " ") for label in labels]
     motor_shares = np.array([m for _l, m, _d in specs])
     y = np.arange(len(specs))[::-1]
     colors = [
@@ -930,32 +869,17 @@ def fig5_fuel_decomposition(cache: dict) -> Path:
     axc.set_yticks(y)
     # Eleven two-line labels rather than seven: drop a point of type so the
     # panel stays legible at the figure's fixed width.
-    axc.set_yticklabels(labels, fontsize=7.5)
+    axc.set_yticklabels(labels, fontsize=8.5)
     axc.set_xlim(0, 100)
     axc.xaxis.set_major_formatter(fs.PCT_FMT)
     axc.set_xlabel("Motor fuel, % of the aggregate loss")
     axc.set_title(
-        "C motor-fuel share by specification:\n"
+        "C motor-fuel share by specification: "
         f"{motor_shares.min():.0f}–{motor_shares.max():.0f}% across "
         f"{len(motor_shares)} specifications"
     )
     fs.only_x_grid(axc)
 
-    fig.suptitle(
-        "Composition of the loss: gas, electricity and motor fuel",
-        y=1.02,
-    )
-    fs.note(
-        fig,
-        f"Panels A and B: central specification, calendar 2027. Motor fuel is "
-        f"{100 * s['motor_fuel_share_of_loss']:.0f}% of the aggregate loss, gas "
-        f"{100 * s['gas_share_of_loss']:.0f}% and electricity "
-        f"{100 * s['electricity_share_of_loss']:.0f}%. Panel C: the same statistic "
-        "on the low and flat 2027 cap paths, on the observed March 2026-February 2027 "
-        "window and its variants, and with spending rescaled to ONS Family Spending.\n"
-        "Source: author's calculations on PolicyEngine UK 3.5.0, Microcosm UK 2024-25.",
-        y=-0.03,
-    )
     return fs.save(fig, "fig5_fuel_decomposition.png")
 
 
@@ -976,7 +900,7 @@ def fig6_uncompensated() -> Path:
     both. VAT zero-rating leaves 100% of losers formally uncompensated while
     leaving the *smallest* residual loss of the five.
     """
-    fig, (axl, axr) = plt.subplots(1, 2, figsize=(12.4, 5.0), sharex=True)
+    fig, (axl, axr) = plt.subplots(1, 2, figsize=(9.0, 4.4), sharex=True)
     d = np.arange(1, 11)
 
     for key in FIG6_ORDER:
@@ -996,12 +920,9 @@ def fig6_uncompensated() -> Path:
 
     axl.set_ylim(0, 105)
     axl.yaxis.set_major_formatter(fs.PCT_FMT)
-    axl.set_ylabel("Losing households still worse off after the policy, %")
+    axl.set_ylabel("Share of losing households, %")
     axl.axhline(100, color=fs.GREY_LIGHT, lw=0.9)
-    axl.text(
-        10.2, 101, "nobody fully compensated", ha="right", fontsize=8, color=fs.GREY
-    )
-    axl.set_title("A the knife-edge measure: any shortfall counts")
+    axl.set_title("A households left worse off")
     fs.only_y_grid(axl)
 
     loss = np.array([r["mean_loss_gbp"] for r in deciles()])
@@ -1024,16 +945,12 @@ def fig6_uncompensated() -> Path:
             ms=5,
             lw=2.2 if key in ("vat_zero", "jrf_block") else 1.6,
             color=POLICY_COLORS[key],
-            label=(
-                f"{POLICY_SHORT[key].replace(chr(10), ' ')}: "
-                f"£{score['cost_bn']:.1f}bn, "
-                f"{100 * score['share_of_aggregate_loss_offset']:.0f}% of loss offset"
-            ),
+            label=POLICY_SHORT[key].replace(chr(10), " "),
         )
     axr.set_ylim(0, loss.max() * 1.55)
     axr.yaxis.set_major_formatter(fs.GBP_FMT)
-    axr.set_ylabel("Mean residual loss after the policy, £ per household")
-    axr.set_title("B the continuous measure: what is actually left over")
+    axr.set_ylabel("£ per household")
+    axr.set_title("B mean residual loss")
     axr.legend(loc="upper left", ncols=1, fontsize=8)
     fs.only_y_grid(axr)
 
@@ -1042,21 +959,6 @@ def fig6_uncompensated() -> Path:
         ax.set_xlim(0.7, 10.3)
         ax.set_xlabel("Equivalised net income decile (1 = poorest)")
 
-    fig.suptitle(
-        "Compensation, measured two ways: the knife-edge share and the residual loss",
-        y=1.02,
-    )
-    fs.note(
-        fig,
-        "Central specification, calendar 2027. The enacted package is the £100 "
-        "Household Energy Payment plus the zero rate of VAT on domestic electricity; "
-        "the five alternatives are at their proposers' stated designs. A household "
-        "counts as uncompensated in panel A if its loss exceeds its gain, however "
-        "narrowly; panel B shows the mean loss remaining after the gain. "
-        "Legend in panel B applies to both panels.\n"
-        "Source: author's calculations on PolicyEngine UK 3.5.0, Microcosm UK 2024-25.",
-        y=-0.03,
-    )
     return fs.save(fig, "fig6_uncompensated.png")
 
 

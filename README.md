@@ -151,8 +151,8 @@ separate, manual exercise and is written up in `docs/VALIDATION.md`.
 
 | File | What it is |
 |---|---|
-| `docs/FIXES.md` | The authoritative fix list and the two decisions (D1, D2) the results hang on. **Referenced by code docstrings** — labels are stable. |
-| `docs/VALIDATION.md` | Adversarial check of the results against ONS, DfT, DWP and the literature. **Referenced by code docstrings** — check numbers are stable. |
+| `docs/FIXES.md` | Fix list from the first referee round, with decisions D1 and D2. Predates the 2027 specification. **Referenced by code docstrings** — labels are stable. |
+| `docs/VALIDATION.md` | Check of the first-run results against ONS, DfT, DWP and the literature. Predates the 2027 specification. **Referenced by code docstrings** — check numbers are stable. |
 | `docs/REFEREE_REPORTS.md`, `docs/REFEREE_ROUND2.md` | The referee reports as received. Historical record, not edited. |
 | `docs/FINDINGS.md` | The first full run. **Superseded** — kept as an audit trail; see the banner at its top. |
 | `docs/RESEARCH_BRIEF.md` | The original scoping brief. **Superseded in part** — see the banner at its top. |
@@ -162,34 +162,24 @@ separate, manual exercise and is written up in `docs/VALIDATION.md`.
 
 Stated in full in `paper/sections/methodology.tex`; the short list:
 
-- **No general equilibrium.** Static, use-side only. Känzig (2023): poorer
-  households lose mainly through income/employment, and GE/indirect effects are
-  ~2/3 of the response. Goulder et al. (2019): use-side regressive, source-side
-  progressive. Read every headline number as a **lower bound on total household
-  incidence** and an upper bound on the use-side channel.
-- **No consumption elasticity or pass-through module** in PolicyEngine UK
-  (open issue #1114). Main spec is zero-elasticity by construction. No price
-  block exists at all — CPI/CPIH/RPI are uprating indices only.
-- **Baseline VAT is not in net income.** `household_tax` includes `vat_change`,
-  not `vat`, so only VAT *reforms* move the distribution, while fuel duty and
-  carbon tax enter at level — the treatment across indirect taxes is
-  inconsistent.
-- **VAT rests on a 0.38 coverage grossing factor** (following IFS TAXBEN) plus a
-  4-predictor ETB imputation; unvalidated, open issue #352.
-- **Missing duties**: alcohol, tobacco, APD, IPT, VED all absent.
-- **Static, no lifecycle** — no borrowing, no savings drawdown, and no arrears,
-  which is the most visible real-world form of the 2026 shock.
-- **WAS round 7 (2018–20)** wealth vintage, predating the entire rate cycle.
-  Take-up is a scalar.
-- **Motor fuel is over-imputed at the bottom of the distribution** and domestic
-  energy under-imputed overall, relative to ONS Family Spending. Both are
-  quantified in `docs/VALIDATION.md` Checks 2 and 3 and carried as explicit
-  robustness specifications.
-- **No geography below region.** No constituency weight matrix exists in this
-  data release and `local_authority` is degenerate. Region (12) is the floor.
-- **No well-cited UK estimate of cap-era wholesale→retail pass-through exists**,
-  so φ and ℓ are calibrated from the published cap structure rather than
-  estimated. Sensitivity is reported in the appendix.
+- **Static, use-side only.** Quantities are fixed and prices do not feed into
+  incomes or employment, so the estimate is an upper bound on the first-round
+  cost of a given price path. The direction of the omitted source-side and
+  general-equilibrium effects relative to the reported gradient is not
+  determined. Households cannot borrow or fall into arrears in the model.
+- **Part of 2027 is forecast.** The April to December 2027 caps are published
+  forecasts, and pump prices are held at the week of 21 December 2026.
+- **2026-27 population.** The 2027 estimates apply 2027 prices to the model's
+  2026-27 households and incomes.
+- **Price-path coverage.** Fixed-tariff households get the cap path from the
+  start; Northern Ireland gets the Great Britain path and no VAT relief; heating
+  oil and LPG are outside the model.
+- **Counterfactual attribution.** A flat pre-conflict cap attributes all later
+  cap movement to the shock, including non-wholesale allowances.
+- **Imputed energy spending.** Spending on each fuel is imputed rather than
+  observed; two rescalings to ONS Family Spending are reported as robustness
+  specifications.
+- **No geography below region.**
 
 ## Key references
 

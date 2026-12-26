@@ -1,5 +1,10 @@
 # CESifo Area Conference on Energy and Climate Economics 2027: submission fields
 
+> **Record as of 14 December 2026; not updated.** The numbers and abstract below
+> match commit `6261f97`, the branch tip that day. Whether and where this was
+> submitted is not recorded here. The paper has since changed; current fields are
+> in `cesifo2027_fields_2026-12-26.md`.
+
 Draft for Vahid to review. Nothing has been submitted.
 
 - **Conference:** main Area Conference (not the Junior Workshop and not the Distinguished Affiliate Award), Munich, 23–24 March 2027
