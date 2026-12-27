@@ -143,6 +143,16 @@ def test_elasticity_sweep_reports_cv_bounds(base, scenario):
     assert main["cv_lower_bn"] == pytest.approx(main["cv_upper_bn"])
 
 
+def test_zero_elasticity_equals_the_headline_household_by_household(base, scenario):
+    """The sweep keeps the two-part tariff, not just the headline's total."""
+    from uk_iran_conflict.incidence import shock_cost
+
+    cost = shock_cost(base, scenario)
+    lower, upper = rs._cv_cost(base, scenario, rs.ela.ElasticitySpec.main())
+    np.testing.assert_allclose(upper, cost.total, rtol=1e-6)
+    np.testing.assert_allclose(lower, cost.total, rtol=1e-6)
+
+
 def test_the_uncertainty_ranking_inverts(base, scenario):
     """The spend measure overstates demand-response uncertainty ~8-fold."""
     frame = rs.sweep_elasticity(base, scenario).set_index("spec")

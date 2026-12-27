@@ -217,43 +217,34 @@ def _price_ratios(scenario) -> dict[str, float]:
     }
 
 
-def _annual_factors(base: Baseline, scenario) -> dict[str, float]:
-    """Per-carrier factor reconciling a raw ``q0 x dp`` leg with ``shock_cost``.
+def _exposed_spend(
+    base: Baseline, scenario, ratios: dict[str, float]
+) -> dict[str, np.ndarray]:
+    """Per-household spend that reproduces ``shock_cost`` at the average ratio.
 
-    Defensive coupling. ``uk_iran_conflict.incidence.shock_cost`` is the single
-    definition of the headline cost, and it is acquiring a phase-in-weighted
-    annual factor (docs/FIXES.md D2): the annual domestic price is the
-    consumption-weighted average of the quarterly cap levels, not the
-    steady-state level. Anything computed here from ``base.gas * (ratio - 1)``
-    would otherwise silently keep charging the steady state and the sweep would
-    stop agreeing with the headline it is a sweep *around*.
-
-    So each leg is scaled by the ratio of the aggregate ``shock_cost`` leg to
-    the aggregate raw leg. If ``shock_cost`` applies no annual factor the ratio
-    is 1.0 and nothing changes; if it applies one, the sweep follows it without
-    needing to know what it is. Elasticity enters multiplicatively and so is
-    unaffected by the rescaling.
+    ``shock_cost`` charges a two-part tariff, so households with the same fuel
+    spend can lose different amounts. Each domestic leg here is the household's
+    own headline cost divided by the average price change, which makes the
+    zero-elasticity row equal the headline household by household.
     """
     from uk_iran_conflict.incidence import shock_cost  # noqa: PLC0415
 
-    ratios = _price_ratios(scenario)
     cost = shock_cost(base, scenario)
-    w = base.weight
-    raw = {
-        "gas": wsum(base.gas * (ratios["gas"] - 1.0), w),
-        "electricity": wsum(base.electricity * (ratios["electricity"] - 1.0), w),
-        "motor_fuel": wsum(
-            base.petrol * (ratios["petrol"] - 1.0)
-            + base.diesel * (ratios["diesel"] - 1.0),
-            w,
-        ),
+
+    def exposed(leg: np.ndarray, ratio: float) -> np.ndarray:
+        return leg / (ratio - 1.0) if ratio != 1.0 else np.zeros(base.n)
+
+    raw_fuel = base.petrol * (ratios["petrol"] - 1.0) + base.diesel * (
+        ratios["diesel"] - 1.0
+    )
+    total = wsum(raw_fuel, base.weight)
+    fuel = wsum(cost.motor_fuel, base.weight) / total if total else 1.0
+    return {
+        "gas": exposed(cost.gas, ratios["gas"]),
+        "electricity": exposed(cost.electricity, ratios["electricity"]),
+        "petrol": fuel * base.petrol,
+        "diesel": fuel * base.diesel,
     }
-    modelled = {
-        "gas": wsum(cost.gas, w),
-        "electricity": wsum(cost.electricity, w),
-        "motor_fuel": wsum(cost.motor_fuel, w),
-    }
-    return {k: (modelled[k] / raw[k] if raw[k] else 1.0) for k in raw}
 
 
 def _elastic_cost(
@@ -282,17 +273,13 @@ def _elastic_cost(
             out[deciles == d] = ela.spend_factor(ratio, eps) - 1.0
         return out
 
-    annual = _annual_factors(base, scenario)
+    spend = _exposed_spend(base, scenario, ratios)
     return {
-        "gas": annual["gas"] * base.gas * factor("gas", ratios["gas"]),
-        "electricity": annual["electricity"]
-        * base.electricity
+        "gas": spend["gas"] * factor("gas", ratios["gas"]),
+        "electricity": spend["electricity"]
         * factor("electricity", ratios["electricity"]),
-        "motor_fuel": annual["motor_fuel"]
-        * (
-            base.petrol * factor("motor_fuel", ratios["petrol"])
-            + base.diesel * factor("motor_fuel", ratios["diesel"])
-        ),
+        "motor_fuel": spend["petrol"] * factor("motor_fuel", ratios["petrol"])
+        + spend["diesel"] * factor("motor_fuel", ratios["diesel"]),
     }
 
 
@@ -326,17 +313,17 @@ def _cv_cost(
             out[deciles == d] = ela.quantity_factor(ratio, eps)
         return out
 
-    annual = _annual_factors(base, scenario)
+    spend = _exposed_spend(base, scenario, ratios)
     legs = (
-        (base.gas, "gas", ratios["gas"]),
-        (base.electricity, "electricity", ratios["electricity"]),
-        (base.petrol, "motor_fuel", ratios["petrol"]),
-        (base.diesel, "motor_fuel", ratios["diesel"]),
+        (spend["gas"], "gas", ratios["gas"]),
+        (spend["electricity"], "electricity", ratios["electricity"]),
+        (spend["petrol"], "motor_fuel", ratios["petrol"]),
+        (spend["diesel"], "motor_fuel", ratios["diesel"]),
     )
     lower = np.zeros(base.n)
     upper = np.zeros(base.n)
-    for spend, carrier, ratio in legs:
-        static = annual[carrier] * spend * (ratio - 1.0)
+    for exposed, carrier, ratio in legs:
+        static = exposed * (ratio - 1.0)
         upper += static
         lower += static * quantity(carrier, ratio)
     return lower, upper
@@ -840,7 +827,7 @@ def sweep_fuel_by_decile(base: Baseline, scenario) -> pd.DataFrame:
     the columns are the evidence.
     """
     ratios = _price_ratios(scenario)
-    annual = _annual_factors(base, scenario)["motor_fuel"]
+    spend = _exposed_spend(base, scenario, ratios)
     w = base.weight
     rows: list[dict] = []
     print("\n=== sweep 5: motor fuel composition by decile ===")
@@ -855,8 +842,8 @@ def sweep_fuel_by_decile(base: Baseline, scenario) -> pd.DataFrame:
             continue
         petrol = wmean(base.petrol[sel], wd)
         diesel = wmean(base.diesel[sel], wd)
-        petrol_loss = annual * petrol * (ratios["petrol"] - 1.0)
-        diesel_loss = annual * diesel * (ratios["diesel"] - 1.0)
+        petrol_loss = wmean(spend["petrol"][sel], wd) * (ratios["petrol"] - 1.0)
+        diesel_loss = wmean(spend["diesel"][sel], wd) * (ratios["diesel"] - 1.0)
         fuel = petrol + diesel
         loss = petrol_loss + diesel_loss
         row = {

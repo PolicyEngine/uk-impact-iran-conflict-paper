@@ -59,12 +59,12 @@ POLICY_ORDER = (
     "ippr_rebate",
 )
 POLICY_SHORT = {
-    "enacted_package": "Enacted package\n(HEP + VAT relief)",
+    "enacted_package": "Enacted package",
     "social_tariff": "Social tariff\n(means-tested)",
-    "jrf_block": "JRF discounted\nblock",
+    "jrf_block": "Universal discounted\nblock (JRF)",
     "whd_expansion": "Warm Home\nDiscount £150",
     "vat_zero": "VAT zero-rate,\ndomestic energy",
-    "ippr_rebate": "IPPR flat\nrebate £183",
+    "ippr_rebate": "Flat rebate\n£183",
 }
 POLICY_COLORS = {
     "enacted_package": fs.DARK,
