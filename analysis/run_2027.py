@@ -153,6 +153,73 @@ def price_checks(base) -> dict:
     }
 
 
+#: Relative weight of each month within its quarter in an alternative seasonal
+#: profile that rises towards midwinter, January first: (gas, electricity).
+WITHIN_QUARTER_ALTERNATIVE = (
+    (
+        0.130,
+        0.115,
+        0.105,
+        0.090,
+        0.075,
+        0.055,
+        0.035,
+        0.030,
+        0.045,
+        0.090,
+        0.115,
+        0.115,
+    ),
+    (
+        0.105,
+        0.100,
+        0.095,
+        0.080,
+        0.077,
+        0.073,
+        0.062,
+        0.062,
+        0.066,
+        0.090,
+        0.093,
+        0.097,
+    ),
+)
+
+
+def seasonal_check(base, cost) -> dict:
+    """The observed window with a different split of quarters into months.
+
+    Official statistics give quarterly shares only. The window opens in March
+    and closes in February, so the split of the first quarter matters.
+    """
+    s = scen.SCENARIOS["realised_2026"]
+    weights = []
+    for fuel, months in zip(
+        ("gas", "electricity"), WITHIN_QUARTER_ALTERNATIVE, strict=True
+    ):
+        monthly = []
+        for q, share in enumerate(scen.QUARTERLY_CONSUMPTION_SHARES[fuel]):
+            part = months[3 * q : 3 * q + 3]
+            monthly += [share * m / sum(part) for m in part]
+        weights.append(
+            scen.quarterly_consumption_weights(s.window_months, tuple(monthly))
+        )
+    alternative = dataclasses.replace(
+        s,
+        pass_through=dataclasses.replace(
+            s.pass_through,
+            consumption_weights_gas=weights[0],
+            consumption_weights_electricity=weights[1],
+        ),
+    )
+    _, other = run_scenario(base, alternative)
+    return {
+        "aggregate_bn": float(wsum(cost.total, base.weight) / 1e9),
+        "alternative_aggregate_bn": float(wsum(other.total, base.weight) / 1e9),
+    }
+
+
 def income_concepts(base, cost) -> dict:
     """Decile-one to decile-ten ratio with income before housing costs.
 
@@ -250,6 +317,9 @@ def main() -> None:
     obs.use_cap_forecasts(None)
     pol.ACTIVE_WINDOW_MONTHS = None
     _, cost = run_scenario(base, scen.SCENARIOS["realised_2026"])
+    (RESULTS / "realised_2026" / "seasonal_check.json").write_text(
+        json.dumps(seasonal_check(base, cost), indent=2)
+    )
     (RESULTS / "realised_2026" / "equal_cost.json").write_text(
         json.dumps(equal_cost(base, cost, mt), indent=2)
     )

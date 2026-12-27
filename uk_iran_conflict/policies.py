@@ -489,10 +489,8 @@ JRF_STATED_COST_BN: float = JRF_GAS_COST_BN + JRF_ELECTRICITY_COST_BN
 #: observed window. Solved by :func:`solve_jrf_discounts` and then held fixed, so
 #: the same instrument is scored on every price path. ``policy_diagnostics.json``
 #: records the solution each time the pipeline runs and a test compares the two.
-# TODO: placeholders. Replace both with the solved rates in
-# policy_diagnostics.json (jrf_design), then rerun the pipeline.
-JRF_GAS_DISCOUNT: float = 0.20
-JRF_ELECTRICITY_DISCOUNT: float = 0.08
+JRF_GAS_DISCOUNT: float = 0.23068
+JRF_ELECTRICITY_DISCOUNT: float = 0.06317
 
 JRF_PARAMETER_PROVENANCE: dict[str, str] = {
     "block_share": "JRF: 50 per cent of typical annual consumption",
