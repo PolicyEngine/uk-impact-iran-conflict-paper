@@ -34,7 +34,7 @@ The structural specification serves two purposes. It allows a forward scenario, 
 \subsection{Demand response}
 \label{app:elasticity}
 
-The main specification is zero-elasticity by construction, the \citet{deaton1980} upper bound. The sweep is run on calendar 2027 and applies a constant-elasticity spending factor $(p_1/p_0)^{1+\varepsilon}$ over a flat grid from $\varepsilon = 0$ to $-0.8$ and under published specifications: the short- and long-run per-carrier means of \citet{labandeira2017}, and the income-varying estimates of \citet{priesmann2025}. The single figures for each named specification are this paper's spend-weighted averages of the published per-carrier coefficients, not coefficients from either paper.
+The main specification is zero-elasticity by construction, an upper bound on the welfare loss. The sweep is run on calendar 2027 and applies a constant-elasticity spending factor $(p_1/p_0)^{1+\varepsilon}$ over a flat grid from $\varepsilon = 0$ to $-0.8$ and under published specifications: the short- and long-run per-carrier means of \citet{labandeira2017}, and the income-varying estimates of \citet{priesmann2025}. The single figures for each named specification are this paper's spend-weighted averages of the published per-carrier coefficients, not coefficients from either paper.
 
 The quantity that matters is the compensating variation, not the change in spending: the two differ by the amount a household saves by consuming less, which is a welfare loss rather than a costless adjustment. Bounded between its Laspeyres and Paasche terms, the welfare loss falls by at most \cvElasticityShavedMaxPct{} per cent at $\varepsilon = -0.8$, an extreme that is not a credible short-run value; the short-run Labandeira and Priesmann specifications shave \cvLabShortShavedPct{} and \cvPriesShortShavedPct{} per cent. A flat elasticity rescales every decile by the same factor and leaves the decile ratio unchanged. The income-varying specification lowers it, by \cvPriesFlattenPct{} per cent at the lower welfare bound, because poorer households are modelled as having more room to cut back. This specification treats reduced consumption by poorer households as substitution; if some of it is involuntary rationing, the flattening overstates the welfare gain from adjustment.
 
@@ -43,7 +43,7 @@ The quantity that matters is the compensating variation, not the change in spend
 \subsection{Supporting exhibits}
 \label{app:exhibits}
 
-\paragraph{The universal discounted block.} The block covers half of a typical annual bill at pre-conflict prices, \pounds \cvJrfTypicalGasGbp{} for gas and \pounds \cvJrfTypicalElecGbp{} for electricity on the consumption values in force from July 2026, and as much again for each child, up to the household's own bill. The whole bill is covered where any member receives a means-tested benefit, Personal Independence Payment, Disability Living Allowance, Attendance Allowance or the Scottish equivalents. The covered spending is valued at shocked prices. At the solved discount rates the block returns \cvJrfBottomThreeRisePct{} per cent of the rise in the domestic bills of the bottom three deciles over the observed window; JRF report that their design fully offsets that rise.
+\paragraph{The universal discounted block.} The block covers half of a typical annual bill, which at pre-conflict prices is \pounds \cvJrfTypicalGasGbp{} for gas and \pounds \cvJrfTypicalElecGbp{} for electricity on the consumption values in force from July 2026, and as much again for each child, up to the household's own bill. The whole bill is covered where any member receives a means-tested benefit, Personal Independence Payment, Disability Living Allowance, Attendance Allowance or the Scottish equivalents. The covered spending is valued at shocked prices.
 
 \begin{table}[htbp]
 \centering
@@ -54,7 +54,7 @@ The quantity that matters is the compensating variation, not the change in spend
 
 \begin{table}[htbp]
 \centering
-\caption{Mean household loss by region and devolved nation, central specification, in pounds and as a share of equivalised net income after housing costs, with household counts.}
+\caption{Mean household loss by region and devolved nation, central specification, in pounds and as a share of equivalised net income after housing costs, with household counts. The percentages exclude households with non-positive income.}
 \label{tab:region}
 \input{tables/tab_region}
 \end{table}
@@ -62,14 +62,14 @@ The quantity that matters is the compensating variation, not the change in spend
 \begin{figure}[htbp]
 \centering
 \makebox[\textwidth][c]{\includegraphics[width=1.18\textwidth]{../results/figures/fig3_within_decile.png}}
-\caption{Within-decile dispersion of the percentage loss, calendar 2027: percentiles of the household loss as a share of equivalised net income after housing costs, with markers at the tenth, fiftieth and ninetieth (panel A), and the share of households losing more than five per cent (panel B). Households with non-positive income are excluded.}
+\caption{Within-decile dispersion of the percentage loss, calendar 2027: percentiles of the household loss as a share of equivalised net income after housing costs, with markers at the tenth, fiftieth and ninetieth (panel A), and the share of households losing more than five per cent (panel B). Households with non-positive income are excluded. The annotation in panel A compares the medians of deciles one and ten.}
 \label{fig:withindecile}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \makebox[\textwidth][c]{\includegraphics[width=1.18\textwidth]{../results/figures/fig6_uncompensated.png}}
-\caption{Compensation by income decile and instrument, central specification: share of losing households left worse off however narrowly (panel A) and mean loss remaining after the gain (panel B).}
+\caption{Compensation by income decile and instrument, central specification: share of losing households left worse off however narrowly (panel A) and mean loss remaining after the gain (panel B). Instruments are at the scale of Table~\ref{tab:scorecard}, so their costs differ.}
 \label{fig:uncompensated}
 \end{figure}
 

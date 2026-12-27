@@ -186,6 +186,25 @@ def observed_prices() -> None:
         pct(wratio, 0),
         "Ofgem Annex 1 wholesale shares, consumption-weighted",
     )
+    # Calendar 2027 on the wholesale allowance alone. Forecasters publish bills,
+    # not allowances, so the forecast quarters keep January's other costs.
+    other = moves["2027Q1"][1] - moves["2027Q1"][0]
+    obs.use_cap_forecasts("central")
+    year = obs.all_cap_rates()
+    obs.use_cap_forecasts(None)
+    weight = {q: 0.0 for q in ("2027Q1", "2027Q2", "2027Q3", "2027Q4")}
+    for m in range(1, 13):
+        weight[obs._quarter(f"2027-{m:02d}")] += float(w_gas[m - 1])
+    rise = {q: year[q].dual_fuel_bill_gbp - cf.dual_fuel_bill_gbp for q in weight}
+    share = sum((rise[q] - other) * w for q, w in weight.items()) / sum(
+        rise[q] * w for q, w in weight.items()
+    )
+    shock = load(f"{CENTRAL}/shock.json")
+    total = shock["aggregate_cost_bn"]
+    fuel = shock["motor_fuel_share_of_loss"] * total
+    note = "January's non-wholesale costs held through 2027"
+    emit("WholesaleOnlyYearPct", pct(share, 0), note)
+    emit("WholesaleOnlyYearAggBn", num((total - fuel) * share + fuel, 1), note)
     emit("WholesaleOnlyRatioMinPct", pct(min(ratios.values()), 0), "Ofgem Annex 1")
     emit("WholesaleOnlyRatioMaxPct", pct(max(ratios.values()), 0), "Ofgem Annex 1")
     return wratio
@@ -528,6 +547,23 @@ def equal_cost() -> None:
     k = load(f"{CENTRAL}/price_checks.json")
     emit("PeakPumpAggBn", num(k["peak_fuel_aggregate_bn"], 1), check_src)
     emit("PeakPumpDRatio", num(k["peak_fuel_ratio"], 1), check_src)
+    duty_src = f"results/{CENTRAL}/duty_check.json"
+    k = load(f"{CENTRAL}/duty_check.json")
+    emit("DutyReliefP", num(k["relief_p_per_litre"], 1), duty_src)
+    emit("DutyReliefBn", num(k["duty_relief_bn"], 1), duty_src)
+    emit("DutyBottomThreePct", pct(k["duty_share_to_bottom_three"], 0), duty_src)
+    emit("DutyPackageCostBn", num(k["cost_bn"], 1), duty_src)
+    emit("DutyPackageOffsetPct", pct(k["offset"], 0), duty_src)
+    emit("DutyPackageUncompPct", pct(k["share_uncompensated"], 0), duty_src)
+    weight_src = f"results/{CENTRAL}/distributional_weights.json"
+    k = load(f"{CENTRAL}/distributional_weights.json")
+    for name, key in (
+        ("WeightedEnacted", "enacted_package"),
+        ("WeightedSocial", "social_tariff"),
+        ("WeightedWhd", "whd_expansion"),
+        ("WeightedVat", "vat_zero"),
+    ):
+        emit(name, num(k[key], 1), weight_src)
     uncompensated = [
         100 * p["uncompensated_share_overall"] for p in d["policies"].values()
     ]

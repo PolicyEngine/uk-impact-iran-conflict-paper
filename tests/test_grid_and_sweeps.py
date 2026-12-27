@@ -302,3 +302,10 @@ def test_policy_envelope_sweep(base, scenario):
         "share_of_loss_offset_d10",
     ):
         assert col in frame.columns
+
+
+def test_duty_relief_is_the_cancelled_steps_over_the_year():
+    from uk_iran_conflict import observed as obs
+
+    # 3p for two months and 5p for four, spread over twelve, plus 20% VAT
+    assert obs.duty_relief_p_per_litre() == pytest.approx((6 + 20) / 12 * 1.2)

@@ -153,6 +153,62 @@ def price_checks(base) -> dict:
     }
 
 
+def duty_check(base, cost, mt) -> dict:
+    """The enacted package with the cancelled fuel-duty steps counted as relief.
+
+    The shock is measured net of duty, so the loss is unchanged and the steps
+    cancelled after the conflict began enter as a gain, as the VAT relief does.
+    """
+    petrol0, diesel0, _ = obs.PUMP_MONTHLY_P_PER_LITRE[obs.PUMP_BASE_MONTH]
+    litres = 100.0 * (base.petrol / petrol0 + base.diesel / diesel0)
+    duty = litres * obs.duty_relief_p_per_litre() / 100.0
+    package = pol.ENACTED_PACKAGE.gain(base, cost, mt)
+    w, loss = base.weight, cost.total
+    bottom3 = (base.decile >= 1) & (base.decile <= 3)
+    ranked = (base.decile >= 1) & (base.decile <= 10)
+    both = np.minimum(package + duty, loss)
+    score, _ = pol.score_policy(
+        base, cost, mt, pol.ENACTED_PACKAGE, gain=package + duty
+    )
+    return {
+        "relief_p_per_litre": obs.duty_relief_p_per_litre(),
+        "duty_relief_bn": float(wsum(duty, w) / 1e9),
+        "duty_share_to_bottom_three": float(
+            wsum(duty[bottom3], w[bottom3]) / wsum(duty[ranked], w[ranked])
+        ),
+        "cost_bn": float(wsum(package + duty, w) / 1e9),
+        "offset": float(wsum(both, w) / wsum(loss, w)),
+        "bottom_three_loss_offset": float(
+            wsum(both[bottom3], w[bottom3]) / wsum(loss[bottom3], w[bottom3])
+        ),
+        "share_uncompensated": float(score.uncompensated_share_overall),
+    }
+
+
+def distributional_weights(base, cost, mt) -> dict:
+    """Weighted value of a pound under each instrument at a common cost.
+
+    Each household is weighted by mean equivalised income over its decile's
+    mean, the marginal valuation implied by log utility. Payments above a
+    household's loss count in full, unlike in the offset metric.
+    """
+    w, income = base.weight, base.equiv_income_ahc
+    ranked = (base.decile >= 1) & (base.decile <= 10)
+    mean = wmean(income[ranked], w[ranked])
+    weight = np.zeros(base.n)
+    for d in range(1, 11):
+        sel = base.decile == d
+        weight[sel] = mean / wmean(income[sel], w[sel])
+    envelope = wsum(pol.ENACTED_PACKAGE.gain(base, cost, mt), w) / 1e9
+    out = {}
+    for policy in (pol.ENACTED_PACKAGE, *pol.POLICIES.values()):
+        _, gain = pol.score_policy_at_envelope(base, cost, mt, policy, envelope)
+        out[policy.key] = float(
+            wsum((gain * weight)[ranked], w[ranked]) / wsum(gain[ranked], w[ranked])
+        )
+    return out
+
+
 #: Relative weight of each month within its quarter in an alternative seasonal
 #: profile that rises towards midwinter, January first: (gas, electricity).
 WITHIN_QUARTER_ALTERNATIVE = (
@@ -304,6 +360,12 @@ def main() -> None:
         if forecast == "central":
             (out / "price_checks.json").write_text(
                 json.dumps(price_checks(base), indent=2)
+            )
+            (out / "duty_check.json").write_text(
+                json.dumps(duty_check(base, cost, mt), indent=2)
+            )
+            (out / "distributional_weights.json").write_text(
+                json.dumps(distributional_weights(base, cost, mt), indent=2)
             )
         (out / "aggregates.json").write_text(
             json.dumps(

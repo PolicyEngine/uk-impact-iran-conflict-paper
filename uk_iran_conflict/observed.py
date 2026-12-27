@@ -374,6 +374,30 @@ FUEL_DUTY_P_PER_LITRE: Mapping[str, float] = {
     for m in ms
 }
 
+#: Fuel duty planned for 2027 before the conflict, p/litre, by month: the steps
+#: of the November 2025 Budget (55.95p from 1 December 2026, 57.95p from
+#: 1 March 2027). The RPI uprating then due on 1 April 2027 had no published
+#: rate, so it is left out, which understates the duty relief slightly. From
+#: 1 July 2027 the announced rate is 57.95p plus RPI, as in the earlier plan, so
+#: there is no relief in the second half. Source:
+#: https://www.gov.uk/government/publications/fuel-duty-rates-for-2026-to-2027/fuel-duty-rates-2026-to-2027
+PLANNED_DUTY_2027_P_PER_LITRE: Mapping[str, float] = {
+    "2027-01": 55.95,
+    "2027-02": 55.95,
+    "2027-03": 57.95,
+    "2027-04": 57.95,
+    "2027-05": 57.95,
+    "2027-06": 57.95,
+}
+
+
+def duty_relief_p_per_litre() -> float:
+    """Mean 2027 pump-price saving from the cancelled duty steps, VAT included."""
+    current = FUEL_DUTY_P_PER_LITRE[PUMP_BASE_MONTH]
+    steps = [p - current for p in PLANNED_DUTY_2027_P_PER_LITRE.values()]
+    return sum(steps) / 12.0 * (1.0 + ROAD_FUEL_VAT)
+
+
 #: Calendar-2027 pump projection. No public forecaster projects UK pump
 #: prices into 2027, so the duty-netted level of the latest observed week is
 #: held for the year. A projection, not an observation.
