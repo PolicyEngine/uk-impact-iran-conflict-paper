@@ -4,31 +4,31 @@
     "means_tested_share_of_loss": 0.22046501106612915,
     "aggregate_cost_bn": 14.46316032,
     "mean_loss_gbp": 496.2685546875,
-    "mean_loss_pct": 1.146007312346277,
+    "mean_loss_pct": 1.147494663774839,
     "motor_fuel_share_pct": 37.55711128008847
   },
   "symmetric_ons_levels": {
     "label": "Symmetric damping with both imputation levels corrected against ONS",
-    "means_tested_share_of_loss": 0.20186850847843343,
-    "aggregate_cost_bn": 10.213091409596846,
-    "mean_loss_gbp": 350.4376608993662,
-    "mean_loss_pct": 0.8092997241087432,
-    "motor_fuel_share_pct": 46.519665776318554
+    "means_tested_share_of_loss": 0.2020637961785532,
+    "aggregate_cost_bn": 10.275947992339544,
+    "mean_loss_gbp": 352.59443331479576,
+    "mean_loss_pct": 0.8154063311471194,
+    "motor_fuel_share_pct": 46.235588922748164
   },
   "symmetric_mt_fuel_parity": {
     "label": "Symmetric damping with means-tested motor-fuel spend equalised to non-means-tested within decile",
-    "means_tested_share_of_loss": 0.23005302065399721,
-    "aggregate_cost_bn": 10.150766219178639,
-    "mean_loss_gbp": 348.29912193311935,
-    "mean_loss_pct": 0.804395275758045,
-    "motor_fuel_share_pct": 53.46396877333189
+    "means_tested_share_of_loss": 0.23009508643776627,
+    "aggregate_cost_bn": 10.204949315085209,
+    "mean_loss_gbp": 350.1582845145824,
+    "mean_loss_pct": 0.8098516965078955,
+    "motor_fuel_share_pct": 53.178774733111325
   },
   "symmetric_nts_participation": {
     "label": "Symmetric damping with the DfT car-availability gradient imposed on the fuel participation rate",
-    "means_tested_share_of_loss": 0.21172009899487632,
-    "aggregate_cost_bn": 10.15570944,
-    "mean_loss_gbp": 348.46875,
-    "mean_loss_pct": 0.8047909527126387,
-    "motor_fuel_share_pct": 53.486615071964884
+    "means_tested_share_of_loss": 0.2118536706941217,
+    "aggregate_cost_bn": 10.21002752,
+    "mean_loss_gbp": 350.33251953125,
+    "mean_loss_pct": 0.810259062737911,
+    "motor_fuel_share_pct": 53.20206243675237
   }
 }

@@ -21,6 +21,7 @@ checkout with no microdata and no Hugging Face token.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -120,6 +121,10 @@ def test_the_results_tree_is_not_older_than_the_code_that_produced_it():
     having to guess which sub-block to look at. If it fails, re-run the
     pipelines; do not touch the timestamps.
     """
+    if os.environ.get("CI"):
+        # A fresh checkout stamps every file with its checkout time, so the
+        # comparison says nothing about when the pipelines ran.
+        pytest.skip("file times in a fresh checkout are not run times")
     if not RESULTS.exists():
         pytest.skip("no results/ tree")
     artefacts = sorted(RESULTS.rglob("*.json")) + sorted(RESULTS.rglob("*.csv"))

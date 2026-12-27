@@ -4,7 +4,7 @@
 Each script builds the same PolicyEngine UK simulation from the same pinned
 dataset, and that load is most of its running time. Here the first simulation is
 reused by the rest. The scripts only read from it, so the outputs are the same as
-running them one by one in this order.
+running them one by one in this order. Name some of them to run only those.
 """
 
 from __future__ import annotations
@@ -38,7 +38,8 @@ def main() -> None:
         return built[dataset]
 
     policyengine_uk.Microsimulation = shared
-    for script in SCRIPTS:
+    chosen = sys.argv[1:] or SCRIPTS
+    for script in chosen:
         start = time.time()
         sys.argv = [script]
         runpy.run_path(str(HERE / f"{script}.py"), run_name="__main__")

@@ -170,7 +170,7 @@ def observed_prices() -> None:
         # restate the wholesale move at 5% VAT on both fuels, as the bills are
         moves[q] = ((ws - base_ws) * 1.05, total_move)
     ratios = {q: ws_move / total for q, (ws_move, total) in moves.items()}
-    # Consumption-weighted (dual fuel, by bill) over the window's months.
+    # Weighted by gas consumption over the window's months.
     w_gas = scen.MONTHLY_CONSUMPTION_WEIGHTS_GAS
     by_q: dict[str, float] = {}
     for m, w in zip(months, _monthly_weights(w_gas, months), strict=True):
@@ -233,7 +233,7 @@ def incidence(prefix: str, scenario: str, full: bool) -> dict:
     words = {1: "One", 2: "Two", 5: "Five", 9: "Nine", 10: "Ten"}
     for k, w in words.items():
         emit(f"{prefix}D{w}Gbp", gbp(dec[k]["mean_loss_gbp"]), src)
-        emit(f"{prefix}D{w}Pct", num(dec[k]["mean_loss_pct"], 1), src)
+        emit(f"{prefix}D{w}Pct", num(dec[k]["mean_loss_pct"], 2), src)
     emit(
         f"{prefix}DRatio",
         num(dec[1]["mean_loss_pct"] / dec[10]["mean_loss_pct"], 1),
@@ -388,9 +388,9 @@ def policies(scenario: str = CENTRAL, prefix: str = "") -> dict:
 
 
 SCORECARD_ROWS = (
-    ("enacted_package", "Enacted package (HEP + electricity VAT relief)"),
+    ("enacted_package", "Enacted package"),
     ("social_tariff", "Means-tested social tariff (35\\%)"),
-    ("jrf_block", "Universal discounted block (JRF design)"),
+    ("jrf_block", "Universal discounted block (JRF)"),
     ("whd_expansion", "Warm Home Discount top-up (\\pounds 150)"),
     ("vat_zero", "VAT zero-rating, all domestic energy"),
     ("ippr_rebate", "Flat rebate (\\pounds 183)"),
@@ -444,7 +444,7 @@ EQUAL_COST_ROWS = (
         lambda p: (
             f"{p:.0f}\\% gas, "
             f"{p * pol.JRF_ELECTRICITY_DISCOUNT / pol.JRF_GAS_DISCOUNT:.0f}"
-            "\\% electricity"
+            "\\% elec."
         ),
     ),
     (
@@ -480,7 +480,7 @@ def equal_cost() -> None:
         nm = "Eq" + POLICY_NAMES[key]
         cells = {
             "OffsetPct": num(100 * p["share_of_aggregate_loss_offset"], 1),
-            "ExcessPct": num(100 * p["overcompensated_share_of_spend"], 1),
+            "ExcessPct": num(100 * p["overcompensated_excess_bn"] / p["cost_bn"], 1),
             "BottomThreeOffsetPct": pct(p["bottom_three_loss_offset"], 0),
             "BottomThreePct": pct(p["share_to_bottom_three"], 0),
             "UncompPct": pct(p["uncompensated_share_overall"], 0),
@@ -521,6 +521,9 @@ def equal_cost() -> None:
         ("RebateAtTariffBottomThreePct", "rebate_at_tariff_cost_bottom_three_offset"),
     ):
         emit(name, pct(c[field], 0), context_src)
+    season_src = f"results/{OBSWIN}/seasonal_check.json"
+    season = load(f"{OBSWIN}/seasonal_check.json")
+    emit("SeasonalAltAggBn", num(season["alternative_aggregate_bn"], 1), season_src)
     check_src = f"results/{CENTRAL}/price_checks.json"
     k = load(f"{CENTRAL}/price_checks.json")
     emit("PeakPumpAggBn", num(k["peak_fuel_aggregate_bn"], 1), check_src)
@@ -688,7 +691,7 @@ def robustness() -> None:
     )
 
     def ratio(r):
-        return float(r["decile1_loss_pct"]) / float(r["decile10_loss_pct"])
+        return float(r["cv_lower_decile1_pct"]) / float(r["cv_lower_decile10_pct"])
 
     flatten = 1.0 - ratio(rows_["priesmann_short_run"]) / ratio(rows_["flat_0.0"])
     emit(

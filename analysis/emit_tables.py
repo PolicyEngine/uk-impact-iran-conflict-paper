@@ -1067,10 +1067,10 @@ def float_wrap(body: list[str], caption: str, label: str) -> list[str]:
 #: named for what it is rather than left as an unexplained "Prior-repo
 #: replication".
 ELASTICITY_LABELS = {
-    "labandeira_short_run": "Labandeira et al.\\ calibration, short run",
-    "labandeira_long_run": "Labandeira et al.\\ calibration, long run",
-    "priesmann_short_run": "Priesmann \\& Praktiknjo calibration, short run",
-    "priesmann_long_run": "Priesmann \\& Praktiknjo calibration, long run",
+    "labandeira_short_run": "Labandeira et al., short run",
+    "labandeira_long_run": "Labandeira et al., long run",
+    "priesmann_short_run": "Priesmann \\& Praktiknjo, short run",
+    "priesmann_long_run": "Priesmann \\& Praktiknjo, long run",
     "prior_repo_replication": (
         "Replication of \\texttt{energy-price-shock} configuration"
     ),
@@ -1088,7 +1088,7 @@ def elasticity_label(row: dict) -> str:
         return ELASTICITY_LABELS[spec]
     eps = float(row["epsilon_mean"])
     if eps == 0:
-        return r"Flat $\varepsilon = 0$ (main spec.)"
+        return r"Flat $\varepsilon = 0$ (central)"
     # already inside math mode, so the ASCII hyphen renders as a minus
     return f"Flat $\\varepsilon = {eps:.1f}$"
 
@@ -1096,15 +1096,15 @@ def elasticity_label(row: dict) -> str:
 def tab_elasticity() -> None:
     rows = sload("elasticity.csv")
     body = [
-        r"\begin{tabular}{lrrrrrr}",
+        r"\begin{tabular}{lrrrr}",
         r"\toprule",
         "Calibration & "
-        + mc(r"Mean loss", r"(\pounds)")
+        + mc(r"Mean spending", r"rise (\pounds)")
         + " & "
         # No per-cent-of-income column: the data rows carry the aggregate spend
         # change here, and an orphan header made the tabular 8 wide against 7
         # columns of data, which is a hard LaTeX error.
-        + mc(r"CV bounds", r"(\pounds bn)")
+        + mc(r"Welfare loss,", r"bounds (\pounds bn)")
         + " & "
         + mc(r"Welfare", r"shaved (\%)")
         + " & "

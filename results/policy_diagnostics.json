@@ -14,8 +14,8 @@
       "parameter_units": "per cent of the shocked domestic bill",
       "stated_parameter": 35.0,
       "feasible_max_parameter": 100.0,
-      "stated_cost_simulated_bn": 4.499243919027009,
-      "feasible_max_cost_bn": 12.854982625791454,
+      "stated_cost_simulated_bn": 4.522659512857809,
+      "feasible_max_cost_bn": 12.921884322450882,
       "absorbable_within_envelope_bn": 5.0,
       "saturates_below_envelope": false,
       "means_tested": true,
@@ -42,49 +42,49 @@
             "admission_rule": "equivalised_ahc_income",
             "is_upper_bound": true,
             "what_the_state_must_observe": "after-housing-costs income and household composition for every household OUTSIDE the benefit system, ranked without error \u2014 the capability this paper argues does not exist",
-            "cost_bn": 4.995847320379185,
-            "eligible_share": 0.299500048160553,
-            "share_of_aggregate_loss_offset": 0.20777169551840166,
-            "share_to_bottom_three": 0.5627692916931207,
-            "uncompensated_share_overall": 0.7666356563568115,
-            "mean_residual_loss_gbp": 428.4351020832312,
-            "cost_per_pound_decile_one": 4.183277832687151
+            "cost_bn": 4.999744808936448,
+            "eligible_share": 0.2981308102607727,
+            "share_of_aggregate_loss_offset": 0.20665946049408887,
+            "share_to_bottom_three": 0.5577763043442828,
+            "uncompensated_share_overall": 0.7682477235794067,
+            "mean_residual_loss_gbp": 437.2624368517355,
+            "cost_per_pound_decile_one": 4.30964089814546
           },
           "unequivalised_net_income": {
             "admission_rule": "unequivalised_net_income",
             "is_upper_bound": false,
             "what_the_state_must_observe": "household net income only: no housing costs, no equivalisation. Closer to administrative income data, and mis-ranks large households and high-rent households",
-            "cost_bn": 4.999922518106575,
-            "eligible_share": 0.30326613783836365,
-            "share_of_aggregate_loss_offset": 0.20714286444181187,
-            "share_to_bottom_three": 0.5616073147193025,
-            "uncompensated_share_overall": 0.7623574137687683,
-            "mean_residual_loss_gbp": 428.77517236974813,
-            "cost_per_pound_decile_one": 4.897178813678601
+            "cost_bn": 4.998984929246533,
+            "eligible_share": 0.30149519443511963,
+            "share_of_aggregate_loss_offset": 0.20603043960717982,
+            "share_to_bottom_three": 0.5569022077411776,
+            "uncompensated_share_overall": 0.7647903561592102,
+            "mean_residual_loss_gbp": 437.6091318611848,
+            "cost_per_pound_decile_one": 4.993709482193593
           },
           "highest_domestic_bill": {
             "admission_rule": "highest_domestic_bill",
             "is_upper_bound": false,
             "what_the_state_must_observe": "nothing the state does not already have: the energy account's own bill. Not an income test \u2014 it admits big users, who are not the poor",
-            "cost_bn": 4.999297891176975,
-            "eligible_share": 0.27567097544670105,
-            "share_of_aggregate_loss_offset": 0.20691089807734303,
-            "share_to_bottom_three": 0.4980842497139875,
-            "uncompensated_share_overall": 0.78245609998703,
-            "mean_residual_loss_gbp": 428.9006192043018,
-            "cost_per_pound_decile_one": 5.8192899660756865
+            "cost_bn": 4.999999270319107,
+            "eligible_share": 0.2753094434738159,
+            "share_of_aggregate_loss_offset": 0.20596148954043275,
+            "share_to_bottom_three": 0.5004953721901777,
+            "uncompensated_share_overall": 0.7837262749671936,
+            "mean_residual_loss_gbp": 437.6471348028039,
+            "cost_per_pound_decile_one": 5.8051243049447505
           },
           "random": {
             "admission_rule": "random",
             "is_upper_bound": false,
             "what_the_state_must_observe": "nothing at all: admission by lottery among non-claimants",
-            "cost_bn": 4.999678885969983,
-            "eligible_share": 0.2964900732040405,
-            "share_of_aggregate_loss_offset": 0.2096574026711186,
-            "share_to_bottom_three": 0.515691211482444,
-            "uncompensated_share_overall": 0.7689507603645325,
-            "mean_residual_loss_gbp": 427.41531633220075,
-            "cost_per_pound_decile_one": 5.66730454006952,
+            "cost_bn": 4.9987705209518625,
+            "eligible_share": 0.294918030500412,
+            "share_of_aggregate_loss_offset": 0.20859188903310052,
+            "share_to_bottom_three": 0.5183168123292297,
+            "uncompensated_share_overall": 0.7711969614028931,
+            "mean_residual_loss_gbp": 436.1973476877097,
+            "cost_per_pound_decile_one": 5.646403056364098,
             "random_draws": {
               "seeds": [
                 20260826,
@@ -94,62 +94,62 @@
                 31415
               ],
               "share_of_aggregate_loss_offset": [
-                0.2096574026711186,
-                0.2107145020670409,
-                0.21023851515301892,
-                0.21040579781780844,
-                0.20928198514899182
+                0.20859188903310052,
+                0.2093808024150006,
+                0.20918150505349511,
+                0.2085026377098069,
+                0.20835043966857933
               ],
-              "mean": 0.2100596405715957,
-              "min": 0.20928198514899182,
-              "max": 0.2107145020670409,
-              "std": 0.0005190776084723905
+              "mean": 0.2088014547759965,
+              "min": 0.20835043966857933,
+              "max": 0.2093808024150006,
+              "std": 0.00040415491262797167
             }
           }
         },
         "range": {
           "share_of_aggregate_loss_offset": {
-            "min": 0.20691089807734303,
-            "max": 0.2096574026711186,
-            "upper_bound_rule_value": 0.20777169551840166,
+            "min": 0.20596148954043275,
+            "max": 0.20859188903310052,
+            "upper_bound_rule_value": 0.20665946049408887,
             "argmin": "highest_domestic_bill",
             "argmax": "random"
           },
           "share_to_bottom_three": {
-            "min": 0.4980842497139875,
-            "max": 0.5627692916931207,
-            "upper_bound_rule_value": 0.5627692916931207,
+            "min": 0.5004953721901777,
+            "max": 0.5577763043442828,
+            "upper_bound_rule_value": 0.5577763043442828,
             "argmin": "highest_domestic_bill",
             "argmax": "equivalised_ahc_income"
           },
           "uncompensated_share_overall": {
-            "min": 0.7623574137687683,
-            "max": 0.78245609998703,
-            "upper_bound_rule_value": 0.7666356563568115,
+            "min": 0.7647903561592102,
+            "max": 0.7837262749671936,
+            "upper_bound_rule_value": 0.7682477235794067,
             "argmin": "unequivalised_net_income",
             "argmax": "highest_domestic_bill"
           },
           "eligible_share": {
-            "min": 0.27567097544670105,
-            "max": 0.30326613783836365,
-            "upper_bound_rule_value": 0.299500048160553,
+            "min": 0.2753094434738159,
+            "max": 0.30149519443511963,
+            "upper_bound_rule_value": 0.2981308102607727,
             "argmin": "highest_domestic_bill",
             "argmax": "unequivalised_net_income"
           },
           "cost_bn": {
-            "min": 4.995847320379185,
-            "max": 4.999922518106575,
-            "upper_bound_rule_value": 4.995847320379185,
-            "argmin": "equivalised_ahc_income",
-            "argmax": "unequivalised_net_income"
+            "min": 4.9987705209518625,
+            "max": 4.999999270319107,
+            "upper_bound_rule_value": 4.999744808936448,
+            "argmin": "random",
+            "argmax": "highest_domestic_bill"
           }
         },
         "note": "Round-4 finding 3. The headline eligibility arm uses 'equivalised_ahc_income', which assumes the state can rank every non-claimant household by equivalised after-housing-costs income. That is the capability this paper argues does not exist, so that row is an UPPER BOUND. The paper must report the range across admission rules, with the default labelled as the best case and 'random' as the no-observability benchmark."
       },
       "envelope_arms": {
         "generosity_arm_spend_bn": 5.0,
-        "eligibility_arm_spend_bn": 4.995847320379185,
-        "eligibility_arm_eligible_share": 0.299500048160553,
+        "eligibility_arm_spend_bn": 4.999744808936448,
+        "eligibility_arm_eligible_share": 0.2981308102607727,
         "eligibility_arm_is_universal": false,
         "eligibility_arm_admission_rule": "equivalised_ahc_income",
         "eligibility_arm_admission_rule_is_upper_bound": true,
@@ -158,17 +158,17 @@
       }
     },
     "jrf_block": {
-      "label": "JRF universal discounted block (50% of typical use, + per-child)",
-      "parameter": "block discount",
-      "parameter_units": "per cent off the first 50% of typical use",
-      "stated_parameter": 50.0,
-      "feasible_max_parameter": 100.0,
-      "stated_cost_simulated_bn": 12.532294432017643,
-      "feasible_max_cost_bn": 25.064588864035287,
+      "label": "JRF universal discounted block",
+      "parameter": "block discount on gas",
+      "parameter_units": "per cent; the electricity discount moves in proportion",
+      "stated_parameter": 23.067999999999998,
+      "feasible_max_parameter": 99.99999999999999,
+      "stated_cost_simulated_bn": 4.999915570981318,
+      "feasible_max_cost_bn": 21.674681684503717,
       "absorbable_within_envelope_bn": 5.0,
       "saturates_below_envelope": false,
       "means_tested": false,
-      "feasible_max_rule": "a 100 per cent discount on the block: the first 50 per cent of typical consumption supplied free, plus the per-child allowance",
+      "feasible_max_rule": "a 100 per cent discount on the block for either fuel",
       "envelope_arms": {
         "generosity_arm_spend_bn": 5.0,
         "envelope_bn": 5.0,
@@ -180,9 +180,9 @@
       "parameter": "payment",
       "parameter_units": "\u00a3 per eligible household per year",
       "stated_parameter": 150.0,
-      "feasible_max_parameter": 1633.3474508013235,
+      "feasible_max_parameter": 1641.8479458135625,
       "stated_cost_simulated_bn": 1.1805494564301473,
-      "feasible_max_cost_bn": 12.854982968033795,
+      "feasible_max_cost_bn": 12.921884666474368,
       "absorbable_within_envelope_bn": 5.0,
       "saturates_below_envelope": false,
       "means_tested": true,
@@ -210,11 +210,11 @@
             "what_the_state_must_observe": "after-housing-costs income and household composition for every household OUTSIDE the benefit system, ranked without error \u2014 the capability this paper argues does not exist",
             "cost_bn": 4.371572601214716,
             "eligible_share": 1.0,
-            "share_of_aggregate_loss_offset": 0.2627275448714459,
-            "share_to_bottom_three": 0.298729135065291,
-            "uncompensated_share_overall": 0.8832189440727234,
-            "mean_residual_loss_gbp": 398.71511506124637,
-            "cost_per_pound_decile_one": 9.777861806648026
+            "share_of_aggregate_loss_offset": 0.25799163169791467,
+            "share_to_bottom_three": 0.29879320040335094,
+            "uncompensated_share_overall": 0.8855838179588318,
+            "mean_residual_loss_gbp": 408.96988258058434,
+            "cost_per_pound_decile_one": 9.767855334918556
           },
           "unequivalised_net_income": {
             "admission_rule": "unequivalised_net_income",
@@ -222,11 +222,11 @@
             "what_the_state_must_observe": "household net income only: no housing costs, no equivalisation. Closer to administrative income data, and mis-ranks large households and high-rent households",
             "cost_bn": 4.371572601214716,
             "eligible_share": 1.0,
-            "share_of_aggregate_loss_offset": 0.2627275448714459,
-            "share_to_bottom_three": 0.298729135065291,
-            "uncompensated_share_overall": 0.8832189440727234,
-            "mean_residual_loss_gbp": 398.71511506124637,
-            "cost_per_pound_decile_one": 9.777861806648026
+            "share_of_aggregate_loss_offset": 0.25799163169791467,
+            "share_to_bottom_three": 0.29879320040335094,
+            "uncompensated_share_overall": 0.8855838179588318,
+            "mean_residual_loss_gbp": 408.96988258058434,
+            "cost_per_pound_decile_one": 9.767855334918556
           },
           "highest_domestic_bill": {
             "admission_rule": "highest_domestic_bill",
@@ -234,11 +234,11 @@
             "what_the_state_must_observe": "nothing the state does not already have: the energy account's own bill. Not an income test \u2014 it admits big users, who are not the poor",
             "cost_bn": 4.371572601214716,
             "eligible_share": 1.0,
-            "share_of_aggregate_loss_offset": 0.2627275448714459,
-            "share_to_bottom_three": 0.298729135065291,
-            "uncompensated_share_overall": 0.8832189440727234,
-            "mean_residual_loss_gbp": 398.71511506124637,
-            "cost_per_pound_decile_one": 9.777861806648026
+            "share_of_aggregate_loss_offset": 0.25799163169791467,
+            "share_to_bottom_three": 0.29879320040335094,
+            "uncompensated_share_overall": 0.8855838179588318,
+            "mean_residual_loss_gbp": 408.96988258058434,
+            "cost_per_pound_decile_one": 9.767855334918556
           },
           "random": {
             "admission_rule": "random",
@@ -246,11 +246,11 @@
             "what_the_state_must_observe": "nothing at all: admission by lottery among non-claimants",
             "cost_bn": 4.371572601214716,
             "eligible_share": 1.0,
-            "share_of_aggregate_loss_offset": 0.2627275448714459,
-            "share_to_bottom_three": 0.298729135065291,
-            "uncompensated_share_overall": 0.8832189440727234,
-            "mean_residual_loss_gbp": 398.71511506124637,
-            "cost_per_pound_decile_one": 9.777861806648026,
+            "share_of_aggregate_loss_offset": 0.25799163169791467,
+            "share_to_bottom_three": 0.29879320040335094,
+            "uncompensated_share_overall": 0.8855838179588318,
+            "mean_residual_loss_gbp": 408.96988258058434,
+            "cost_per_pound_decile_one": 9.767855334918556,
             "random_draws": {
               "seeds": [
                 20260826,
@@ -260,38 +260,38 @@
                 31415
               ],
               "share_of_aggregate_loss_offset": [
-                0.2627275448714459,
-                0.2627275448714459,
-                0.2627275448714459,
-                0.2627275448714459,
-                0.2627275448714459
+                0.25799163169791467,
+                0.25799163169791467,
+                0.25799163169791467,
+                0.25799163169791467,
+                0.25799163169791467
               ],
-              "mean": 0.2627275448714459,
-              "min": 0.2627275448714459,
-              "max": 0.2627275448714459,
+              "mean": 0.25799163169791467,
+              "min": 0.25799163169791467,
+              "max": 0.25799163169791467,
               "std": 0.0
             }
           }
         },
         "range": {
           "share_of_aggregate_loss_offset": {
-            "min": 0.2627275448714459,
-            "max": 0.2627275448714459,
-            "upper_bound_rule_value": 0.2627275448714459,
+            "min": 0.25799163169791467,
+            "max": 0.25799163169791467,
+            "upper_bound_rule_value": 0.25799163169791467,
             "argmin": "equivalised_ahc_income",
             "argmax": "equivalised_ahc_income"
           },
           "share_to_bottom_three": {
-            "min": 0.298729135065291,
-            "max": 0.298729135065291,
-            "upper_bound_rule_value": 0.298729135065291,
+            "min": 0.29879320040335094,
+            "max": 0.29879320040335094,
+            "upper_bound_rule_value": 0.29879320040335094,
             "argmin": "equivalised_ahc_income",
             "argmax": "equivalised_ahc_income"
           },
           "uncompensated_share_overall": {
-            "min": 0.8832189440727234,
-            "max": 0.8832189440727234,
-            "upper_bound_rule_value": 0.8832189440727234,
+            "min": 0.8855838179588318,
+            "max": 0.8855838179588318,
+            "upper_bound_rule_value": 0.8855838179588318,
             "argmin": "equivalised_ahc_income",
             "argmax": "equivalised_ahc_income"
           },
@@ -329,14 +329,14 @@
       "parameter_units": "percentage points of VAT on domestic fuel and power",
       "stated_parameter": 5.0,
       "feasible_max_parameter": 5.0,
-      "stated_cost_simulated_bn": 2.5337843004943252,
-      "feasible_max_cost_bn": 2.5337843004943252,
-      "absorbable_within_envelope_bn": 2.5337843004943252,
+      "stated_cost_simulated_bn": 2.548173870143988,
+      "feasible_max_cost_bn": 2.548173870143988,
+      "absorbable_within_envelope_bn": 2.548173870143988,
       "saturates_below_envelope": true,
       "means_tested": false,
       "feasible_max_rule": "the reduced rate itself: removing more than five percentage points is a negative VAT rate",
       "envelope_arms": {
-        "generosity_arm_spend_bn": 2.5337843004943252,
+        "generosity_arm_spend_bn": 2.548173870143988,
         "envelope_bn": 5.0,
         "arms_spend_the_same": false
       }
@@ -360,23 +360,35 @@
       }
     }
   },
-  "jrf_reference_quantities": {
-    "basis_used": "ofgem_typical_consumption",
-    "ofgem_typical_consumption_gbp": 1723.0,
-    "ofgem_block_gbp": 861.5,
-    "modelled_median_domestic_bill_gbp": 1335.7529006188938,
-    "modelled_median_block_gbp": 667.8764503094469,
-    "modelled_over_ofgem": 0.775248346267495,
-    "block_share": 0.5,
-    "note": "JRF peg the discounted block to Ofgem typical consumption. The modelled median is the weighted median of this model's own domestic bill, which the validation notes is materially below the Ofgem basis; a block set on it is not the sponsor's block and its cost is not comparable with the sponsor's costing."
+  "jrf_design": {
+    "gas_discount": 0.23068,
+    "electricity_discount": 0.06317,
+    "solved_gas_discount": 0.23068272789286826,
+    "solved_electricity_discount": 0.06317197657350222,
+    "gas_cost_bn": 3.6999562463834863,
+    "electricity_cost_bn": 1.2999593245978318,
+    "stated_cost_bn": 5.0,
+    "typical_gas_bill_gbp": 651.4784999999999,
+    "typical_electricity_bill_gbp": 825.5665000000001,
+    "whole_bill_share_of_households": 0.36752012372016907,
+    "disability_share_of_households": 0.23563723266124725,
+    "bottom_three_gain_over_domestic_rise": 0.7242096957440138,
+    "parameter_provenance": {
+      "block_share": "JRF: 50 per cent of typical annual consumption",
+      "per_child": "JRF: an additional allowance equal to the block",
+      "carve_out": "JRF: recipients of means-tested and disability benefits get the discount on all their consumption",
+      "total_cost_bn": "JRF: \u00a35bn, \u00a33.7bn on gas and \u00a31.3bn on electricity",
+      "discounts": "this paper: solved so that the block costs JRF's totals over March 2026 to February 2027. JRF do not publish the rates",
+      "assumptions": "this paper: the \u00a35bn is read as a twelve-month cost at crisis prices, and the gas and electricity split as applying to the block"
+    }
   },
   "feasible_max_identity": {
     "tolerance": 1e-06,
     "feasible_max_cost_bn": {
-      "social_tariff": 12.854982625791454,
-      "jrf_block": 25.064588864035287,
-      "whd_expansion": 12.854982968033795,
-      "vat_zero": 2.5337843004943252,
+      "social_tariff": 12.921884322450882,
+      "jrf_block": 21.674681684503717,
+      "whd_expansion": 12.921884666474368,
+      "vat_zero": 2.548173870143988,
       "ippr_rebate": 5.333318573481954
     },
     "identical_groups": [
@@ -385,8 +397,8 @@
           "social_tariff",
           "whd_expansion"
         ],
-        "feasible_max_cost_bn": 12.854982625791454,
-        "max_absolute_difference_bn": 3.4224234113366947e-07,
+        "feasible_max_cost_bn": 12.921884322450882,
+        "max_absolute_difference_bn": 3.440234852547519e-07,
         "distinct_results": 1,
         "reported_as_distinct_results": 2
       }
@@ -411,11 +423,11 @@
       "mean_eligible_domestic_bill",
       "mean_eligible_loss"
     ],
-    "mean_eligible_domestic_bill_gbp": 1633.3474508013235,
-    "mean_eligible_loss_gbp": 422.1680104021448,
-    "bill_over_loss": 3.868951248213821,
-    "cost_at_bill_rule_bn": 12.854982625791454,
-    "cost_at_loss_rule_bn": 3.322601346224307,
+    "mean_eligible_domestic_bill_gbp": 1641.8479458135625,
+    "mean_eligible_loss_gbp": 430.668505414384,
+    "bill_over_loss": 3.8123241545926287,
+    "cost_at_bill_rule_bn": 12.921884322450882,
+    "cost_at_loss_rule_bn": 3.389503042883736,
     "eligible_households_m": 7.8703295,
     "what_each_rule_is": {
       "mean_eligible_domestic_bill": "the mean shocked domestic energy bill of the eligible population: the point beyond which a payment is no longer energy-bill support of any kind, because it exceeds the bill it is meant to help pay. This is the rule the scorecard uses.",
@@ -423,64 +435,14 @@
     },
     "note": "The paper may describe the ceiling as bill-exhausting or as loss-exhausting, but not as both, and the number it quotes must match the rule it names."
   },
-  "jrf_costing_gap": {
-    "comparable": true,
-    "why_comparable": "The modelled block is pegged to JRF's own reference quantity (ofgem_typical_consumption, \u00a31,723), which is what JRF_DEFAULT_REFERENCE_BASIS selects. The two costings are on the same basis and the comparison may not be declined.",
-    "sponsor_cost_bn": 5.0,
-    "modelled_cost_bn": 12.532293796442557,
-    "gap_bn": 7.532293796442557,
-    "ratio": 2.5064587592885115,
-    "decomposition": {
-      "universal_ceiling_block_bn": 12.5536996035,
-      "per_child_allowance_bn": 0.8449660524425576,
-      "universal_ceiling_total_bn": 13.398665655942558,
-      "block_truncation_bn": 0.866371859500001,
-      "block_truncation_share_of_ceiling": 0.0690132699414326,
-      "modelled_block_bn": 11.687327744,
-      "residual_unexplained_by_microdata_bn": 7.532293796442557,
-      "note": "The modelled bill distribution enters through ONE channel: households whose whole bill is below the block cannot use all of it. That channel makes the modelled block CHEAPER, so it cannot explain a modelled cost above the sponsor's. The whole of the gap survives it."
-    },
-    "per_household": {
-      "households_m": 29.143818,
-      "sponsor_implied_gbp": 171.5629709189098,
-      "modelled_gbp": 430.0155112292617,
-      "mechanical_full_block_gbp": 430.75,
-      "microdata_free": "These four numbers use no microdata beyond the household count. A 50 per cent discount on 50 per cent of a \u00a31,723 typical bill is \u00a3431 a household; JRF's own total is \u00a3172. The gap is arithmetic in the sponsor's published figures, not an artefact of this model."
-    },
-    "single_parameter_reconciliations": {
-      "implied_discount": 0.17775808288128736,
-      "modelled_discount": 0.5,
-      "implied_block_share": 0.16637196156152517,
-      "implied_block_share_is_defined": true,
-      "modelled_block_share": 0.5,
-      "implied_eligible_share_poorest_first": 0.3978378176689148,
-      "modelled_eligible_share": 1.0,
-      "note": "Each of these three, alone, reproduces the sponsor's total. Only one of the three is unpublished by the sponsor."
-    },
-    "parameter_provenance": {
-      "block_share": "sponsor: 50 per cent of typical consumption",
-      "reference_quantity": "sponsor: Ofgem typical consumption (the default reference basis, so the modelled block and JRF's are on the SAME basis and their costings are directly comparable)",
-      "discount": "OURS. JRF say 'a discounted rate' and do not publish the rate. 50 per cent is this paper's assumption, chosen by analogy with the social tariff, and it is not attributable to JRF",
-      "per_child_gbp": "OURS. JRF propose a per-child allowance without publishing its value; \u00a360 is this paper's assumption",
-      "eligibility": "sponsor: universal. JRF describe the block as universal by design, which is the feature they contrast with a social tariff",
-      "total_cost_bn": "sponsor: ~\u00a35bn"
-    },
-    "netting_off_existing_support": {
-      "warm_home_discount_modelled_bn": 1.1805494564301473,
-      "share_of_gap_it_could_close": 0.156731732501952,
-      "can_close_gap": false,
-      "note": "Netting off existing support is the third candidate explanation and it does not survive: the Warm Home Discount is the only one of the five instruments that presently exists, and its modelled cost is far below the gap."
-    },
-    "resolution": "RESOLVED. The gap is not a difference of basis, not a difference of eligible set that JRF state, and not netting off. It is the discount rate: JRF publish the block SIZE and the total but not the RATE, and the 50 per cent modelled here is this paper's own assumption. JRF's own total implies a discount of about 18 per cent on the same block. The paper should report the modelled block as a 50 per cent discount costing \u00a312.5bn, state that JRF's \u00a35bn corresponds to a 18 per cent discount on the same block, and stop describing the difference as generosity, as incomparable bases, or as unexplained."
-  },
   "large_loser_outside_means_test": {
     "threshold_pct": 5.0,
-    "large_losers_m": 0.322353720664978,
-    "large_loser_share_of_households": 0.01106079202145338,
-    "share_outside_means_test_pct": 70.50416469573975,
+    "large_losers_m": 0.3311645984649658,
+    "large_loser_share_of_households": 0.011363116092979908,
+    "share_outside_means_test_pct": 69.89079117774963,
     "means_tested_share_of_households_pct": 27.005141973495483,
     "ceiling_pct": 72.99485802650452,
-    "headroom_pct": -2.4906933307647705,
+    "headroom_pct": -3.104066848754883,
     "note": "Modelled means-tested population only. The statistic cannot fall below its ceiling of 100 minus the means-tested share of households, so it is near-tautological when it sits close to that ceiling; `headroom_pct` is the part that is about targeting. Persisted so the emitter carries no literal, but a referee argues it would be better dropped from the paper than qualified."
   },
   "note": "`feasible_max_cost_bn` is a property of the instrument and ignores the envelope; `absorbable_within_envelope_bn` is the budget constraint. A column that mixes them is not a feasible-maximum column."

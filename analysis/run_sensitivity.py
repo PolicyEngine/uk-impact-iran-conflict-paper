@@ -457,6 +457,8 @@ def sweep_elasticity(base: Baseline, scenario) -> pd.DataFrame:
             "cv_lower_mean_gbp": wmean(cv_lo, w),
             "cv_upper_mean_gbp": wmean(cv_hi, w),
             "welfare_share_shaved": welfare_shaved,
+            "cv_lower_decile1_pct": _decile_stats(base, cv_lo, 1)[1],
+            "cv_lower_decile10_pct": _decile_stats(base, cv_lo, 10)[1],
             "measure_note": (
                 "aggregate_loss_bn = change in expenditure; "
                 "cv_lower_bn/cv_upper_bn = Paasche/Laspeyres bounds on the "

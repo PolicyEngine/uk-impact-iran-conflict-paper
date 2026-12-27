@@ -470,7 +470,9 @@ def reconcile_named_scenarios(base, live: pd.DataFrame) -> dict:
     spread = hi - lo
     # Below this the grid is degenerate and a range-membership test is vacuous.
     informative_spread = 0.05 * max(abs(lo), 1e-12)
-    identity_tol = 1e-6
+    # The microdata arrays are single precision, so a ratio near five carries
+    # rounding of a few parts in a million.
+    identity_tol = 1e-5
     scenarios: dict[str, dict] = {}
     for key, scenario in scen.SCENARIOS.items():
         result, cost = run_scenario(base, scenario)
@@ -515,7 +517,7 @@ def reconcile_named_scenarios(base, live: pd.DataFrame) -> dict:
             "convex combination of them. Replaced by (a) an explicit statement "
             "that the grid shows INVARIANCE of the decile gradient to the "
             "channel mix, which is itself evidence about the fuel imputation, "
-            "and (b) the exact convex-combination identity, asserted at 1e-6."
+            "and (b) the exact convex-combination identity, asserted at 1e-5."
         ),
         "grid_d1_d10_ratio_min": lo,
         "grid_d1_d10_ratio_max": hi,
