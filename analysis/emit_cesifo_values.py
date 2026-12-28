@@ -560,6 +560,8 @@ def equal_cost() -> None:
     check_src = f"results/{CENTRAL}/price_checks.json"
     k = load(f"{CENTRAL}/price_checks.json")
     emit("PeakPumpAggBn", num(k["peak_fuel_aggregate_bn"], 1), check_src)
+    emit("SixMonthFuelBn", num(k["six_month_fuel_bn"], 1), check_src)
+    emit("SixMonthFuelGbp", gbp(k["six_month_fuel_mean_gbp"]), check_src)
     emit("PeakPumpDRatio", num(k["peak_fuel_ratio"], 1), check_src)
     duty_src = f"results/{CENTRAL}/duty_check.json"
     k = load(f"{CENTRAL}/duty_check.json")
@@ -577,13 +579,19 @@ def equal_cost() -> None:
         ("WeightedWhd", "whd_expansion"),
         ("WeightedVat", "vat_zero"),
     ):
-        emit(name, num(k[key], 1), weight_src)
+        emit(name, num(k[key], 2), weight_src)
     uncompensated = [
         100 * p["uncompensated_share_overall"] for p in d["policies"].values()
     ]
     emit("EqUncompMinPct", num(min(uncompensated), 0), src)
     emit("EqUncompMaxPct", num(max(uncompensated), 0), src)
-    agg = load(f"{CENTRAL}/shock.json")["aggregate_cost_bn"]
+    shock = load(f"{CENTRAL}/shock.json")
+    agg = shock["aggregate_cost_bn"]
+    emit(
+        "EquivBothPct",
+        num(shock["mean_loss_pct_equivalised_both"], 2),
+        f"results/{CENTRAL}/shock.json",
+    )
     emit("MaxOffsetPerBn", num(100 / agg, 1), "100 / aggregate loss")
 
 

@@ -78,7 +78,7 @@ There is an access boundary, and it matters for what you can check.
 ### Without credentials — the results → tables → PDF chain
 
 Everything from the committed `results/` tree onward reproduces with no token
-and no microdata, and is **byte-reproducible**: re-running the emitters over the
+and no microdata: re-running the emitters over the
 committed results regenerates `paper/values_cesifo.tex` and `paper/tables/*.tex`
 identically, and the PDF rebuilds from them.
 

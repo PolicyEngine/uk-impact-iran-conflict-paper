@@ -145,7 +145,19 @@ def price_checks(base) -> dict:
         sel = base.decile == d
         return float(pct_of_income(total[sel], income[sel], w[sel]))
 
+    # March to August 2026, the six months of the Energy and Climate
+    # Intelligence Unit's motor-fuel estimate, each month weighted equally.
+    months = tuple(f"2026-{m:02d}" for m in range(3, 9))
+    petrol0, diesel0, _ = obs.PUMP_MONTHLY_P_PER_LITRE[obs.PUMP_BASE_MONTH]
+    petrol_up, diesel_up = (
+        np.mean([obs.PUMP_MONTHLY_P_PER_LITRE[m][i] for m in months]) / start - 1
+        for i, start in enumerate((petrol0, diesel0))
+    )
+    six_months = (base.petrol * petrol_up + base.diesel * diesel_up) / 2
+
     return {
+        "six_month_fuel_bn": float(wsum(six_months, w) / 1e9),
+        "six_month_fuel_mean_gbp": float(wmean(six_months, w)),
         "peak_fuel_aggregate_bn": float(wsum(total, w) / 1e9),
         "peak_fuel_mean_gbp": float(wmean(total, w)),
         "peak_fuel_motor_fuel_share": float(wsum(fuel_peak, w) / wsum(total, w)),
