@@ -11,9 +11,9 @@ fields of 14 December 2026 are kept in `cesifo2027_fields.md`.
 
 - **PDF:** `paper/main.pdf`, built from branch `cesifo-2027-submission`; 32 pages
 
-## Title (82 characters)
+## Title (89 characters)
 
-Distributional Incidence of the 2026 UK Energy Price Shock and the Policy Response
+Designing Targeted Policy for an Energy Price Shock: Evidence from UK Household Incidence
 
 ## Abstract (149 words)
 
