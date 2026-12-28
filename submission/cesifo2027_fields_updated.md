@@ -9,7 +9,7 @@ fields of 14 December 2026 are kept in `cesifo2027_fields.md`.
 - whether a version has already been submitted, and if so whether the
   organisers accept a replacement (the call closed on 14 December 2026)
 
-- **PDF:** `paper/main.pdf`, built from branch `cesifo-2027-submission`; 30 pages
+- **PDF:** `paper/main.pdf`, built from branch `cesifo-2027-submission`; 31 pages
 
 ## Title (82 characters)
 
