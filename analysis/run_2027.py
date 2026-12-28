@@ -156,22 +156,110 @@ def price_checks(base) -> dict:
     )
     six_months = (base.petrol * petrol_up + base.diesel * diesel_up) / 2
 
-    # Baseline spending rescaled to the ONS Family Spending means.
-    ons, _ = run_scenario(apply_calibration(base, "ons_both_levels"), s)
     order = np.argsort(cost.total)
     cum = np.cumsum(w[order]) / w.sum()
     median = cost.total[order][np.searchsorted(cum, 0.5)]
 
     return {
         "median_loss_gbp": float(median),
-        "ons_levels_mean_gbp": ons.mean_loss_gbp,
-        "ons_levels_aggregate_bn": ons.aggregate_cost_bn,
         "six_month_fuel_bn": float(wsum(six_months, w) / 1e9),
         "six_month_fuel_mean_gbp": float(wmean(six_months, w)),
         "peak_fuel_aggregate_bn": float(wsum(total, w) / 1e9),
         "peak_fuel_mean_gbp": float(wmean(total, w)),
         "peak_fuel_motor_fuel_share": float(wsum(fuel_peak, w) / wsum(total, w)),
         "peak_fuel_ratio": burden(1) / burden(10),
+    }
+
+
+#: Share of households on fixed tariffs, about 10 of 30 million (Ofgem, 25
+#: November 2026).
+FIXED_SHARE = 1 / 3
+
+
+def fixed_tariff_check(base, cost) -> dict:
+    """The 2027 loss if fixed tariffs shielded a third of households all year.
+
+    No published source gives fixed tariffs by income, so two illustrations are
+    run on expected losses: the same share in every decile, and the whole third
+    in the top half of the distribution.
+    """
+    w, income = base.weight, base.equiv_income_ahc
+    top = base.decile > 5
+    top_share = w[top].sum() / w.sum()
+    out = {}
+    for name, shielded in (
+        ("even", np.full(base.n, FIXED_SHARE)),
+        ("top_half", np.where(top, FIXED_SHARE / top_share, 0.0)),
+    ):
+        loss = cost.motor_fuel + cost.domestic * (1 - shielded)
+        one, ten = (
+            float(
+                pct_of_income(
+                    loss[base.decile == d],
+                    income[base.decile == d],
+                    w[base.decile == d],
+                )
+            )
+            for d in (1, 10)
+        )
+        out[name] = {
+            "mean_gbp": float(wmean(loss, w)),
+            "aggregate_bn": float(wsum(loss, w) / 1e9),
+            "decile1_pct": one,
+            "decile10_pct": ten,
+            "ratio": one / ten,
+        }
+    return out
+
+
+def rescaled_spending(base, scenario) -> dict:
+    """The 2027 results on spending rescaled to ONS Family Spending."""
+    out = {}
+    for name in ("ons_fuel_shape", "ons_both_levels"):
+        result, _ = run_scenario(apply_calibration(base, name), scenario)
+        one, ten = result.decile[0].mean_loss_pct, result.decile[-1].mean_loss_pct
+        out[name] = {
+            "mean_gbp": result.mean_loss_gbp,
+            "aggregate_bn": result.aggregate_cost_bn,
+            "decile1_pct": one,
+            "decile10_pct": ten,
+            "ratio": one / ten,
+        }
+    return out
+
+
+def survey_profile(base, scenario, mt) -> dict:
+    """The 2027 results if gas and electricity followed the survey's profile.
+
+    Each household's domestic spending is scaled so that mean spending by decile
+    of income before housing costs has the relative profile of the Living Costs
+    and Food Survey (``validate_survey.py``); the national total is unchanged.
+    """
+    check = json.loads((RESULTS / "validation" / "survey_energy.json").read_text())
+    ranked = ahc_deciles(base.equiv_income_bhc, base.weight, base.people)
+    factor = np.ones(base.n)
+    for d in range(1, 11):
+        factor[ranked == d] = (
+            check["survey"]["relative_spend_by_decile"][d - 1]
+            / check["model"]["relative_spend_by_decile"][d - 1]
+        )
+    factor *= wsum(base.energy, base.weight) / wsum(base.energy * factor, base.weight)
+    scaled = dataclasses.replace(
+        base, gas=base.gas * factor, electricity=base.electricity * factor
+    )
+    result, cost = run_scenario(scaled, scenario)
+    one, ten = result.decile[0], result.decile[-1]
+    common = equal_cost(scaled, cost, mt)["policies"]
+    return {
+        "mean_gbp": result.mean_loss_gbp,
+        "mean_gbp_by_decile": [row.mean_loss_gbp for row in result.decile],
+        "decile1_pct": one.mean_loss_pct,
+        "decile10_pct": ten.mean_loss_pct,
+        "ratio": one.mean_loss_pct / ten.mean_loss_pct,
+        "bottom_three_offset": {
+            key: common[key]["bottom_three_loss_offset"]
+            for key in ("enacted_package", "social_tariff", "ippr_rebate")
+        },
     }
 
 
@@ -386,6 +474,15 @@ def main() -> None:
         if forecast == "central":
             (out / "price_checks.json").write_text(
                 json.dumps(price_checks(base), indent=2)
+            )
+            (out / "fixed_tariffs.json").write_text(
+                json.dumps(fixed_tariff_check(base, cost), indent=2)
+            )
+            (out / "rescaled_spending.json").write_text(
+                json.dumps(rescaled_spending(base, scenario), indent=2)
+            )
+            (out / "survey_profile.json").write_text(
+                json.dumps(survey_profile(base, scenario, mt), indent=2)
             )
             (out / "duty_check.json").write_text(
                 json.dumps(duty_check(base, cost, mt), indent=2)

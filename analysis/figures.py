@@ -417,9 +417,14 @@ def fig1_price_path() -> Path:
         zorder=4,
         label="Structural specification",
     )
-    for xi, v, f in zip(x, restated, forecast, strict=True):
+    # Where VAT was already five per cent the restated bill is the published cap,
+    # rebuilt from rounded unit rates, so the published figure is printed.
+    printed = [
+        p if abs(v - p) < 1.5 else v for v, p in zip(restated, published, strict=True)
+    ]
+    for xi, v, label, f in zip(x, restated, printed, forecast, strict=True):
         ax1.annotate(
-            f"£{v:,.0f}",
+            f"£{label:,.0f}",
             (xi, v),
             xytext=(0, 6),
             textcoords="offset points",

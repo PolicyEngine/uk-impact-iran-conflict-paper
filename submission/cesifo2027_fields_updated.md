@@ -9,7 +9,7 @@ fields of 14 December 2026 are kept in `cesifo2027_fields.md`.
 - whether a version has already been submitted, and if so whether the
   organisers accept a replacement (the call closed on 14 December 2026)
 
-- **PDF:** `paper/main.pdf`, built from branch `cesifo-2027-submission`; 31 pages
+- **PDF:** `paper/main.pdf`, built from branch `cesifo-2027-submission`; 32 pages
 
 ## Title (82 characters)
 
@@ -17,7 +17,7 @@ Distributional Incidence of the 2026 UK Energy Price Shock and the Policy Respon
 
 ## Abstract (150 words)
 
-I study the household incidence of the UK energy price shock that followed the outbreak of conflict involving Iran in February 2026, and the policy response. Using PolicyEngine UK microdata, I price 2027 from the January Ofgem cap, forecasts for later quarters and observed pump prices, against the last pre-conflict cap. Gas, electricity and motor-fuel costs rise by £24.1 billion, £827 per household, 1.91 per cent of equivalised income after housing costs. As a share of income the burden falls from 5.67 per cent in the bottom decile to 0.97 per cent in the top, but in pounds it rises. The enacted package, a £100 payment by council tax band and VAT relief on electricity, offsets 13 per cent of the loss and leaves 96 per cent of losing households worse off. At equal cost, a means-tested social tariff offsets nearly twice as much of the bottom three deciles' losses.
+I study the household incidence of the UK energy price shock that followed the conflict involving Iran from February 2026, and the policy response. Using PolicyEngine UK micro- data, I project 2027 from the January Ofgem cap, forecasts for later quarters and observed pump prices, against the last pre-conflict cap. Before support, and with every household on the capped tariff, gas, electricity and motor fuel cost £24.1 billion more, £827 per household. The bottom decile loses 5.67 per cent of income after housing costs and the top 0.97 per cent; on income before housing costs, 3.53 and 0.94. The enacted package, a £100 payment by council tax band and VAT relief on electricity, offsets 13 per cent of the loss, and the bottom three deciles receive little more of it than of a flat payment. At equal cost, a means-tested social tariff offsets nearly twice as much of their losses.
 
 ## Keywords
 

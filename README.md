@@ -50,6 +50,7 @@ analysis/                  scripts producing results/ and paper inputs
   run_incidence.py         baseline, shock and policy scoring        -> results/<scenario>/
   run_variants.py          the robustness specifications              -> results/robustness/
   run_2027.py              the central calendar-2027 runs             -> results/projected_2027*/
+  validate_survey.py       imputed bills against the LCFS (licensed)  -> results/validation/
   run_combinations.py      the two combination specifications         -> results/robustness/
   run_sensitivity.py       the sweeps                                 -> results/sensitivity/
   run_grid.py              the gas-oil scenario grid                  -> results/grid/

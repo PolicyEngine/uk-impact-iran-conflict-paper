@@ -45,6 +45,8 @@ def _name_ok(name: str) -> None:
 
 def emit(name: str, value: str, source: str) -> None:
     _name_ok(name)
+    if any(line.startswith(f"\\newcommand{{\\cv{name}}}") for line in _lines):
+        raise ValueError(f"macro {name} is emitted twice")
     _lines.append(f"\\newcommand{{\\cv{name}}}{{{value}}} % {source}")
 
 
@@ -414,7 +416,7 @@ def policies(scenario: str = CENTRAL, prefix: str = "") -> dict:
 SCORECARD_ROWS = (
     ("enacted_package", "Enacted package"),
     ("social_tariff", "Means-tested social tariff (35\\%)"),
-    ("jrf_block", "Universal discounted block (JRF)"),
+    ("jrf_block", "Universal discounted block (after JRF)"),
     ("whd_expansion", "Warm Home Discount top-up (\\pounds 150)"),
     ("vat_zero", "VAT zero-rating, all domestic energy"),
     ("ippr_rebate", "Flat rebate (\\pounds 183)"),
@@ -489,12 +491,14 @@ def equal_cost() -> None:
     """Instruments rescaled to the enacted package's cost: table and macros."""
     src = f"results/{CENTRAL}/equal_cost.json"
     d = load(f"{CENTRAL}/equal_cost.json")
+    weights = load(f"{CENTRAL}/distributional_weights.json")
     out = [
         "\\begin{tabular}{llrrrrrr}",
         "\\toprule",
-        " & & Loss & Above & D1--3 loss & Spend to & Losers & Losers \\\\",
-        " & Parameter at & offset & loss & offset & D1--3 & uncomp. & uncomp. \\\\",
-        "Instrument & common cost & \\% & \\% & \\% & \\% & all, \\% & D1, \\% \\\\",
+        " & & Loss & Above & D1--3 loss & Weighted & Losers & Losers \\\\",
+        " & Parameter at & offset & loss & offset & value & uncomp. & uncomp. \\\\",
+        "Instrument & common cost & \\% & \\% & \\% & of \\pounds 1 "
+        "& all, \\% & D1, \\% \\\\",
         "\\midrule",
     ]
     for key, label, describe in EQUAL_COST_ROWS:
@@ -516,6 +520,7 @@ def equal_cost() -> None:
         }
         for suffix, value in cells.items():
             emit(nm + suffix, value, src)
+        cells["BottomThreePct"] = num(weights[key], 2)
         parameter = describe(p["implied_parameter"])
         if key == "vat_zero":
             emit("EqVatCostBn", num(p["cost_bn"], 2), src)
@@ -561,16 +566,47 @@ def equal_cost() -> None:
     k = load(f"{CENTRAL}/price_checks.json")
     emit("PeakPumpAggBn", num(k["peak_fuel_aggregate_bn"], 1), check_src)
     emit("MedianGbp", gbp(k["median_loss_gbp"]), check_src)
-    emit("COnsMeanGbp", gbp(k["ons_levels_mean_gbp"]), check_src)
-    emit("COnsAggBn", num(k["ons_levels_aggregate_bn"], 1), check_src)
-    # One third of households shielded from any rise in the domestic bill.
-    shock = load(f"{CENTRAL}/shock.json")
-    domestic = shock["mean_loss_gbp"] * (1 - shock["motor_fuel_share_of_loss"])
-    emit(
-        "FixedShieldGbp",
-        gbp(shock["mean_loss_gbp"] - domestic / 3),
-        f"results/{CENTRAL}/shock.json",
+    fixed_src = f"results/{CENTRAL}/fixed_tariffs.json"
+    fixed = load(f"{CENTRAL}/fixed_tariffs.json")
+    emit("FixedEvenGbp", gbp(fixed["even"]["mean_gbp"]), fixed_src)
+    emit("FixedEvenRatio", num(fixed["even"]["ratio"], 1), fixed_src)
+    emit("FixedTopGbp", gbp(fixed["top_half"]["mean_gbp"]), fixed_src)
+    emit("FixedTopRatio", num(fixed["top_half"]["ratio"], 1), fixed_src)
+    ons_src = f"results/{CENTRAL}/rescaled_spending.json"
+    ons = load(f"{CENTRAL}/rescaled_spending.json")
+    emit("COnsMeanGbp", gbp(ons["ons_both_levels"]["mean_gbp"]), ons_src)
+    emit("COnsAggBn", num(ons["ons_both_levels"]["aggregate_bn"], 1), ons_src)
+    emit("COnsRatio", num(ons["ons_both_levels"]["ratio"], 1), ons_src)
+    emit("COnsShapeRatio", num(ons["ons_fuel_shape"]["ratio"], 1), ons_src)
+    concept_src = f"results/{CENTRAL}/income_concepts.json"
+    bhc = load(f"{CENTRAL}/income_concepts.json")["bhc_ranked"]
+    emit("BhcRankedDOnePct", num(bhc["decile1_pct"], 2), concept_src)
+    emit("BhcRankedDTenPct", num(bhc["decile10_pct"], 2), concept_src)
+    survey_src = "results/validation/survey_energy.json"
+    check = load("validation/survey_energy.json")
+    for name, source in (("Survey", "survey"), ("Model", "model")):
+        v = check[source]
+        emit(f"{name}Spread", num(v["p90_p10_mean"], 1), survey_src)
+        emit(f"{name}TopBottom", num(v["top_to_bottom_spend_ratio"], 1), survey_src)
+        emit(f"{name}BudgetRatio", num(v["budget_share_ratio_d1_d10"], 1), survey_src)
+        emit(f"{name}RecipientRatio", num(v["recipient_bill_ratio"], 2), survey_src)
+        se = num(v["recipient_bill_ratio_se"], 2)
+        emit(f"{name}RecipientSe", se, survey_src)
+    profile_src = f"results/{CENTRAL}/survey_profile.json"
+    v = load(f"{CENTRAL}/survey_profile.json")
+    emit("ProfileDOneGbp", gbp(v["mean_gbp_by_decile"][0]), profile_src)
+    emit("ProfileDTenGbp", gbp(v["mean_gbp_by_decile"][-1]), profile_src)
+    emit("ProfileRatio", num(v["ratio"], 1), profile_src)
+    for name, key in (("Social", "social_tariff"), ("Enacted", "enacted_package")):
+        emit(f"Profile{name}Pct", pct(v["bottom_three_offset"][key], 0), profile_src)
+    loss = load(f"{CENTRAL}/shock.json")
+    hep = load(f"{CENTRAL}/enacted_package.json")
+    hep_share = hep["household_energy_payment_recipients_m"] / (
+        loss["aggregate_cost_bn"] * 1e3 / loss["mean_loss_gbp"]
     )
+    emit("HepSharePct", pct(hep_share, 0), f"results/{CENTRAL}/enacted_package.json")
+    survey_n = check["survey"]["households"]
+    emit("SurveyHouseholds", f"{survey_n:,}".replace(",", "{,}"), survey_src)
     emit("SixMonthFuelBn", num(k["six_month_fuel_bn"], 1), check_src)
     emit("SixMonthFuelGbp", gbp(k["six_month_fuel_mean_gbp"]), check_src)
     emit("PeakPumpDRatio", num(k["peak_fuel_ratio"], 1), check_src)
@@ -589,6 +625,7 @@ def equal_cost() -> None:
         ("WeightedSocial", "social_tariff"),
         ("WeightedWhd", "whd_expansion"),
         ("WeightedVat", "vat_zero"),
+        ("WeightedRebate", "ippr_rebate"),
     ):
         emit(name, num(k[key], 2), weight_src)
     uncompensated = [
