@@ -1,6 +1,6 @@
 # uk-impact-iran-conflict-paper
 
-**Distributional Incidence of the 2026 UK Energy Price Shock and the Policy Response.**
+**Designing Targeted Policy for an Energy Price Shock: Evidence from UK Household Incidence.**
 
 Replication package for the paper. It estimates how the rise in UK gas,
 electricity and motor-fuel prices that followed the outbreak of conflict
