@@ -1,9 +1,9 @@
 {
   "relief_p_per_litre": 2.5999999999999996,
-  "duty_relief_bn": 0.61519904,
-  "duty_share_to_bottom_three": 0.2106309220143889,
-  "cost_bn": 3.5345809390179883,
-  "offset": 0.14379971799354918,
-  "bottom_three_loss_offset": 0.17512815025975334,
-  "share_uncompensated": 0.9672428965568542
+  "duty_relief_bn": 0.614855296,
+  "duty_share_to_bottom_three": 0.21442918407696285,
+  "cost_bn": 3.7203192027536724,
+  "offset": 0.15175027385692744,
+  "bottom_three_loss_offset": 0.18459054103947603,
+  "share_uncompensated": 0.9610084295272827
 }

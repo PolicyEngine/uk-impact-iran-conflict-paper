@@ -30,7 +30,7 @@ UK has no price channel.
 
 ### Microdata
 
-PolicyEngine UK 3.5.0 on the Microcosm UK 2024-25 national build, whose base survey
+PolicyEngine UK 3.27.4 on the Microcosm UK 2024-25 national build, whose base survey
 is the Family Resources Survey 2024-25. Consumption is imputed from the Living
 Costs and Food Survey. The 2027 estimates apply 2027 prices to the model's 2026-27
 population and incomes. The finest geography used is region.

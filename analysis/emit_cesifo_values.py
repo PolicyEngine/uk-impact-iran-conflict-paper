@@ -385,6 +385,11 @@ def policies(scenario: str = CENTRAL, prefix: str = "") -> dict:
         return out
     emit("HepBn", num(e["household_energy_payment_bn"], 2), src)
     emit("HepRecipientsM", num(e["household_energy_payment_recipients_m"], 1), src)
+    emit(
+        "HepScotlandM",
+        num(e["household_energy_payment_recipients_scotland_m"], 2),
+        src,
+    )
     emit("VatReliefBn", num(e["electricity_vat_relief_bn"], 2), src)
     emit("EnactedEligiblePct", pct(e["eligible_share"], 0), src)
     st = out["social_tariff"]
@@ -494,7 +499,11 @@ def equal_cost() -> None:
     ]
     for key, label, describe in EQUAL_COST_ROWS:
         p = d["policies"][key]
-        if not p["reaches_envelope"]:
+        # Zero-rating is the most a VAT cut can give, and it costs slightly less
+        # than the package. That row is shown at its maximum and the caption says
+        # so; any other instrument falling short is an error.
+        at_maximum = not p["reaches_envelope"]
+        if at_maximum and key != "vat_zero":
             raise ValueError(f"{key} cannot reach the common cost")
         nm = "Eq" + POLICY_NAMES[key]
         cells = {
@@ -508,6 +517,10 @@ def equal_cost() -> None:
         for suffix, value in cells.items():
             emit(nm + suffix, value, src)
         parameter = describe(p["implied_parameter"])
+        if key == "vat_zero":
+            emit("EqVatCostBn", num(p["cost_bn"], 2), src)
+            if at_maximum:
+                parameter += " (max.)"
         out.append(" & ".join([label, parameter, *cells.values()]) + " \\\\")
         if key == "enacted_package":
             out.append("\\midrule")
@@ -518,6 +531,7 @@ def equal_cost() -> None:
         + "\n".join(out)
         + "\n"
     )
+    emit("EqEnvelopeBn", num(d["envelope_bn"], 2), src)
     social = d["policies"]["social_tariff"]["implied_parameter"]
     emit("EqSocialTariffDiscountPct", num(social, 0), src)
     whd = d["policies"]["whd_expansion"]["implied_parameter"]

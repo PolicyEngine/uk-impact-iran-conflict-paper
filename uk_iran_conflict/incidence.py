@@ -158,8 +158,8 @@ class Baseline:
     #: ``dataclasses.replace`` rather than :func:`load_baseline` loading it.
     #: Required by the ``"mt_fuel_parity"`` calibration, which raises without it.
     means_tested: np.ndarray | None = None
-    #: Budget 2026 Household Energy Payment (£100, bands A-D in England and
-    #: Wales), as PolicyEngine UK computes it. :func:`load_baseline` removes it
+    #: Budget 2026 Household Energy Payment (£100, bands A-D in Great
+    #: Britain), as PolicyEngine UK computes it. :func:`load_baseline` removes it
     #: from every income measure, because it is part of the scored package.
     energy_payment: np.ndarray | None = None
 

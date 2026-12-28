@@ -46,7 +46,7 @@ RESULTS = ROOT / "results"
 DATASET_REPO = "policyengine/populace-uk-private"
 DATASET_FILE = (
     "releases/microcosm-uk-2024-25-national/"
-    "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5"
+    "uk-frs-calibration-attempt-20261219T200441Z-ec078bb0/microcosm_uk_2024_25.h5"
 )
 
 #: Exact dataset commit the paper's results are produced from.
@@ -60,7 +60,7 @@ DATASET_FILE = (
 #: diff anywhere in this repository. Pinned to the commit the published results
 #: were produced from. To move to a newer release, change this line, re-run
 #: every pipeline, and say so.
-DATASET_REVISION = "4357a4e25b0c1f900a64cb83bac9b053fc5a1a8c"
+DATASET_REVISION = "59008639a8e8021b7f2a4cb3e3ba64c018e9b610"
 
 
 def _load_env() -> None:

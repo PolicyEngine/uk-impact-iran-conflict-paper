@@ -76,7 +76,7 @@ def equal_cost(base, cost, mt) -> dict:
     paid more than they lost, so instruments of different size cannot be ranked
     on it. An instrument that cannot reach the common cost inside its own
     parameter range is stopped at its ceiling and marked ``reaches_envelope``
-    false (the full VAT cut, on the observed window).
+    false (the full VAT cut, whose cost falls just short of the package's).
     """
     envelope = wsum(pol.ENACTED_PACKAGE.gain(base, cost, mt), base.weight) / 1e9
     bottom3 = (base.decile >= 1) & (base.decile <= 3)
@@ -344,6 +344,10 @@ def main() -> None:
         ep["household_energy_payment_bn"] = float(wsum(hep, base.weight) / 1e9)
         ep["household_energy_payment_recipients_m"] = float(
             base.weight[hep > 0].sum() / 1e6
+        )
+        in_scotland = np.asarray(base.country).astype(str) == "SCOTLAND"
+        ep["household_energy_payment_recipients_scotland_m"] = float(
+            base.weight[(hep > 0) & in_scotland].sum() / 1e6
         )
         vat = pol.enacted_electricity_vat_relief(base, cost)
         ep["electricity_vat_relief_bn"] = float(wsum(vat, base.weight) / 1e9)

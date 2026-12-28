@@ -489,8 +489,8 @@ JRF_STATED_COST_BN: float = JRF_GAS_COST_BN + JRF_ELECTRICITY_COST_BN
 #: observed window. Solved by :func:`solve_jrf_discounts` and then held fixed, so
 #: the same instrument is scored on every price path. ``policy_diagnostics.json``
 #: records the solution each time the pipeline runs and a test compares the two.
-JRF_GAS_DISCOUNT: float = 0.23068
-JRF_ELECTRICITY_DISCOUNT: float = 0.06317
+JRF_GAS_DISCOUNT: float = 0.23176
+JRF_ELECTRICITY_DISCOUNT: float = 0.06333
 
 JRF_PARAMETER_PROVENANCE: dict[str, str] = {
     "block_share": "JRF: 50 per cent of typical annual consumption",
@@ -2215,7 +2215,7 @@ ENACTED_PACKAGE = Policy(
     "Enacted Budget 2026 package (£100 Household Energy Payment "
     "+ electricity VAT relief)",
     "Autumn Budget 2026 (28 October 2026), paragraphs 6.24 and 6.210; "
-    "Household Energy Payment as modelled in PolicyEngine UK 3.5.0",
+    "Household Energy Payment as modelled in PolicyEngine UK 3.27.4",
     stated_cost_bn=float("nan"),
     gain=_enacted_package,
     parameter="package",
