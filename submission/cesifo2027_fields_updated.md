@@ -15,9 +15,9 @@ fields of 14 December 2026 are kept in `cesifo2027_fields.md`.
 
 Distributional Incidence of the 2026 UK Energy Price Shock and the Policy Response
 
-## Abstract (150 words)
+## Abstract (149 words)
 
-I study the household incidence of the UK energy price shock that followed the conflict involving Iran from February 2026, and the policy response. Using PolicyEngine UK micro- data, I project 2027 from the January Ofgem cap, forecasts for later quarters and observed pump prices, against the last pre-conflict cap. Before support, and with every household on the capped tariff, gas, electricity and motor fuel cost £24.1 billion more, £827 per household. The bottom decile loses 5.67 per cent of income after housing costs and the top 0.97 per cent; on income before housing costs, 3.53 and 0.94. The enacted package, a £100 payment by council tax band and VAT relief on electricity, offsets 13 per cent of the loss, and the bottom three deciles receive little more of it than of a flat payment. At equal cost, a means-tested social tariff offsets nearly twice as much of their losses.
+I study the household incidence of the UK energy price shock that followed the conflict involving Iran from February 2026, and the policy response. Using PolicyEngine UK microdata, I project 2027 from the January Ofgem cap, forecasts for later quarters and observed pump prices, against the last pre-conflict cap. Before support, and with every household on the capped tariff, gas, electricity and motor fuel cost £24.1 billion more, £827 per household. The bottom decile loses 5.67 per cent of income after housing costs and the top 0.97 per cent; on income before housing costs, 3.53 and 0.94. The enacted package, a £100 payment by council tax band and VAT relief on electricity, offsets 13 per cent of the loss, and the bottom three deciles receive little more of it than of a flat payment. At equal cost, a means-tested social tariff offsets nearly twice as much of their losses.
 
 ## Keywords
 
