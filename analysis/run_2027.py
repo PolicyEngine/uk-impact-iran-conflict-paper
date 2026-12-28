@@ -27,6 +27,7 @@ from uk_iran_conflict import policies as pol
 from uk_iran_conflict import scenarios as scen
 from uk_iran_conflict.incidence import (
     ahc_deciles,
+    apply_calibration,
     load_baseline,
     pct_of_income,
     run_scenario,
@@ -155,7 +156,16 @@ def price_checks(base) -> dict:
     )
     six_months = (base.petrol * petrol_up + base.diesel * diesel_up) / 2
 
+    # Baseline spending rescaled to the ONS Family Spending means.
+    ons, _ = run_scenario(apply_calibration(base, "ons_both_levels"), s)
+    order = np.argsort(cost.total)
+    cum = np.cumsum(w[order]) / w.sum()
+    median = cost.total[order][np.searchsorted(cum, 0.5)]
+
     return {
+        "median_loss_gbp": float(median),
+        "ons_levels_mean_gbp": ons.mean_loss_gbp,
+        "ons_levels_aggregate_bn": ons.aggregate_cost_bn,
         "six_month_fuel_bn": float(wsum(six_months, w) / 1e9),
         "six_month_fuel_mean_gbp": float(wmean(six_months, w)),
         "peak_fuel_aggregate_bn": float(wsum(total, w) / 1e9),

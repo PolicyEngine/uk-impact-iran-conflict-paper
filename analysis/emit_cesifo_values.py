@@ -560,6 +560,16 @@ def equal_cost() -> None:
     check_src = f"results/{CENTRAL}/price_checks.json"
     k = load(f"{CENTRAL}/price_checks.json")
     emit("PeakPumpAggBn", num(k["peak_fuel_aggregate_bn"], 1), check_src)
+    emit("MedianGbp", gbp(k["median_loss_gbp"]), check_src)
+    emit("OnsLevelsMeanGbp", gbp(k["ons_levels_mean_gbp"]), check_src)
+    emit("OnsLevelsTotalBn", num(k["ons_levels_aggregate_bn"], 1), check_src)
+    # One third of households shielded from any rise in the domestic bill.
+    domestic = shock["mean_loss_gbp"] * (1 - shock["motor_fuel_share_of_loss"])
+    emit(
+        "FixedShieldGbp",
+        gbp(shock["mean_loss_gbp"] - domestic / 3),
+        f"results/{CENTRAL}/shock.json",
+    )
     emit("SixMonthFuelBn", num(k["six_month_fuel_bn"], 1), check_src)
     emit("SixMonthFuelGbp", gbp(k["six_month_fuel_mean_gbp"]), check_src)
     emit("PeakPumpDRatio", num(k["peak_fuel_ratio"], 1), check_src)
