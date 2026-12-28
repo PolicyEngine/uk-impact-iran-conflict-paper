@@ -1,0 +1,84 @@
+{
+  "period": 2026,
+  "resolved_variables": [
+    "child_tax_credit",
+    "esa_income",
+    "housing_benefit",
+    "income_support",
+    "jsa_income",
+    "pension_credit",
+    "universal_credit",
+    "working_tax_credit"
+  ],
+  "contributing_variables": [
+    "esa_income",
+    "housing_benefit",
+    "pension_credit",
+    "universal_credit"
+  ],
+  "empty_variables": [
+    "child_tax_credit",
+    "income_support",
+    "jsa_income",
+    "working_tax_credit"
+  ],
+  "n_resolved": 8,
+  "n_contributing": 4,
+  "n_empty": 4,
+  "missing_required": [],
+  "missing_legacy": [],
+  "by_variable": {
+    "universal_credit": {
+      "tier": "required",
+      "households_m": 6.087732791900635,
+      "share_of_households": 0.20890431106090546,
+      "mean_amount_gbp_if_receiving": 14123.79155682792
+    },
+    "pension_credit": {
+      "tier": "required",
+      "households_m": 1.4095555543899536,
+      "share_of_households": 0.048369765281677246,
+      "mean_amount_gbp_if_receiving": 4739.371977308661
+    },
+    "housing_benefit": {
+      "tier": "required",
+      "households_m": 1.1642448902130127,
+      "share_of_households": 0.03995177894830704,
+      "mean_amount_gbp_if_receiving": 6607.673891873988
+    },
+    "esa_income": {
+      "tier": "required",
+      "households_m": 0.014849459752440453,
+      "share_of_households": 0.0005095683736726642,
+      "mean_amount_gbp_if_receiving": 2033.8074438291596
+    },
+    "child_tax_credit": {
+      "tier": "legacy",
+      "households_m": 0.0,
+      "share_of_households": 0.0,
+      "mean_amount_gbp_if_receiving": NaN
+    },
+    "working_tax_credit": {
+      "tier": "legacy",
+      "households_m": 0.0,
+      "share_of_households": 0.0,
+      "mean_amount_gbp_if_receiving": NaN
+    },
+    "income_support": {
+      "tier": "legacy",
+      "households_m": 0.0,
+      "share_of_households": 0.0,
+      "mean_amount_gbp_if_receiving": NaN
+    },
+    "jsa_income": {
+      "tier": "legacy",
+      "households_m": 0.0,
+      "share_of_households": 0.0,
+      "mean_amount_gbp_if_receiving": NaN
+    }
+  },
+  "any_means_tested_households_m": 7.80119514465332,
+  "any_means_tested_share": 0.2677028179168701,
+  "total_households_m": 29.141252517700195,
+  "note": "Union over the resolved variables, annual receipt, household level. Compare against DWP administrative caseloads (docs/VALIDATION.md Check 4): UC alone is 7.2m GB households at May 2026. A large shortfall here is a PolicyEngine UK data-quality finding, not a modelling choice \u2014 but it is only a finding if the variable set actually resolved, which is what this file records. `resolved_variables` is what the release defines; `contributing_variables` is what reaches a household. Only the second bears on the modelled means-tested population."
+}

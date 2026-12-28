@@ -1,195 +1,186 @@
 # uk-impact-iran-conflict-paper
 
-**From Hormuz to the Household: macro-to-micro incidence of the 2026 energy shock in the UK.** The 2026 US/Israel–Iran war pushed UK gas up 78p/therm and Brent up $42/bbl (+57%), and earned the UK the largest G7 growth markdown (−0.5pp) from both the IMF and the OECD. Every published UK assessment of what that does to households is either a macro forecast with no distribution, or a distributional estimate with no macro scenario behind it. This study builds the missing link: a macro scenario is mapped into an Ofgem price-cap path and a pump-price path, and that price vector is passed through **PolicyEngine UK**'s FRS-based microdata to produce household-level incidence — including, uniquely, incidence for all 650 Westminster constituencies on two metrics at once.
+**Distributional Incidence of the 2026 UK Energy Price Shock and the Policy Response.**
 
-The study asks: when a geopolitical shock raises wholesale gas and oil, who in
-the UK actually pays for it — in pounds, as a share of income, and in which
-seats — and which of the five policy responses live before the Autumn Budget
-2026 leaves the fewest losers uncompensated?
+Replication package for the paper. It estimates how the rise in UK gas,
+electricity and motor-fuel prices that followed the outbreak of conflict
+involving Iran in February 2026 falls across households in calendar 2027, in
+pounds and as a share of income, and how far the Government's Autumn Budget 2026
+package and five alternative designs offset it.
 
-## Contribution
-
-Nobody has built a macro→microsimulation link for the UK. The Seventh Carbon
-Budget made "macro model + distributional annex" the expected format for UK
-official analysis, but the annex is normally produced by a separate method on
-separate data, so the two halves are not mutually consistent. Here the
-household results are a deterministic function of the macro scenario, through
-one explicit and auditable transmission mechanism — the Ofgem cap formula.
-
-Two outputs have no existing UK counterpart:
-
-1. **Paired constituency maps** — £ lost and % of income lost, same shock, same
-   households, side by side across 650 seats. The two geographies are close to
-   disjoint, which is the mechanism behind the compensation problem.
-2. **Within-decile uncompensated-loser counts** for each competing policy. The
-   conventional targeting metrics rank the policies one way; this ranks them
-   differently, and the difference is the substance of the Budget argument.
-
-## Method — exactly how we do it
-
-The pipeline is `macro scenario → Ofgem cap path + pump-price path →
-first-order household incidence → constituency crossing → policy scorecard`,
-in five steps:
+## Method
 
 | Step | What happens | Where |
 |---|---|---|
-| 1. Price path | NIESR baseline ($103/bbl), adverse ($140/bbl) and realised-2026 oil/gas paths → quarterly Ofgem cap steps and pump prices | `uk_iran_conflict/scenarios.py`, `shocks.py` |
-| 2. Incidence | Δcost = quantity × Δprice on NEED-calibrated household kWh; Deaton first-order, explicit upper bound | `uk_iran_conflict/runner.py` |
-| 3. Crossing | £ loss and %-of-income loss aggregated to 650 seats via the constituency weight sets | `analysis/constituency.py` |
-| 4. Scorecard | Five reforms scored on cost per £ of D1 gain, share of spend to D1–D3, and share of losers uncompensated within each decile | `analysis/policies.py` |
-| 5. Caveats | GE, elasticity, VAT-level and data-vintage gaps stated; three named extensions | `paper/sections/discussion.tex` |
+| 1. Prices | Published Ofgem caps to January-March 2027, published forecasts for the rest of 2027, and DESNZ weekly pump prices, against the April-June 2026 cap held flat and February 2026 pump prices | `uk_iran_conflict/observed.py` |
+| 2. Incidence | First-order cost change (quantity x price change) with a two-part domestic tariff, by household | `uk_iran_conflict/incidence.py` |
+| 3. Policies | The enacted package and five alternatives, at their proposed scale and scaled to the enacted package's cost | `uk_iran_conflict/policies.py` |
+| 4. Robustness | Cap paths, pump paths, periods, ONS rescaling, income concepts, demand response | `analysis/run_variants.py`, `analysis/run_sensitivity.py` |
 
-### 1. From wholesale to the cap (`uk_iran_conflict/shocks.py`)
+The central specification is `results/projected_2027/`. The observed window, March
+2026 to February 2027, in which every price is a published one, is
+`results/realised_2026/`. An earlier version of the paper solved the cap path from
+wholesale prices (`uk_iran_conflict/scenarios.py`); it is kept as the structural
+specification in the appendix.
 
-Household energy prices in GB are regulated, not market, prices, so the
-transmission device is the cap formula rather than a spot price. The cap's
-wholesale allowance is built from forward contracts over an averaging window
-that closes before each quarterly announcement, placing a **6–9 month
-mechanical lag** between a wholesale move and the bill. Wholesale is only
-**~40–50% of a dual-fuel bill** (the rest is network, policy, operating, debt
-and margin allowances, none of which respond at this horizon). So a +X%
-wholesale move enters as
+Shares of income use equivalised net income after housing costs, and households
+are ranked into person-weighted deciles on the same concept. The shock is applied
+to household spending rather than through a parameter reform, because PolicyEngine
+UK has no price channel.
 
-    Δln p_cap(f,t) = φ_f · Δln p_wholesale(f, t−ℓ),   φ ≈ 0.45, ℓ = 2–3 quarters
+### Microdata
 
-quantised into quarterly steps and annualised by consumption-weighted
-averaging over the modelled year — not the peak, which is why peak-based bill
-figures in the policy literature exceed annualised ones.
+PolicyEngine UK 3.27.4 on the Microcosm UK 2024-25 national build, whose base survey
+is the Family Resources Survey 2024-25. Consumption is imputed from the Living
+Costs and Food Survey. The 2027 estimates apply 2027 prices to the model's 2026-27
+population and incomes. The finest geography used is region.
 
-**Gas and electricity are shocked asymmetrically.** This is the modelling
-choice that makes it a UK paper. Gas is 62% of UK final household energy
-consumption (highest in the G7), and gas sets the GB electricity price ~85% of
-the time, so a gas shock propagates into the electricity cap — but attenuated,
-because electricity bills carry a much larger non-commodity share. We apply
-`φ_elec = ψ · φ_gas` with ψ calibrated from the marginal-pricing frequency and
-the wholesale share of the electricity cap. PolicyEngine UK carries
-`gas_consumption` and `electricity_consumption` as separate NEED-calibrated
-kWh variables, which is what makes this implementable. Symmetric shocking
-would misallocate the burden away from the gas-heated majority and erase
-exactly the horizontal variation the paper exists to show.
-
-Road fuel runs in parallel: crude → product cost + margin + specific fuel duty,
-all with 20% VAT on top, so pass-through is less than one-for-one from the
-duty and amplified by the VAT layer. The realised 2026 outturns (petrol +20%,
-diesel +36%) discipline the calibration. Litres are recovered in PolicyEngine
-as spending ÷ modelled pump price, so a price path implies both a duty base
-and an expenditure change.
-
-### 2. First-order incidence (`uk_iran_conflict/runner.py`)
-
-`Δcost_h = Σ_f q_hf · Δp_f` — pre-shock quantities, no substitution. This is
-the Deaton & Muellbauer (1980) first-order approximation to the compensating
-variation and is stated throughout as an **upper bound**: substitution enters
-only at second order. We do not estimate a demand system. A QUAIDS
-specification (Banks, Blundell & Lewbel 1997) is not identified here — the
-energy quantities are imputed, there is no household-level price variation
-under a national cap, and cross-sectional expenditure variation is not price
-variation. Elasticity is a **robustness check** (appendix), not the main spec.
-
-### 3. Microdata
-
-PolicyEngine UK, base **FRS 2023–24**, with quantile-regression-forest fusion
-from WAS (wealth), LCFS (12 COICOP categories, petrol/diesel/gas/electricity
-separately), ETB (VAT expenditure rate), SPI (top incomes) and
-Advani–Summers (capital gains). QRF rather than conditional-mean imputation,
-so imputed *distributions* survive — which matters, because dispersion in
-energy quantities within deciles is the object of interest. LCFS energy
-quantities are calibrated to **NEED 2023 kWh**, so households carry physical
-quantities that can be repriced without double-counting. Weights are
-re-optimised by gradient descent against **1,512 administrative targets**,
-which is what permits the constituency aggregation. Uprated on **OBR EFO
-March 2026**; baseline prices are the Ofgem Q2 2026 cap.
-
-### 4. Policies scored
-
-| Reform | Implementation |
-|---|---|
-| Means-tested social tariff | EPG subsidy code path (`gov/treasury/price_cap_subsidy/`) + eligibility condition |
-| JRF universal discounted block (~£5bn) | Two-tier `monthly_epg_consumption_level`: discounted rate on first 50% of typical consumption + per-child allowance |
-| Warm Home Discount expansion | Parameter change (post-Aug 2026: £150, automatic in E&W, property-cost test scrapped, +2.7m households) |
-| VAT on domestic fuel 5% → 0% | `reduced_rate.yaml`; delta-only VAT treatment is harmless here |
-| IPPR flat rebate (~£183) | Per-household credit; financing (EPL successor, EGL 45%→55%) scored separately |
-
-Metrics: **cost per £ of bottom-decile gain**, **share of spend reaching
-deciles 1–3**, and — the one everyone misses — **share of losers left
-uncompensated within each decile**, from PolicyEngine's `IntraDecileImpact`.
-The anchor fact for the third: **~40% of households struggling to heat their
-home are not on means-tested benefits.**
-
-## Repo layout
+## Repository layout
 
 ```
-uk_iran_conflict/   importable package: scenarios, shocks, runner
-analysis/           scripts producing results/, orchestrated by run_all.py
-  run_all.py        scenarios + reforms -> results/*.json
-  emit_tex_values.py  results/ -> paper/values_generated.tex
-results/            canonical JSON/CSV artifacts, committed (aggregates only)
-paper/              main.tex + sections/*.tex + references.bib
-tests/              pytest; runs without microdata or an HF token
-docs/               RESEARCH_BRIEF.md
+uk_iran_conflict/          importable package
+  observed.py              published caps, cap forecasts and pump prices
+  scenarios.py             macro scenarios + price-path arithmetic (no microdata)
+  reforms.py               retail/pump factors and cap levels (pure functions)
+  incidence.py             first-order incidence; decile, intra-decile, region tables
+  policies.py              the policy instruments and the scorecard metrics
+  elasticity.py            appendix demand-response module (not the main spec)
+
+analysis/                  scripts producing results/ and paper inputs
+  run_incidence.py         baseline, shock and policy scoring        -> results/<scenario>/
+  run_variants.py          the robustness specifications              -> results/robustness/
+  run_2027.py              the central calendar-2027 runs             -> results/projected_2027*/
+  validate_survey.py       imputed bills against the LCFS (licensed)  -> results/validation/
+  run_combinations.py      the two combination specifications         -> results/robustness/
+  run_sensitivity.py       the sweeps                                 -> results/sensitivity/
+  run_grid.py              the gas-oil scenario grid                  -> results/grid/
+  emit_cesifo_values.py    results/ -> paper/values_cesifo.tex and tables/tab_cesifo_*.tex
+  emit_tex_values.py       results/ -> paper/values_generated.tex (structural version)
+  emit_tables.py           results/ -> paper/tables/*.tex
+  figures.py               results/ (+ microdata for 3 of them) -> results/figures/
+  figures_sensitivity.py   results/sensitivity/ -> results/figures/  (no microdata)
+  figures_grid.py          results/grid/ -> results/figures/         (no microdata)
+  figstyle.py              shared matplotlib style
+
+results/                   canonical JSON/CSV artifacts, committed (aggregates only)
+paper/                     main.tex + sections/ + tables/ + references.bib
+tests/                     pytest; runs with no microdata and no token
+docs/                      briefs, validation, referee reports, fix list
 ```
 
 Every headline number enters the prose as a macro from
-`paper/values_generated.tex`, emitted mechanically by
-`analysis/emit_tex_values.py` from `results/`. A macro with no corresponding
-key renders as `\GENMISSING`, so a stale results tree **fails visibly in the
-PDF** rather than silently keeping superseded numbers.
+`paper/values_cesifo.tex`, emitted by `analysis/emit_cesifo_values.py` from
+`results/`. Table bodies are emitted the same way into `paper/tables/`.
 
-## Reproduce
+## Reproducing this paper
+
+There is an access boundary, and it matters for what you can check.
+
+### Without credentials — the results → tables → PDF chain
+
+Everything from the committed `results/` tree onward reproduces with no token
+and no microdata: re-running the emitters over the
+committed results regenerates `paper/values_cesifo.tex` and `paper/tables/*.tex`
+identically, and the PDF rebuilds from them.
 
 ```bash
 uv sync
-export HUGGING_FACE_TOKEN=hf_...     # needs policyengine/policyengine-uk-data access
-python analysis/run_all.py           # scenarios + reforms -> results/*.json
-python analysis/emit_tex_values.py   # results/ -> paper/values_generated.tex
-python -m pytest tests/              # no microdata needed
-cd paper && latexmk -pdf main.tex
+uv run python -m pytest tests/            # full suite, no token needed
+uv run python analysis/emit_cesifo_values.py # results/ -> paper/values_cesifo.tex
+uv run python analysis/emit_tables.py     # results/ -> paper/tables/*.tex
+uv run python analysis/figures_sensitivity.py
+uv run python analysis/figures_grid.py
+cd paper && tectonic main.tex             # or latexmk -pdf main.tex
 ```
+
+This lets a reader verify that every number in the manuscript traces to a
+committed JSON/CSV artifact, and that no number was hand-transcribed. It does
+**not** verify the microsimulation that produced those artifacts.
+
+### With credentials — regenerating the results tree
+
+```bash
+cp .env.example .env                      # then paste your own token into .env
+uv run python analysis/run_all.py         # all six scripts below, one data load
+uv run python analysis/run_incidence.py   # baseline, shock, policies -> results/
+uv run python analysis/run_variants.py    # robustness specifications
+uv run python analysis/run_combinations.py
+uv run python analysis/run_sensitivity.py
+uv run python analysis/run_grid.py
+uv run python analysis/run_2027.py        # central calendar-2027 runs
+uv run python analysis/figures.py         # 3 of 14 figures need the microdata
+```
+
+These scripts download a **pinned revision** of the dataset, so the run is
+reproducible for anyone holding access.
 
 ### Data access
 
-PolicyEngine UK's enhanced microdata sit in a **private Hugging Face
-repository** (`policyengine/policyengine-uk-data`) under a licence that does
-not permit redistribution, so a token with access is required to regenerate
-household results. Microdata are never committed. The aggregates in
-`results/` are committed, so every number in the paper is traceable from the
-JSON/CSV artifact to the macro that renders it without re-running the
-microsimulation. `tests/` is designed to run without the token, and CI runs
-without it.
+The PolicyEngine UK enhanced microdata sit in a **private Hugging Face dataset**
+(`policyengine/populace-uk-private`, at the file and revision
+pinned in `analysis/run_incidence.py`) under a licence that does not permit
+redistribution. Access is granted by PolicyEngine; a read-scoped user access
+token for an account with that grant is required. Put it in `.env` as
+`HUGGING_FACE_TOKEN` — see `.env.example`. **`.env` is gitignored and no token is
+distributed with this repository.** Microdata are never committed. The
+aggregates in `results/` are committed, which is what makes the credential-free
+chain above possible.
+
+## What CI covers — and what it does not
+
+CI (`.github/workflows/ci.yaml`) runs ruff lint, ruff format check, and the full
+pytest suite on every push and pull request. **CI has no Hugging Face token and
+no microdata, by design** — the dataset is not redistributable, so it cannot be
+placed in a public runner.
+
+Concretely, a green badge means:
+
+- **Covered.** Scenario construction and price-path arithmetic; retail, pump and
+  cap-level factors; the elasticity module's welfare bounds; the grid and sweep
+  logic; the policy instruments and every scorecard metric; and the incidence
+  arithmetic — all exercised on **synthetic fixtures** constructed in the tests.
+- **Not covered.** Any execution against the real PolicyEngine UK microdata. No
+  test loads the dataset, so nothing in CI validates the imputation quality, the
+  weighting, the household-level cuts, or the committed contents of `results/`.
+  The suite completes in well under a second, which is the tell.
+
+Read the badge as "the arithmetic is consistent and the code runs", not as "the
+pipeline has been validated against data". The data-side validation is a
+separate, manual exercise and is written up in `docs/VALIDATION.md`.
+
+## Documentation
+
+| File | What it is |
+|---|---|
+| `docs/FIXES.md` | Fix list from the first referee round, with decisions D1 and D2. Predates the 2027 specification. **Referenced by code docstrings** — labels are stable. |
+| `docs/VALIDATION.md` | Check of the first-run results against ONS, DfT, DWP and the literature. Predates the 2027 specification. **Referenced by code docstrings** — check numbers are stable. |
+| `docs/REFEREE_REPORTS.md`, `docs/REFEREE_ROUND2.md` | The referee reports as received. Historical record, not edited. |
+| `docs/FINDINGS.md` | The first full run. **Superseded** — kept as an audit trail; see the banner at its top. |
+| `docs/RESEARCH_BRIEF.md` | The original scoping brief. **Superseded in part** — see the banner at its top. |
+| `docs/PRIOR_WORK_ENERGY.md`, `docs/PRIOR_WORK_IRAN.md` | Literature scoping notes. |
 
 ## Known limitations
 
 Stated in full in `paper/sections/methodology.tex`; the short list:
 
-- **No general equilibrium.** Static, use-side only. Känzig (2023): poorer
-  households lose mainly through income/employment, and GE/indirect effects
-  are ~2/3 of the response. Goulder et al. (2019): use-side regressive,
-  source-side progressive, and a consumption microsimulation sees only the
-  use side. Read every headline number as a **lower bound on total household
-  incidence** and an upper bound on the use-side channel.
-- **No consumption elasticity or pass-through module** in PolicyEngine UK
-  (open issue #1114; UKMOD's TCO uses 0.8). Main spec is zero-elasticity by
-  construction; elasticity is the appendix robustness check. No price block
-  exists at all — CPI/CPIH/RPI are uprating indices only.
-- **Baseline VAT is not in net income.** `household_tax` includes
-  `vat_change`, not `vat`, so only VAT *reforms* move the distribution.
-  Fuel duty and carbon tax do enter at level — the treatment across indirect
-  taxes is inconsistent.
-- **VAT rests on a 0.38 coverage grossing factor** (following IFS TAXBEN) plus
-  a 4-predictor ETB imputation; unvalidated, open issue #352.
-- **Missing duties**: alcohol, tobacco, APD, IPT, VED all absent.
-- **Static, no lifecycle** — no borrowing, no savings drawdown, and no
-  arrears, which is the most visible real-world form of the 2026 shock.
-- **WAS round 7 (2018–20)** wealth vintage, predating the entire rate cycle —
-  a first-order problem for anything in the Pallotti et al. (2024)
-  balance-sheet direction. Take-up is a scalar.
-- **Constituency weights are synthetic** re-optimisations of ~20k households
-  against area targets, not independent local samples. Seat *rankings* are
-  more reliable than seat *levels*.
-- **No well-cited UK estimate of cap-era wholesale→retail pass-through
-  exists**, so φ and ℓ are calibrated from the published cap structure rather
-  than estimated. Sensitivity is reported in the appendix; closing this gap is
-  extension (a).
+- **Static, use-side only.** Quantities are fixed and prices do not feed into
+  incomes or employment, so the estimate is an upper bound on the first-round
+  cost of a given price path. The direction of the omitted source-side and
+  general-equilibrium effects relative to the reported gradient is not
+  determined. Households cannot borrow or fall into arrears in the model.
+- **Part of 2027 is forecast.** The April to December 2027 caps are published
+  forecasts, and pump prices are held at the week of 21 December 2026.
+- **2026-27 population.** The 2027 estimates apply 2027 prices to the model's
+  2026-27 households and incomes.
+- **Price-path coverage.** Fixed-tariff households get the cap path from the
+  start; Northern Ireland gets the Great Britain path and no VAT relief; heating
+  oil and LPG are outside the model.
+- **Counterfactual attribution.** A flat pre-conflict cap attributes all later
+  cap movement to the shock, including non-wholesale allowances.
+- **Imputed energy spending.** Spending on each fuel is imputed rather than
+  observed; two rescalings to ONS Family Spending are reported as robustness
+  specifications.
+- **No geography below region.**
 
 ## Key references
 
@@ -200,4 +191,4 @@ Stated in full in `paper/sections/methodology.tex`; the short list:
 - Goulder, Hafstead, Kim & Long (2019), *JPubE*; Ohlendorf et al. (2021), *ERE*.
 - Deaton & Muellbauer (1980); Banks, Blundell & Lewbel (1997).
 - Caldara & Iacoviello (2022), *AER*; Caldara, Conlisk, Iacoviello & Penn (2025).
-- NIESR Spring/Summer 2026 Outlook; JRF (Apr 2026); Resolution Foundation (Apr 2026); IPPR (Apr 2026); Cornwall Insight (Aug 2026).
+- NIESR Spring/Summer 2026 Outlook; JRF (Apr 2026); Resolution Foundation (Apr 2026); IPPR (Apr 2026); Cornwall Insight (Aug 2026); Ofgem cap announcement, 26 Aug 2026.

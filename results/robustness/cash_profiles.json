@@ -1,0 +1,135 @@
+{
+  "note": "Full decile cash-loss profile under each calibration. The paper's claim that the non-monotone cash profile is common to every specification is false under both ONS calibrations, which are strictly monotone and peak at decile ten (round-2 referees).",
+  "scenario": "realised_2026",
+  "profiles": {
+    "raw": {
+      "label": "Uncalibrated PolicyEngine UK imputation",
+      "decile": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "mean_loss_gbp": [
+        399.8160518600042,
+        433.68118103637255,
+        468.89276573676415,
+        484.24950221621174,
+        506.07349514110564,
+        575.5124928051436,
+        584.6991327871042,
+        643.0275557889478,
+        665.7167184120129,
+        739.4057796032646
+      ],
+      "mean_loss_pct": [
+        3.5677822762443516,
+        2.172165467250906,
+        1.9095479631558954,
+        1.66469079796497,
+        1.4966107535204154,
+        1.4941431540987686,
+        1.3294846919471703,
+        1.2685132703499635,
+        1.087857244906448,
+        0.6475160236662773
+      ],
+      "is_monotone_increasing": true,
+      "deciles_where_cash_falls": [],
+      "peak_decile": 10,
+      "decile1_over_decile10_gbp": 0.5407261653736727
+    },
+    "ons_fuel_shape": {
+      "label": "ONS motor-fuel decile shape, national total preserved",
+      "decile": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "mean_loss_gbp": [
+        348.4914598849663,
+        387.9504611318677,
+        407.99436480285027,
+        438.75365624667626,
+        476.66780069672177,
+        545.8772682256753,
+        598.4659821631145,
+        673.5428981575524,
+        743.9600331433804,
+        861.5599404101205
+      ],
+      "mean_loss_pct": [
+        3.1097842325636758,
+        1.9431154302359084,
+        1.661541540450516,
+        1.5082910168923982,
+        1.4096493162139039,
+        1.417204306586063,
+        1.36078765525841,
+        1.3287114941980132,
+        1.2157157685725672,
+        0.7544894591760544
+      ],
+      "is_monotone_increasing": true,
+      "deciles_where_cash_falls": [],
+      "peak_decile": 10,
+      "decile1_over_decile10_gbp": 0.4044889316918299
+    },
+    "ons_both_levels": {
+      "label": "Both imputation levels corrected against ONS",
+      "decile": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "mean_loss_gbp": [
+        382.4992893976326,
+        422.9162193505967,
+        439.45818222956194,
+        468.69239584738096,
+        502.67608884493586,
+        572.8139695160568,
+        620.9168377613217,
+        694.9345385756161,
+        758.6866188913477,
+        877.2800956554707
+      ],
+      "mean_loss_pct": [
+        3.4132551182981863,
+        2.1182473378678366,
+        1.7896767408003884,
+        1.6112105740377767,
+        1.4865636065234995,
+        1.4871372590939311,
+        1.411836249595561,
+        1.370911209436616,
+        1.2397806937210254,
+        0.7682559899453262
+      ],
+      "is_monotone_increasing": true,
+      "deciles_where_cash_falls": [],
+      "peak_decile": 10,
+      "decile1_over_decile10_gbp": 0.43600589058371775
+    }
+  }
+}

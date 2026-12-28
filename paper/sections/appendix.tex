@@ -1,130 +1,75 @@
-% =====================================================================
-% SCAFFOLD --- robustness tables and figures pending analysis/run_all.py
-% and analysis/robustness.py. Labels and captions are final; table bodies
-% and \gen* macro values are emitted by analysis/emit_tex_values.py.
-% =====================================================================
-
 \appendix
-\section{Additional tables and figures}
+\section{Robustness and alternative specifications}
 \label{sec:appendix}
 
-\subsection{Elasticity sensitivity}
+\subsection{Specifications}
+\label{app:robustness}
+
+Table~\ref{tab:robustness} reports the headline statistics under each specification. Each row re-runs the full pipeline against the same baseline and changes one thing. The first block reports calendar 2027 on the three cap paths of Section~\ref{sec:step1}. The second reports the observed window from March 2026 to February 2027 and, against it, variations in the pump path and the period, rescalings of the imputed energy spending to ONS Family Spending \citep{ons2026familyspending}, either the decile shape of motor fuel or the levels of both domestic energy and motor fuel, three changes of income concept, and the structural specification of Appendix~\ref{app:structural}. The last block reports the two scenarios of the National Institute of Economic and Social Research (NIESR) run through the structural specification. The ONS rescalings are reweightings onto published aggregates, not corrected imputations, and ONS deciles are of unequivalised gross income, so they are illustrative.
+
+\begin{table}[htbp]
+\centering
+\caption{Headline statistics by specification. Aggregate and mean are annual losses over the stated period; share of income and the decile ratio use equivalised net income after housing costs except in the three rows that name another income concept.}
+\label{tab:robustness}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/tab_cesifo_robustness}
+\end{table}
+
+The aggregate is governed by the price path, not the microdata: on the observed window, rescaling spending to ONS levels moves it by under a pound in twenty, while holding the pump peak for a year raises it by a quarter and holding the January cap for a year nearly doubles it; in 2027 the three cap paths span \pounds \cvLowAggBn{} billion to \pounds \cvFlatAggBn{} billion. The composition is governed by the window and by which leg is held at its peak: calendar 2026 contains only the July and October caps, so motor fuel dominates, and the January cap held for a year makes the domestic bill three-quarters of the loss. And the gradient is governed by the income concept and the motor-fuel imputation, not by the price path: every price-path variant gives a decile ratio of about five to six, while the ONS rescalings give about four. Of the income concepts, removing equivalisation gives \cvUnequivAhcDRatio{}, moving to equivalised income before housing costs \cvEquivBhcDRatio{}, and the model's full measure of household net income, which is neither equivalised nor net of housing costs, \cvUnequivDRatio{}. The deciles themselves are ranked on equivalised income after housing costs throughout.
+
+\subsection{The structural specification}
+\label{app:structural}
+
+The structural specification maps a wholesale scenario into the cap through
+\begin{equation}
+\label{eq:passthrough}
+\Delta \ln p^{\text{cap}}_{f,t} \;=\; \phi_f \, \Delta \ln p^{\text{wholesale}}_{f,t-\ell},
+\end{equation}
+with a bill-level pass-through $\phi_f$, a lag $\ell$ of about one and a half quarters derived from Ofgem's observation windows, and a phase-in profile built from the share of each window falling after 28 February 2026. Because the July and October 2026 caps had both been set from windows that contained the conflict, it treats the pre-conflict cap as unobserved and solves for it jointly with the sustained fraction of the gas peak, from those two caps. The solution is a pre-conflict cap of \pounds \cvStructuralCapBaseline{}. It reproduces both published caps exactly, as two equations in two unknowns must.
+
+The specification uses no cap set after that for October 2026, so the January cap is an out-of-sample test. It places January to March 2027 at \pounds \cvStructuralCapQOneNext{}; Ofgem set \pounds \cvCapQOneNextPublished{}, or \pounds \cvCapQOneNextRestated{} with electricity VAT restored. The specification assumes that the effect of the conflict on the forward curve decays after the spring peak, and the autumn rise, driven in Ofgem's account by renewed tension and low European gas storage \citep{ofgem2027cap}, lies outside what its gas-peak profiles allow. Over the observed window the result is an aggregate of \pounds \cvStructuralAggBn{} billion against \pounds \cvWAggBn{} billion on published caps, with the decile gradient almost unchanged (Table~\ref{tab:robustness}): the distributional conclusions are the same under both identifications, while the level differs.
+
+The structural specification serves two purposes. It allows a forward scenario, such as NIESR's baseline and adverse paths, to be run through the cap; and it shows that the distributional findings do not depend on which identification of the domestic leg is used.
+
+\subsection{Demand response}
 \label{app:elasticity}
 
-The main specification is zero-elasticity by construction: equation~\eqref{eq:firstorder} evaluates the price change at pre-shock quantities, which is the \citet{deaton1980} first-order approximation and an upper bound on the welfare loss. Elasticity is therefore a robustness check on the main result, not an alternative main result --- an important framing point, because a paper that reported an elasticity-adjusted central estimate would be reporting a number driven by a parameter it did not estimate.
+The main specification is zero-elasticity by construction, an upper bound on the welfare loss. The sweep is run on calendar 2027 and applies a constant-elasticity spending factor $(p_1/p_0)^{1+\varepsilon}$ over a flat grid from $\varepsilon = 0$ to $-0.8$ and under published specifications: the short- and long-run per-carrier means of \citet{labandeira2017}, and the income-varying estimates of \citet{priesmann2025}. The single figures for each named specification are this paper's spend-weighted averages of the published per-carrier coefficients, not coefficients from either paper.
 
-I re-run the full pipeline under constant own-price elasticities of $-0.2$, $-0.4$, $-0.6$ and $-0.8$, applied separately to gas, electricity and road fuel, with the upper end anchored on the 0.8 used in UKMOD's total cost of ownership routine. Two features of the results are worth anticipating. First, the aggregate loss shrinks monotonically with the elasticity, by construction. Second --- and this is the substantive check --- the \emph{distributional} results should be far more stable than the aggregate ones, because the elasticity is applied uniformly and therefore scales all households similarly; the extent to which the decile gradient and the constituency rank correlation move under elasticity variation is the test of whether the paper's conclusions survive the assumption. Under an elasticity of $-0.8$ the mean loss falls to \genElasticityMeanLossHigh{} per cent of its zero-elasticity value while the constituency rank correlation moves to \genElasticityRankCorrHigh{}, against \genConstituencyRankCorr{} in the main specification.
+The quantity that matters is the compensating variation, not the change in spending: the two differ by the amount a household saves by consuming less, which is a welfare loss rather than a costless adjustment. Bounded between its Laspeyres and Paasche terms, the welfare loss falls by at most \cvElasticityShavedMaxPct{} per cent at $\varepsilon = -0.8$, an extreme that is not a credible short-run value; the short-run Labandeira and Priesmann specifications shave \cvLabShortShavedPct{} and \cvPriesShortShavedPct{} per cent. A flat elasticity rescales every decile by the same factor and leaves the decile ratio unchanged. The income-varying specification lowers it, by \cvPriesFlattenPct{} per cent at the lower welfare bound, because poorer households are modelled as having more room to cut back. This specification treats reduced consumption by poorer households as substitution; if some of it is involuntary rationing, the flattening overstates the welfare gain from adjustment.
 
-A caveat on the exercise itself: applying a constant elasticity to a capped price is not innocuous, because households facing a standing charge plus a unit rate face a marginal price that differs from their average price, and the block designs scored in Section~\ref{sec:results-policy} change the marginal price for some households and not others. The elasticity sweep here uses the unit rate as the relevant margin and does not model standing-charge effects.
+\input{tables/tab_elasticity}
+
+\subsection{Supporting exhibits}
+\label{app:exhibits}
+
+\paragraph{The universal discounted block.} The block covers half of a typical annual bill, which at pre-conflict prices is \pounds \cvJrfTypicalGasGbp{} for gas and \pounds \cvJrfTypicalElecGbp{} for electricity on the consumption values in force from July 2026, and as much again for each child, up to the household's own bill. The whole bill is covered where any member receives a means-tested benefit, Personal Independence Payment, Disability Living Allowance, Attendance Allowance or the Scottish equivalents. The covered spending is valued at shocked prices.
 
 \begin{table}[htbp]
 \centering
-\caption{Elasticity sensitivity: mean loss, decile-one and decile-ten percentage losses, aggregate additional spending, and the constituency rank correlation, under own-price elasticities of 0 (main specification), $-0.2$, $-0.4$, $-0.6$ and $-0.8$.}
-\label{tab:elasticity}
-\begin{tabular}{lrrrrr}
-\toprule
-Elasticity & Mean \pounds\ loss & D1 \% & D10 \% & Aggregate (\pounds bn) & Rank corr. \\
-\midrule
-% populated from results/robustness/elasticity_sweep.csv
-\multicolumn{6}{c}{\emph{[table body generated]}} \\
-\bottomrule
-\end{tabular}
+\caption{Within-decile distribution of the percentage burden, central specification: percentiles of the loss as a share of equivalised net income after housing costs, and the share of households losing more than five and more than ten per cent of income.}
+\label{tab:intradecile}
+\input{tables/tab_intra_decile}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Mean household loss by region and devolved nation, central specification, in pounds and as a share of equivalised net income after housing costs, with household counts. The percentages exclude households with non-positive income.}
+\label{tab:region}
+\input{tables/tab_region}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.85\textwidth]{../results/figures/figA1_elasticity.png}
-\caption{Decile incidence profile under each assumed own-price elasticity. Flat relative spacing between the lines indicates that the distributional conclusions are invariant to the elasticity assumption even where the level of the loss is not.}
-\label{fig:elasticity}
+\makebox[\textwidth][c]{\includegraphics[width=1.18\textwidth]{../results/figures/fig3_within_decile.png}}
+\caption{Within-decile dispersion of the percentage loss, calendar 2027: percentiles of the household loss as a share of equivalised net income after housing costs, with markers at the tenth, fiftieth and ninetieth (panel A), and the share of households losing more than five per cent (panel B). Households with non-positive income are excluded. The annotation in panel A compares the medians of deciles one and ten.}
+\label{fig:withindecile}
 \end{figure}
-
-\subsection{Scenario sensitivity}
-\label{app:scenario}
-
-Table~\ref{tab:scenariogrid} reports the headline aggregates across a grid of oil and gas paths, rather than only the three named scenarios of Section~\ref{sec:step1}. The grid varies Brent from \$80 to \$160 per barrel and the gas premium over baseline from zero to 100 per cent, on the grounds that the correlation between oil and gas is imperfect --- Hormuz closure affects LNG and crude through partially distinct channels, and the UK's exposure runs primarily through gas while its inflation exposure runs substantially through oil. Reporting a grid rather than a scenario line makes the separate sensitivities visible: the household loss is far more responsive to the gas axis than the oil axis, while the CPI implication of any cell is the reverse.
-
-\begin{table}[htbp]
-\centering
-\caption{Scenario grid: mean household loss and bottom-decile percentage loss across Brent price levels and gas premia. Named scenarios of Section~\ref{sec:step1} marked.}
-\label{tab:scenariogrid}
-\begin{tabular}{lrrrrr}
-\toprule
-& \multicolumn{5}{c}{Gas premium over baseline} \\
-\cmidrule(lr){2-6}
-Brent (\$/bbl) & 0\% & 25\% & 50\% & 75\% & 100\% \\
-\midrule
-% populated from results/robustness/scenario_grid.csv
-\multicolumn{6}{c}{\emph{[table body generated]}} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.85\textwidth]{../results/figures/figA2_scenario_grid.png}
-\caption{Heat map of the mean household loss across the oil-price and gas-premium grid, with the three named scenarios marked. The near-vertical contours show that UK household incidence is driven by the gas axis.}
-\label{fig:scenariogrid}
+\makebox[\textwidth][c]{\includegraphics[width=1.18\textwidth]{../results/figures/fig6_uncompensated.png}}
+\caption{Compensation by income decile and instrument, central specification: share of losing households left worse off however narrowly (panel A) and mean loss remaining after the gain (panel B). Instruments are at the scale of Table~\ref{tab:scorecard}, so their costs differ.}
+\label{fig:uncompensated}
 \end{figure}
 
-\subsection{Cap-lag and pass-through sensitivity}
-\label{app:caplag}
-
-The two parameters of equation~\eqref{eq:passthrough} are calibrated rather than estimated (Section~\ref{sec:discussion}, gap (a)), so their sensitivity is reported explicitly. I vary the pass-through coefficient $\phi_{\text{gas}}$ over $\{0.35, 0.40, 0.45, 0.50, 0.55\}$, spanning the published range of the wholesale share of a dual-fuel bill, and the lag $\ell$ over two, three and four quarters. I also vary the electricity attenuation factor $\psi$ over the range implied by marginal-pricing frequencies between 75 and 95 per cent.
-
-The lag matters for a different reason than the coefficient. Because losses are annualised over the modelled year (Section~\ref{sec:step1}), lengthening the lag pushes part of the shock outside the reporting window, which reduces the measured loss without reducing the shock --- a reporting-window artefact rather than an economic effect. Table~\ref{tab:caplag} therefore reports both the annualised loss and the undiscounted cumulative loss over the full path, so the two can be distinguished. Under $\ell = 4$ quarters the annualised loss falls to \genLagFourAnnualisedShare{} per cent of the main specification while the cumulative loss changes by \genLagFourCumulativeShare{} per cent.
-
-\begin{table}[htbp]
-\centering
-\caption{Cap pass-through and lag sensitivity: annualised and cumulative mean household loss under alternative $\phi_{\text{gas}}$, lag $\ell$, and electricity attenuation $\psi$.}
-\label{tab:caplag}
-\begin{tabular}{lrrrr}
-\toprule
-Specification & $\phi_{\text{gas}}$ & $\ell$ (quarters) & Annualised \pounds & Cumulative \pounds \\
-\midrule
-% populated from results/robustness/cap_lag_sweep.csv
-\multicolumn{5}{c}{\emph{[table body generated]}} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.85\textwidth]{../results/figures/figA3_cap_lag.png}
-\caption{Modelled cap paths under alternative pass-through coefficients and lags, against the realised Ofgem announcements for the quarters already published. The fit to the published quarters is the only external validation available for the calibration.}
-\label{fig:caplag}
-\end{figure}
-
-\subsection{Asymmetry check}
-\label{app:asymmetry}
-
-Because asymmetric gas-electricity shocking is the paper's distinctive modelling choice, Table~\ref{tab:asymmetry} reports what changes if it is abandoned. The symmetric counterfactual applies a single proportional shock to total domestic energy consumption, as a model without separate fuel quantities would be obliged to do. The aggregate loss is close to unchanged by construction; the comparison of interest is the constituency rank correlation and the composition of the tails, which is where the choice bites.
-
-\begin{table}[htbp]
-\centering
-\caption{Asymmetric versus symmetric fuel shocking: aggregate loss, decile profile, constituency rank correlation, and the number of seats changing tail membership.}
-\label{tab:asymmetry}
-\begin{tabular}{lrr}
-\toprule
-& Asymmetric (main) & Symmetric \\
-\midrule
-% populated from results/robustness/asymmetry_check.csv
-\multicolumn{3}{c}{\emph{[table body generated]}} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Reproduction}
-\label{app:reproduce}
-
-All code, parameters and aggregate results are in the paper's public repository. The microdata are not: PolicyEngine UK's enhanced dataset is held in a private Hugging Face repository under a licence that does not permit redistribution, so reproducing the household results requires a token with access to \texttt{policyengine/policyengine-uk-data}. The aggregate outputs in \texttt{results/} are committed, so every number in the paper can be traced from the JSON and CSV artifacts to the macro that renders it without re-running the microsimulation.
-
-\begin{verbatim}
-uv sync
-export HUGGING_FACE_TOKEN=hf_...     # needs policyengine-uk-data access
-python analysis/run_all.py           # scenarios + reforms -> results/*.json
-python analysis/emit_tex_values.py   # results/ -> paper/values_generated.tex
-python -m pytest tests/              # runs without microdata
-cd paper && latexmk -pdf main.tex
-\end{verbatim}
-
-Every headline number enters the prose as a macro from \texttt{paper/values\_generated.tex}, emitted mechanically from \texttt{results/}. A macro with no corresponding key in \texttt{results/} renders as \texttt{\textbackslash GENMISSING}, so a stale or partial results tree fails visibly in the compiled PDF rather than silently preserving superseded numbers. Pinned dependency versions, including the \texttt{policyengine-uk} release used, are in \texttt{pyproject.toml} and \texttt{uv.lock}.

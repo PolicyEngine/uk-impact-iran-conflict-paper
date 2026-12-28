@@ -1,0 +1,285 @@
+{
+  "note": "Round-3 findings, persisted so the paper can be written against measured facts rather than assertions.",
+  "cap_calibration": {
+    "prewar_counterfactual_cap_gbp": 1441.3333333333333,
+    "sustained_fraction": 0.7652831230509421,
+    "phase_in_profile": [
+      0.0,
+      0.0,
+      0.6333333333333333,
+      0.9333333333333333,
+      0.6583333333333333
+    ],
+    "quarter_labels": [
+      "2026Q1",
+      "2026Q2",
+      "2026Q3",
+      "2026Q4",
+      "2027Q1"
+    ],
+    "cap_anchor_pct": 0.2266419981498613,
+    "cap_base_pct": 0.15379278445883449,
+    "validation": {
+      "observed_jul_2026_gbp": 1663.0,
+      "modelled_jul_2026_gbp": 1663.0,
+      "observed_oct_2026_vat_adjusted_gbp": 1768.0,
+      "modelled_oct_2026_gbp": 1768.0,
+      "prewar_counterfactual_gbp": 1441.3333333333333,
+      "sustained_fraction": 0.7652831230509421,
+      "steady_state_dual_fuel_pct": 0.2428307123034227
+    },
+    "bill_level_pass_through": 0.36612500000000003,
+    "electricity_to_gas_pass_through_ratio": 0.6611111111111111,
+    "annual_phase_in_gas": 0.5428623148148148,
+    "annual_applied_gas_factor": 1.1620229133905766,
+    "annual_applied_electricity_factor": 1.101732854688185,
+    "steady_state_gas_factor": 1.2984604179898676,
+    "steady_state_electricity_factor": 1.1973154985599679,
+    "superseded": {
+      "baseline_cap_gbp": 1663.0,
+      "cap_anchor_pct": 0.06313890559230306,
+      "why": "The observed 1 Jul - 30 Sep 2026 cap was used as the un-shocked baseline while 2026Q3 carried a phase-in of 1.0. One quarter cannot be both the unshocked denominator and the fully shocked numerator."
+    }
+  },
+  "decile_concept": {
+    "agreement": {
+      "unequivalised_bhc": 0.18933741441576513,
+      "equivalised_ahc": 0.9589624881024569,
+      "equivalised_bhc": 0.5364687871577459
+    },
+    "best_match": "equivalised_ahc",
+    "burden_denominator": "equivalised_ahc",
+    "matches_burden_denominator": true,
+    "mean_absolute_decile_gap": {
+      "unequivalised_bhc": 2.0989404819546857,
+      "equivalised_ahc": 0.04103751189754316,
+      "equivalised_bhc": 0.5909641803850313
+    },
+    "documented_truth": "equivalised_bhc",
+    "best_match_is_documented_truth": false,
+    "person_weighted": true,
+    "negative_sentinel_share": 0.013878710567951202,
+    "unavailable": [],
+    "household_weighted_agreement": {
+      "unequivalised_bhc": 0.20441265404224396,
+      "equivalised_ahc": 0.9199701547622681,
+      "equivalised_bhc": 0.4804137349128723
+    }
+  },
+  "motor_fuel_margins": {
+    "raw": {
+      "means_tested_mean_fuel_gbp": 746.111083984375,
+      "non_means_tested_mean_fuel_gbp": 1225.81591796875,
+      "means_tested_fuel_ratio": 1.6429402327367395,
+      "means_tested_zero_share": 0.4266698658466339,
+      "non_means_tested_zero_share": 0.17686744034290314,
+      "zero_fuel_share_overall": 0.2437402456998825,
+      "zero_fuel_share_by_decile": [
+        0.43322283029556274,
+        0.3703366219997406,
+        0.2932507395744324,
+        0.264293372631073,
+        0.2487770915031433,
+        0.20492775738239288,
+        0.1747211217880249,
+        0.1219349205493927,
+        0.15855346620082855,
+        0.13836711645126343
+      ],
+      "zero_share_d1_minus_d10_pp": 29.48557138442993,
+      "means_tested_share_of_loss": NaN,
+      "d1_means_tested_mean_fuel_gbp": 584.3539428710938,
+      "d1_non_means_tested_mean_fuel_gbp": 846.0264892578125,
+      "d1_means_tested_zero_share": 0.5272687077522278,
+      "d1_non_means_tested_zero_share": 0.30010563135147095
+    },
+    "ons_fuel_shape": {
+      "means_tested_mean_fuel_gbp": 619.6104558712277,
+      "non_means_tested_mean_fuel_gbp": 1272.060159861592,
+      "means_tested_fuel_ratio": 2.052999828856925,
+      "means_tested_zero_share": 0.4266698658466339,
+      "non_means_tested_zero_share": 0.17686744034290314,
+      "zero_fuel_share_overall": 0.2437402456998825,
+      "zero_fuel_share_by_decile": [
+        0.43322283029556274,
+        0.3703366219997406,
+        0.2932507395744324,
+        0.264293372631073,
+        0.2487770915031433,
+        0.20492775738239288,
+        0.1747211217880249,
+        0.1219349205493927,
+        0.15855346620082855,
+        0.13836711645126343
+      ],
+      "zero_share_d1_minus_d10_pp": 29.48557138442993,
+      "means_tested_share_of_loss": NaN,
+      "d1_means_tested_mean_fuel_gbp": 401.0394446080686,
+      "d1_non_means_tested_mean_fuel_gbp": 580.6241251961737,
+      "d1_means_tested_zero_share": 0.5272687077522278,
+      "d1_non_means_tested_zero_share": 0.30010563135147095
+    },
+    "ons_both_levels": {
+      "means_tested_mean_fuel_gbp": 542.0333889702295,
+      "non_means_tested_mean_fuel_gbp": 1112.7944547906202,
+      "means_tested_fuel_ratio": 2.052999828856925,
+      "means_tested_zero_share": 0.4266698658466339,
+      "non_means_tested_zero_share": 0.17686744034290314,
+      "zero_fuel_share_overall": 0.2437402456998825,
+      "zero_fuel_share_by_decile": [
+        0.43322283029556274,
+        0.3703366219997406,
+        0.2932507395744324,
+        0.264293372631073,
+        0.2487770915031433,
+        0.20492775738239288,
+        0.1747211217880249,
+        0.1219349205493927,
+        0.15855346620082855,
+        0.13836711645126343
+      ],
+      "zero_share_d1_minus_d10_pp": 29.48557138442993,
+      "means_tested_share_of_loss": NaN,
+      "d1_means_tested_mean_fuel_gbp": 350.828116620464,
+      "d1_non_means_tested_mean_fuel_gbp": 507.92826253300655,
+      "d1_means_tested_zero_share": 0.5272687077522278,
+      "d1_non_means_tested_zero_share": 0.30010563135147095
+    },
+    "mt_fuel_parity": {
+      "means_tested_mean_fuel_gbp": 899.7690912412132,
+      "non_means_tested_mean_fuel_gbp": 1169.6437327368917,
+      "means_tested_fuel_ratio": 1.2999376663665918,
+      "means_tested_zero_share": 0.4266698658466339,
+      "non_means_tested_zero_share": 0.17686744034290314,
+      "zero_fuel_share_overall": 0.2437402456998825,
+      "zero_fuel_share_by_decile": [
+        0.43322283029556274,
+        0.3703366219997406,
+        0.2932507395744324,
+        0.264293372631073,
+        0.2487770915031433,
+        0.20492775738239288,
+        0.1747211217880249,
+        0.1219349205493927,
+        0.15855346620082855,
+        0.13836711645126343
+      ],
+      "zero_share_d1_minus_d10_pp": 29.48557138442993,
+      "means_tested_share_of_loss": NaN,
+      "d1_means_tested_mean_fuel_gbp": 692.6868119063253,
+      "d1_non_means_tested_mean_fuel_gbp": 692.6868190698051,
+      "d1_means_tested_zero_share": 0.5272687077522278,
+      "d1_non_means_tested_zero_share": 0.30010563135147095
+    },
+    "nts_participation": {
+      "means_tested_mean_fuel_gbp": 748.7654418945312,
+      "non_means_tested_mean_fuel_gbp": 1224.8455810546875,
+      "means_tested_fuel_ratio": 1.6358201280705145,
+      "means_tested_zero_share": 0.4181497395038605,
+      "non_means_tested_zero_share": 0.17536692321300507,
+      "zero_fuel_share_overall": 0.2403605580329895,
+      "zero_fuel_share_by_decile": [
+        0.3998921811580658,
+        0.3703366219997406,
+        0.2932507395744324,
+        0.264293372631073,
+        0.2487770915031433,
+        0.20492775738239288,
+        0.1747211217880249,
+        0.1219349205493927,
+        0.15855346620082855,
+        0.13836711645126343
+      ],
+      "zero_share_d1_minus_d10_pp": 26.152506470680237,
+      "means_tested_share_of_loss": NaN,
+      "d1_means_tested_mean_fuel_gbp": 596.3129272460938,
+      "d1_non_means_tested_mean_fuel_gbp": 829.098876953125,
+      "d1_means_tested_zero_share": 0.48888298869132996,
+      "d1_non_means_tested_zero_share": 0.273930162191391
+    }
+  },
+  "means_tested_fuel": {
+    "raw": {
+      "means_tested_share_of_loss": 0.21230441773834607,
+      "means_tested_mean_fuel_gbp": 746.111083984375,
+      "non_means_tested_mean_fuel_gbp": 1225.81591796875,
+      "aggregate_cost_bn": 11.06161664,
+      "motor_fuel_share_of_loss": 0.4954683513602583,
+      "d1_d10_ratio_pct": 5.811615379750782
+    },
+    "ons_fuel_shape": {
+      "means_tested_share_of_loss": 0.19688532757854862,
+      "means_tested_mean_fuel_gbp": 619.6104558712277,
+      "non_means_tested_mean_fuel_gbp": 1272.060159861592,
+      "aggregate_cost_bn": 11.05100379526031,
+      "motor_fuel_share_of_loss": 0.4949838990089943,
+      "d1_d10_ratio_pct": 4.268707317126777
+    },
+    "ons_both_levels": {
+      "means_tested_share_of_loss": 0.20307322554123963,
+      "means_tested_mean_fuel_gbp": 542.0333889702295,
+      "non_means_tested_mean_fuel_gbp": 1112.7944547906202,
+      "aggregate_cost_bn": 11.277893669134622,
+      "motor_fuel_share_of_loss": 0.4242990960949207,
+      "d1_d10_ratio_pct": 4.572508557615448
+    },
+    "mt_fuel_parity": {
+      "means_tested_share_of_loss": 0.23107194967021105,
+      "means_tested_mean_fuel_gbp": 899.7690912412132,
+      "non_means_tested_mean_fuel_gbp": 1169.6437327368917,
+      "aggregate_cost_bn": 11.064312062726218,
+      "motor_fuel_share_of_loss": 0.4955913375292089,
+      "d1_d10_ratio_pct": 5.821214046868656
+    },
+    "nts_participation": {
+      "means_tested_share_of_loss": 0.21261203224221673,
+      "means_tested_mean_fuel_gbp": 748.7654418945312,
+      "non_means_tested_mean_fuel_gbp": 1224.8455810546875,
+      "aggregate_cost_bn": 11.061615616,
+      "motor_fuel_share_of_loss": 0.49546844351312525,
+      "d1_d10_ratio_pct": 5.811615379750782
+    },
+    "implied_targeting_multiple": {
+      "note": "The paper's 'seven times' claim scales inversely with the means-tested share of the loss, so the ratio of these two shares is the factor by which the claim moves under within-decile parity.",
+      "raw_share": 0.21230441773834607,
+      "parity_share": 0.23107194967021105,
+      "factor": 1.088399158773017
+    }
+  },
+  "fuel_block_consistency": {
+    "fields": [
+      "means_tested_mean_fuel_gbp"
+    ],
+    "rtol": 1e-09,
+    "checked": {
+      "raw.means_tested_mean_fuel_gbp": {
+        "motor_fuel_margins": 746.111083984375,
+        "means_tested_fuel": 746.111083984375,
+        "agree": true
+      },
+      "ons_fuel_shape.means_tested_mean_fuel_gbp": {
+        "motor_fuel_margins": 619.6104558712277,
+        "means_tested_fuel": 619.6104558712277,
+        "agree": true
+      },
+      "ons_both_levels.means_tested_mean_fuel_gbp": {
+        "motor_fuel_margins": 542.0333889702295,
+        "means_tested_fuel": 542.0333889702295,
+        "agree": true
+      },
+      "mt_fuel_parity.means_tested_mean_fuel_gbp": {
+        "motor_fuel_margins": 899.7690912412132,
+        "means_tested_fuel": 899.7690912412132,
+        "agree": true
+      },
+      "nts_participation.means_tested_mean_fuel_gbp": {
+        "motor_fuel_margins": 748.7654418945312,
+        "means_tested_fuel": 748.7654418945312,
+        "agree": true
+      }
+    },
+    "all_agree": true,
+    "distinct_values_across_calibrations": 5,
+    "note": "Round-4 finding 4. `motor_fuel_margins` and `means_tested_fuel` report the same quantity by two call paths; if they ever diverge this pipeline raises and refuses to write the file."
+  }
+}

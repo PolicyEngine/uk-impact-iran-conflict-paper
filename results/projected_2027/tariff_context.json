@@ -1,0 +1,10 @@
+{
+  "cost_bn": 5.248204115934962,
+  "excess_bn": 0.5768507390390474,
+  "eligible_share_of_loss": 0.22033078663758038,
+  "eligible_loss_offset": 0.8792462129865721,
+  "tariff_offset": 0.193725009755445,
+  "tariff_bottom_three_offset": 0.44820342630673426,
+  "rebate_at_tariff_cost_offset": 0.20974164273569387,
+  "rebate_at_tariff_cost_bottom_three_offset": 0.25041415025540703
+}

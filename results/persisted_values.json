@@ -1,0 +1,49 @@
+{
+  "note": "Values the LaTeX emitter previously hardcoded. Persisted here so the appendix's guarantee that every number is emitted mechanically holds (docs/FIXES.md C12).",
+  "motor_fuel_decile_mean_gbp": {
+    "raw": [
+      692.6868896484375,
+      752.6826782226562,
+      914.91259765625,
+      969.1885986328125,
+      1032.71435546875,
+      1193.0985107421875,
+      1195.32763671875,
+      1341.9879150390625,
+      1397.3638916015625,
+      1504.0697021484375
+    ],
+    "ons_shape": [
+      475.3878628205348,
+      558.7821892266776,
+      656.8057800850085,
+      772.0251576479703,
+      907.4565772117306,
+      1066.6459772078165,
+      1253.7610017022864,
+      1473.7004648562865,
+      1732.2223726222483,
+      2036.0951195817304
+    ],
+    "ons_both_levels": [
+      415.8678923479646,
+      488.82100173223466,
+      574.571748267433,
+      675.3653180074374,
+      793.840322138824,
+      933.0987370838884,
+      1096.7864055099735,
+      1289.188795514883,
+      1515.342993626988,
+      1781.1699713505081
+    ]
+  },
+  "decile1_median_income_gbp_equivalised_ahc": 12336.51171875,
+  "decile1_mean_income_gbp_equivalised_ahc": 11206.291015625,
+  "decile1_zero_or_negative_income_share_equivalised_ahc": 0.0,
+  "decile1_median_income_gbp_unequivalised": 25521.97499717231,
+  "decile1_mean_income_gbp_unequivalised": 31780.474609375,
+  "decile1_zero_or_negative_income_share_unequivalised": 0.00231910590082407,
+  "mean_domestic_energy_spend_gbp": 1530.037353515625,
+  "mean_motor_fuel_spend_gbp": 1097.3973388671875
+}

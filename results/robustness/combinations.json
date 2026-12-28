@@ -1,0 +1,34 @@
+{
+  "symmetric_steady_state": {
+    "label": "Symmetric damping on the steady-state basis (phase-in not applied)",
+    "means_tested_share_of_loss": 0.21899142538500965,
+    "aggregate_cost_bn": 14.442093568,
+    "mean_loss_gbp": 495.5893249511719,
+    "mean_loss_pct": 1.1437325362234683,
+    "motor_fuel_share_pct": 37.94935224726554
+  },
+  "symmetric_ons_levels": {
+    "label": "Symmetric damping with both imputation levels corrected against ONS",
+    "means_tested_share_of_loss": 0.19954604300292964,
+    "aggregate_cost_bn": 10.299826542414781,
+    "mean_loss_gbp": 353.4448877630509,
+    "mean_loss_pct": 0.8157487035388276,
+    "motor_fuel_share_pct": 46.45903569310562
+  },
+  "symmetric_mt_fuel_parity": {
+    "label": "Symmetric damping with means-tested motor-fuel spend equalised to non-means-tested within decile",
+    "means_tested_share_of_loss": 0.23031990072898037,
+    "aggregate_cost_bn": 10.223593364337765,
+    "mean_loss_gbp": 350.8288993327316,
+    "mean_loss_pct": 0.8097708902751329,
+    "motor_fuel_share_pct": 53.63453942851759
+  },
+  "symmetric_nts_participation": {
+    "label": "Symmetric damping with the DfT car-availability gradient imposed on the fuel participation rate",
+    "means_tested_share_of_loss": 0.21034136681980234,
+    "aggregate_cost_bn": 10.22089728,
+    "mean_loss_gbp": 350.73638916015625,
+    "mean_loss_pct": 0.809555117079298,
+    "motor_fuel_share_pct": 53.62231242382664
+  }
+}
